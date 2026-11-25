@@ -27,6 +27,9 @@ is cheap and safe to host. Ideally it runs from GitHub with as little server adm
 
 ## Phase 0: Reference results from the original binaries (≈ 1–2 days)
 
+**Status: done.** See [reference/](reference/README.md). The original binary runs unprivileged via `bwrap` on the
+mounted image (no chroot or Docker needed), and 107 runs are committed-ready under `reference/data/`.
+
 Before changing any code, capture what the *original* build produced, so later ports can be checked against it.
 
 1. Run the original `strangeCalculator` from the disk image. It was built for Debian 7 / ROOT 5.34 and installed
