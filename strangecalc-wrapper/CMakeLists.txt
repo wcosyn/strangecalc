@@ -21,6 +21,10 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
+# installed programs find libStrangecalc (and ROOT) without LD_LIBRARY_PATH
+set(CMAKE_INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
+set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
+
 set(STRANGECALC_SHARE_DIR "${CMAKE_INSTALL_FULL_DATADIR}/strangecalc-wrapper")
 option(STRANGECALC_BUILD_TESTS "Build the test programs and register them with CTest" ON)
 
