@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.20)
 project(GhentExclusive LANGUAGES CXX)
 
+include(GNUInstallDirs)
+# installed programs find libStrangecalc (and ROOT) without LD_LIBRARY_PATH
+set(CMAKE_INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
+set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
+
 # libStrangecalc, strangecalc, strangeweb and the tests
 add_subdirectory(strangecalc-wrapper)
 
