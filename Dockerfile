@@ -19,8 +19,9 @@ RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREF
  && cmake --install build
 
 FROM ${ROOT_IMAGE}
-RUN apt-get update && apt-get install -y --no-install-recommends libgsl27 libgsl28 2>/dev/null || true; \
-    apt-get install -y --no-install-recommends libgsl-dev && rm -rf /var/lib/apt/lists/*
+# runtime GSL (package name differs between Ubuntu releases, so take it from the -dev package)
+RUN apt-get update && apt-get install -y --no-install-recommends libgsl-dev \
+ && rm -rf /var/lib/apt/lists/*
 COPY --from=build /opt/strangecalc /opt/strangecalc
 ENV PATH=/opt/strangecalc/bin:$PATH \
     LD_LIBRARY_PATH=/opt/strangecalc/lib \
