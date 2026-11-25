@@ -1,0 +1,25 @@
+# build products
+*.o
+*.lo
+*.la
+*.so
+*.so.*
+*.a
+.libs/
+.deps/
+*Dict.cpp
+*Dict.h
+build/
+# autotools output
+autom4te.cache/
+config.log
+config.status
+config.h
+stamp-h1
+libtool
+Makefile
+!Makefile.am
+Makefile.in
+configure
+aclocal.m4
+htmldoc/

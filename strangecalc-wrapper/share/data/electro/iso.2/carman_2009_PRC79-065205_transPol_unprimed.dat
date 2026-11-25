@@ -1,0 +1,53 @@
+transf_pol_z  5.754   2.5000   1.830  0.1910   1.3643   0.3103
+transf_pol_z  5.754   2.5000   1.973  0.3190   0.0996   0.2955
+transf_pol_z  5.754   2.5000   2.114  0.4177   1.0760   0.3940
+transf_pol_z  5.754   2.5000   2.265  0.4933   0.1279   0.3519
+transf_pol_z  5.754   2.5000   2.465  0.5453   0.3263   0.3611
+transf_pol_x  5.754   2.5000   1.830  0.1910  -0.0816   0.2983
+transf_pol_x  5.754   2.5000   1.973  0.3190  -0.1998   0.2891
+transf_pol_x  5.754   2.5000   2.114  0.4177  -0.1876   0.3778
+transf_pol_x  5.754   2.5000   2.265  0.4933  -0.2722   0.3475
+transf_pol_x  5.754   2.5000   2.465  0.5453  -0.6034   0.3644
+transf_pol_z  5.754   1.6400   2.090  0.3570   1.4158   0.4720
+transf_pol_z  5.754   1.9900   2.090  0.3570   1.2216   0.3729
+transf_pol_z  5.754   2.3100   2.090  0.3570   0.8106   0.3348
+transf_pol_z  5.754   2.7700   2.090  0.3570   0.2312   0.2889
+transf_pol_z  5.754   3.7400   2.090  0.3570   0.0417   0.2461
+transf_pol_x  5.754   1.6400   2.090  0.3570  -0.6302   0.4611
+transf_pol_x  5.754   1.9900   2.090  0.3570  -0.3653   0.3644
+transf_pol_x  5.754   2.3100   2.090  0.3570  -0.0492   0.3287
+transf_pol_x  5.754   2.7700   2.090  0.3570  -0.6016   0.2810
+transf_pol_x  5.754   3.7400   2.090  0.3570  -0.0680   0.2406
+transf_pol_z  5.754   2.5000   2.100  0.9400   0.2402   0.3053
+transf_pol_z  5.754   2.5000   2.100  0.7880   0.0974   0.3051
+transf_pol_z  5.754   2.5000   2.100  0.6020   1.0190   0.3308
+transf_pol_z  5.754   2.5000   2.100  0.3160   0.6506   0.3075
+transf_pol_z  5.754   2.5000   2.100 -0.3290   0.7215   0.3360
+transf_pol_x  5.754   2.5000   2.100  0.9400  -0.2759   0.2914
+transf_pol_x  5.754   2.5000   2.100  0.7880  -0.5768   0.3060
+transf_pol_x  5.754   2.5000   2.100  0.6020  -0.5368   0.3222
+transf_pol_x  5.754   2.5000   2.100  0.3160  -0.0691   0.3031
+transf_pol_x  5.754   2.5000   2.100 -0.3290  -0.2578   0.3265
+X
+
+Columns:
+ (1) observable
+ (2) Beam energy (GeV)
+ (3) Q^2 (GeV^2)
+ (4) W (GeV)
+ (5) cos(theta*_K)
+ (6) asymmetry
+ (7) stat. error
+
+Extra info:
+ - Systematic uncertainties are given by 
+   0.112 added in quadrature to 0.045*P'_Sigma.
+ - these data were sent to us by D.Carman on Dec,22 2009
+
+Results published in:
+Carman et al.
+Beam-recoil polarization transfer in the nucleon resonance region in
+the exclusive ep->e'K+L and ep->e'KS0 reactions at the CLAS spectrometer
+Phys.Rev.C 79, 065205 (2009)
+
+

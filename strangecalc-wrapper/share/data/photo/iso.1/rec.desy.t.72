@@ -1,0 +1,19 @@
+::::::::::::::::::::::::::::::::::::::::::
+       DESY-data (1972)  (K-Lambda)
+::::::::::::::::::::::::::::::::::::::::::
+
+recoil polarization 
+G. Vogel et al., Phys. Lett. B40, 513 (1972)
+
+(Caution: these values were estimated from a graph in the
+article and are not 100% exact)
+
+E_gamma(GeV)	-t(GeV^2)	recpol 		error
++++++++++++++   ++++++++++      ++++++          +++++
+5.0		0.2		-0.90		0.14
+5.0		0.3		-0.80		0.10
+5.0		0.4		-0.87		0.09
+5.0		0.5		-0.90		0.12
+5.0		0.6		-0.76		0.11
+5.0		0.8		-0.67		0.11
+5.0		1.0		-0.50		0.20
