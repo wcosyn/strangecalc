@@ -11,7 +11,7 @@ Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-25.
 | Phase | State |
 |---|---|
 | 0. Reference results from the original binaries | **done** |
-| 1. Modern build, tests, CI, container | **done**, except publishing the image and one open CI issue (see below) |
+| 1. Modern build, tests, CI, container | **done**, except merging to `main` and publishing the image |
 | 2. Python interface, matplotlib plotting, validation notebook | **next** |
 | 3. Safe web calculator | planned |
 | 4. WebAssembly, no backend (optional) | much cheaper now, see below |
@@ -63,16 +63,21 @@ See [reference/](reference/README.md).
 - [x] **Tests in CTest:** 123 tests: the 107 reference cases compared against the original 2014 binary, and 16
       library tests (ported from the old shell scripts) compared against the original library. All pass with
       ROOT, without ROOT, static, and through the container
-- [x] **GitHub Actions:** ROOT 6.32 and 6.38, ROOT-free dynamic and static, and the Docker image
+- [x] **GitHub Actions:** ROOT 6.32 and 6.38, ROOT-free dynamic, static, FMA (x86-64-v3) and arm64, and the Docker image
 - [x] **Container:** 13 MB `FROM scratch` static image (`Dockerfile`); the ROOT variant is `Dockerfile.root` (~4 GB)
 - [x] Found and fixed along the way: stale `tests/*_ok` files (regenerated from the original library),
       `pionHighE_test` that never compiled (left out), an uninitialized return value in the kaon-capture code
-- [ ] **Open CI issue:** the two ROOT-free jobs fail on 10 `rpr-2007` iso-3 photoproduction cases on GitHub's
-      hosted runners (differences of 5–30%), but pass locally with GCC 13 and 15, under Valgrind and
-      `MALLOC_PERTURB_`, with ASLR off, with libm CPU features disabled, and in a Docker replica of the CI
-      environment. The ROOT jobs and the Docker build pass on the same commit. Diagnostics were added to CI to
-      find out whether it depends on the runner CPU. **Until this is understood, treat the iso-3 photo results from
-      a fresh machine with suspicion.**
+- [x] **Fixed a latent floating-point bug that CI exposed.** The ROOT-free CI jobs failed on 10 `rpr-2007` iso-3
+      photoproduction cases (up to a factor two at high energy) while everything passed locally. Cause: the
+      compiler on the GitHub runners generated fused multiply-add code (`vmovsd`/FMA), which changes rounding;
+      `FormFactor::value` detected the real-photon point with `Q2 != 0.0`, but the photon virtuality `-k·k` of a real
+      photon is only exactly zero when rounding cancels. With FMA it is ~2e-11 MeV², so a vanishing coupling
+      (a neutral particle) switched to the bare form factor shape (~1). The 2014 binary worked by luck of
+      rounding. Fix: numerical noise on Q² below 1e-3 MeV² now counts as the real-photon point. Verified by
+      bisecting object files and functions, and by building with `-march=x86-64-v3`, with `-ffp-contract=off`, with
+      x87 extended precision and at `-O0` (all agree with the reference once fixed)
+- [x] CI guards against this class of bug: ROOT-free builds with `-march=x86-64-v3` (FMA) and on arm64 (which
+      fuses multiply-adds by default), next to dynamic and static
 - [ ] Merge the branches to `main` (pull request from `rootless-core`)
 - [ ] Publish the image to `ghcr.io` from CI
 - [ ] Silence or fix the remaining compiler warnings (mostly unchecked `fscanf`/`fgets` results)

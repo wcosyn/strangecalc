@@ -21,6 +21,7 @@
 
 #include <iostream>
 #include <cstdlib>
+#include <cmath>
 #include "FormFactor.h"
 
 using namespace std;
@@ -75,9 +76,24 @@ FormFactor& FormFactor::operator= ( const FormFactor& toCopy ) // explicit assig
 
 /*! Given Q^2 and the coupling constant cc in the real photon point
  * this function determines the coupling strength
+ *
+ * The real-photon point is detected below with a test on Q^2. For a real photon
+ * Q^2 = -k.k is zero in exact arithmetic, but computed as k0*k0 - kz*kz it is only
+ * zero when the rounding happens to cancel: with fused multiply-add (x86-64-v3, ARM64)
+ * it is of order 1e-11 MeV^2. A hard "Q2 != 0" then switched a vanishing coupling
+ * (cc == 0, e.g. a neutral particle) to the bare form factor shape, which is ~1, and
+ * changed p(gamma,K0)Sigma+ cross sections by up to a factor two. The smallest physical
+ * virtuality in electroproduction is ~1e4 MeV^2, so anything below this tolerance is
+ * the real-photon point.
  */
+static const double kRealPhotonQ2Tolerance = 1.0e-3; // MeV^2
+
 double FormFactor::value ( double cc, double Q2 , double par3, double par4, double par5, double par6 )
 {
+   // numerical noise on the photon virtuality counts as the real-photon point
+   if ( std::fabs ( Q2 ) < kRealPhotonQ2Tolerance )
+      Q2 = 0.0;
+
    // calculate the value of the formfactor
   double ff = ( *ffParametrization ) ( Q2,p1,p2,par3,par4,par5,par6,p7,p8,
                                         p9,p10,p11,p12,p13,p14,p15 );
