@@ -36,8 +36,35 @@ jobs:
             ang-diff=Omega elec-norm=0 energy-var=wlab,1.5,2.0,steps:3 | tee out.txt
           test "$(wc -l < out.txt)" -ge 7
 
+  rootless:
+    name: Without ROOT (${{ matrix.mode }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: dynamic
+            flags: ""
+          - mode: static
+            flags: "-DSTRANGECALC_STATIC=ON"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake ninja-build g++ libgsl-dev python3
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DSTRANGECALC_WITH_ROOT=OFF ${{ matrix.flags }}
+      - name: Build
+        run: cmake --build build
+      - name: Test (107 reference cases + 16 library tests)
+        run: ctest --test-dir build --output-on-failure -j4
+      - name: Check the executable is really static
+        if: matrix.mode == 'static'
+        run: |
+          ldd build/website/strangecalc-site/strangeCalculator 2>&1 | grep -q "not a dynamic executable"
+          ls -l build/website/strangecalc-site/strangeCalculator
+
   docker:
-    name: Docker image
+    name: Docker image (ROOT-free, scratch)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -45,7 +72,7 @@ jobs:
         run: docker build -t strangecalc .
       - name: Run the calculator from the image
         run: |
-          docker run --rm strangecalc strangeCalculator type=photo iso=1 model=rpr-2011 obs=totcs \
+          docker run --rm strangecalc type=photo iso=1 model=rpr-2011 obs=totcs \
             ang-diff=Omega elec-norm=0 energy-var=wlab,1.5,2.0,steps:3 | tee out.txt
           test "$(wc -l < out.txt)" -ge 7
           docker images strangecalc

@@ -42,27 +42,17 @@ Before changing any code, capture what the *original* build produced, so later p
 
 ## Phase 1: Build it on a modern stack (≈ 1–2 weeks)
 
-**Status (branch `phase1-modern-build`): items 1–4 done, item 5 written but untested locally.** The code builds with
-ROOT 6.32/6.38 in CI and ROOT 6.40 locally, with all 123 tests passing: the 107 reference cases and 16 library tests.
-The container is built by a CI job; slimming it (the ROOT base image is ~1 GB) and publishing to ghcr.io are still to do.
-Findings along the way: the old `tests/*_ok` files were stale (the original binaries disagree with them), so
-`tests/expected/` was regenerated from the original library; `pionHighE_test` never compiled; and one uninitialized
-variable in the kaon-capture code was fixed.
+**Status: done.** The code builds with CMake in two modes: with ROOT (6.32 and 6.38 in CI, 6.40 locally) and without
+ROOT (`-DSTRANGECALC_WITH_ROOT=OFF`, GSL only, optionally fully static). All 123 tests (107 reference cases from the
+original 2014 binary plus 16 library tests checked against the original library) pass in every configuration and
+through the container. CI covers ROOT 6.32/6.38, ROOT-free dynamic and static, and the Docker image. The default image
+is a 13 MB `FROM scratch` static binary (the ROOT variant, `Dockerfile.root`, is ~4 GB). Publishing it to ghcr.io is
+still to do.
 
-1. **ROOT 6 + C++17.**
-   - Replace `rootcint` with `rootcling` and check the LinkDefs and `ClassDef` versions.
-   - Fix compiler errors and warnings under current GCC and Clang.
-   - Test against the existing `.root` data files, which ROOT 6 should read but which needs checking.
-2. **Replace autotools with CMake** using `find_package(ROOT COMPONENTS MathMore)` and `find_package(GSL)`. Drop
-   the icc-specific flags and the build-time `svnversion` and `rsync` steps. Make the hard-coded install paths
-   in `strangecalc_path.h.in` overridable at runtime with an environment variable such as `STRANGECALC_DATA`.
-3. **Tests in CI.** Port the 18 `tests/*.test` scripts to CTest, and add a regression test that compares
-   against `reference/` within a tolerance.
-4. **GitHub Actions:** build and test on every push. The easiest base image is the official `rootproject/root`
-   Docker image, or a conda-forge environment (`root`, `gsl`, `cmake`).
-5. **Container:** a `Dockerfile` producing a small runtime image containing `strangeCalculator`, `strangecalc`
-   and the model and data files. CI publishes it to GitHub Container Registry (`ghcr.io`). People can then run
-   the models locally with a single `docker run`, which is useful even before a website exists.
+Findings along the way: the old `tests/*_ok` files were stale (the original binaries disagree with them), so
+`tests/expected/` was regenerated from the original library; `pionHighE_test` never compiled; one uninitialized
+variable in the kaon-capture code was fixed; and ROOT turned out to be needed by the calculator only for strings,
+a tokenizer and (unused) file serialization, which made the ROOT-free build cheap (see `strangecalc-wrapper/compat/`).
 
 ## Phase 2: A safe web calculator (≈ 1–2 weeks)
 

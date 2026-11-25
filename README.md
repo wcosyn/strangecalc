@@ -13,11 +13,12 @@ until the authors have been contacted and acknowledged. See [ROADMAP.md](ROADMAP
 
 ## Build and test
 
-Needs ROOT 6 (with MathMore), GSL, CMake 3.20+ and a C++17 (or newer, matching ROOT) compiler. CI builds with
-ROOT 6.32 and 6.38; it also builds locally with ROOT 6.40 and GCC 15.
+Two ways to build, from the same sources:
+
+**Without ROOT** (calculator only; needs GSL, CMake 3.20+ and a C++17 compiler):
 
 ```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$HOME/strangecalc
+cmake -S . -B build -DSTRANGECALC_WITH_ROOT=OFF -DCMAKE_INSTALL_PREFIX=$HOME/strangecalc
 cmake --build build -j
 ctest --test-dir build -j        # 107 regression cases + 16 library tests
 cmake --install build
@@ -25,10 +26,25 @@ $HOME/strangecalc/bin/strangeCalculator type=photo iso=1 model=rpr-2011 obs=totc
     elec-norm=0 energy-var=wlab,1.5,2.0,steps:3
 ```
 
+Add `-DSTRANGECALC_STATIC=ON` for fully static executables (about 4 MB each, needs `libgsl.a`).
+
+**With ROOT** (default; adds the ROOT dictionary, `TDataset`/`TGridded`/`TAveragedObservable`, model I/O, fitting
+and plotting; needs ROOT 6.26+ with MathMore): same commands without `-DSTRANGECALC_WITH_ROOT=OFF`.
+CI builds with ROOT 6.32 and 6.38; it also builds locally with ROOT 6.40 and GCC 15.
+
 Data and models are found in `<prefix>/share/strangecalc-wrapper`; set `STRANGECALC_DATA` to point the programs at
 another directory with `data/` and `models/` (the tests use the copy in `strangecalc-wrapper/share`).
-`reference/` holds output of the original 2014 binary, `strangecalc-wrapper/tests/expected/` output of the original
-library; the tests compare against both. A `Dockerfile` builds a runnable image.
+`reference/` holds output of the original 2014 binary and `strangecalc-wrapper/tests/expected/` output of the
+original library; the tests compare against both, in every configuration.
+
+**Container:** `docker build -t strangecalc .` makes a 13 MB `FROM scratch` image (static, ROOT-free):
+
+```bash
+docker run --rm strangecalc type=photo iso=1 model=rpr-2011 obs=totcs ang-diff=Omega elec-norm=0 \
+    energy-var=wlab,1.5,2.0,steps:3
+```
+
+`Dockerfile.root` builds the ROOT variant (about 4 GB).
 
 ## Layout
 

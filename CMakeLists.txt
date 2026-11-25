@@ -2,6 +2,10 @@ cmake_minimum_required(VERSION 3.20)
 project(GhentExclusive LANGUAGES CXX)
 
 include(GNUInstallDirs)
+option(STRANGECALC_STATIC "Static library and fully static executables (ROOT-free build only)" OFF)
+if(STRANGECALC_STATIC)
+  set(CMAKE_SKIP_INSTALL_RPATH ON)   # static executables have no dynamic section to patch
+endif()
 # installed programs find libStrangecalc (and ROOT) without LD_LIBRARY_PATH
 set(CMAKE_INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
 set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)

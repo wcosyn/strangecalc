@@ -1,12 +1,15 @@
 # strangecalc calculator: RPR-2007/2011 and VR-2014 kaon and pion production models.
+# ROOT-free, fully static: the final image holds one 4 MB binary plus the model/data files.
+#
 #   docker build -t strangecalc .
-#   docker run --rm strangecalc strangeCalculator type=photo iso=1 model=rpr-2011 obs=totcs \
+#   docker run --rm strangecalc type=photo iso=1 model=rpr-2011 obs=totcs \
 #       ang-diff=Omega elec-norm=0 energy-var=wlab,1.5,2.0,steps:3
-ARG ROOT_IMAGE=rootproject/root:6.34.00-ubuntu24.04
+#
+# (Dockerfile.root builds the same code against ROOT for the fitting tools; it is ~4 GB.)
 
-FROM ${ROOT_IMAGE} AS build
+FROM ubuntu:24.04 AS build
 RUN apt-get update \
- && apt-get install -y --no-install-recommends cmake ninja-build g++ libgsl-dev python3 \
+ && apt-get install -y --no-install-recommends cmake ninja-build g++ libgsl-dev python3 ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 COPY CMakeLists.txt ./
@@ -14,19 +17,14 @@ COPY strangecalc-wrapper strangecalc-wrapper
 COPY website/strangecalc-site website/strangecalc-site
 COPY reference reference
 RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/strangecalc \
+        -DSTRANGECALC_WITH_ROOT=OFF -DSTRANGECALC_STATIC=ON \
  && cmake --build build \
  && ctest --test-dir build -j4 --output-on-failure \
  && cmake --install build
 
-FROM ${ROOT_IMAGE}
-# runtime GSL (package name differs between Ubuntu releases, so take it from the -dev package)
-RUN apt-get update && apt-get install -y --no-install-recommends libgsl-dev \
- && rm -rf /var/lib/apt/lists/*
-COPY --from=build /opt/strangecalc /opt/strangecalc
-ENV PATH=/opt/strangecalc/bin:$PATH \
-    LD_LIBRARY_PATH=/opt/strangecalc/lib \
-    STRANGECALC_DATA=/opt/strangecalc/share/strangecalc-wrapper
-# unprivileged user: the calculator needs no write access
-RUN useradd --create-home calc
-USER calc
-CMD ["strangeCalculator"]
+FROM scratch
+COPY --from=build /opt/strangecalc/bin/strangeCalculator /usr/local/bin/strangeCalculator
+COPY --from=build /opt/strangecalc/share/strangecalc-wrapper /usr/local/share/strangecalc-wrapper
+ENV STRANGECALC_DATA=/usr/local/share/strangecalc-wrapper
+USER 10001:10001
+ENTRYPOINT ["/usr/local/bin/strangeCalculator"]

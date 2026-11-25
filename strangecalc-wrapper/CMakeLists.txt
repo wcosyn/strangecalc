@@ -44,6 +44,9 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
+if(STRANGECALC_STATIC)
+  set(CMAKE_SKIP_INSTALL_RPATH ON)   # static executables have no dynamic section to patch
+endif()
 # installed programs find libStrangecalc (and ROOT) without LD_LIBRARY_PATH
 set(CMAKE_INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
 set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
