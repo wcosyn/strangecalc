@@ -35,3 +35,17 @@ jobs:
           /opt/strangecalc/bin/strangeCalculator type=photo iso=1 model=rpr-2011 obs=totcs \
             ang-diff=Omega elec-norm=0 energy-var=wlab,1.5,2.0,steps:3 | tee out.txt
           test "$(wc -l < out.txt)" -ge 7
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image (runs the full test suite inside the build stage)
+        run: docker build -t strangecalc .
+      - name: Run the calculator from the image
+        run: |
+          docker run --rm strangecalc strangeCalculator type=photo iso=1 model=rpr-2011 obs=totcs \
+            ang-diff=Omega elec-norm=0 energy-var=wlab,1.5,2.0,steps:3 | tee out.txt
+          test "$(wc -l < out.txt)" -ge 7
+          docker images strangecalc

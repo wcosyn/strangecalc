@@ -11,19 +11,38 @@ and was taken offline. The calculator served:
 The code is shared **privately for now**. It carries GPL-2.0-or-later headers, but publishing should wait
 until the authors have been contacted and acknowledged. See [ROADMAP.md](ROADMAP.md).
 
+## Build and test
+
+Needs ROOT 6 (with MathMore), GSL, CMake 3.20+ and a C++17 (or newer, matching ROOT) compiler. CI builds with
+ROOT 6.32 and 6.38; it also builds locally with ROOT 6.40 and GCC 15.
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$HOME/strangecalc
+cmake --build build -j
+ctest --test-dir build -j        # 107 regression cases + 16 library tests
+cmake --install build
+$HOME/strangecalc/bin/strangeCalculator type=photo iso=1 model=rpr-2011 obs=totcs ang-diff=Omega \
+    elec-norm=0 energy-var=wlab,1.5,2.0,steps:3
+```
+
+Data and models are found in `<prefix>/share/strangecalc-wrapper`; set `STRANGECALC_DATA` to point the programs at
+another directory with `data/` and `models/` (the tests use the copy in `strangecalc-wrapper/share`).
+`reference/` holds output of the original 2014 binary, `strangecalc-wrapper/tests/expected/` output of the original
+library; the tests compare against both. A `Dockerfile` builds a runnable image.
+
 ## Layout
 
 | Path | What it is | Source (svn URL @ revision) |
 |---|---|---|
 | `strangecalc-wrapper/` | The physics library `libStrangecalc` (v10.3), the CLI tools `strangecalc` and `strangeweb`, model parameter sets (`share/models`), the experimental database (`share/data`) and the test suite | `ssftrac.ugent.be/anonymous/svn/strangecalc/strangecalc-wrapper/trunk` @ r2721 (2014-10-07, last commit by tvrancx) |
 | `strangecalc-viewer/` | A ROOT GUI viewer, `strangeViewer` (not used by the website) | `.../strangecalc/strangecalc-viewer/trunk` @ r2721 |
-| `website/strangecalc-site/` | The web front-end (HTML/JS/PHP) plus the small C++ CLI `strangeCalculator` that the PHP calls | `ssftrac.ugent.be/svn/tvrancx/research/strangecalc-site` @ r434 (2014-10-21) |
+| `website/strangecalc-site/` | The old web front-end (HTML/JS/PHP, **do not expose**) plus the small C++ CLI `strangeCalculator` that the PHP called | `ssftrac.ugent.be/svn/tvrancx/research/strangecalc-site` @ r434 (2014-10-21) |
 | `legacy-deploy/` | A snapshot of what was actually deployed on the server: `/var/www/calc`, the Apache vhost, the doc-generation scripts from `/opt/strangecalc`, and `strangecalc-config` / `strangecalc-env.sh` | Disk image of the server (Debian 7) |
 
 The svn working copies came from `/usr/src/{wrapper,viewer}-source-dir` and `/usr/src/strangecalc-site` on the
 server disk image (`rprmodel.squashfs`). **Only the svn-versioned files were copied.** Build products, generated
 ROOT dictionaries and autotools output were left out. All versioned files match their svn pristine copies,
-except `website/strangecalc-site/compile`, which held an uncommitted local edit and was copied as found.
+except `website/strangecalc-site/compile`, which held an uncommitted local edit and was copied as found (it has since been replaced by CMake).
 The svn *history* was not on the image: there was only a working copy, not the repository itself.
 
 Deliberately left out (still on the image if needed):

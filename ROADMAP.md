@@ -42,6 +42,13 @@ Before changing any code, capture what the *original* build produced, so later p
 
 ## Phase 1: Build it on a modern stack (≈ 1–2 weeks)
 
+**Status (branch `phase1-modern-build`): items 1–4 done, item 5 written but untested locally.** The code builds with
+ROOT 6.32/6.38 in CI and ROOT 6.40 locally, with all 123 tests passing: the 107 reference cases and 16 library tests.
+The container is built by a CI job; slimming it (the ROOT base image is ~1 GB) and publishing to ghcr.io are still to do.
+Findings along the way: the old `tests/*_ok` files were stale (the original binaries disagree with them), so
+`tests/expected/` was regenerated from the original library; `pionHighE_test` never compiled; and one uninitialized
+variable in the kaon-capture code was fixed.
+
 1. **ROOT 6 + C++17.**
    - Replace `rootcint` with `rootcling` and check the LinkDefs and `ClassDef` versions.
    - Fix compiler errors and warnings under current GCC and Clang.
