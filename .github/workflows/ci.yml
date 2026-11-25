@@ -74,10 +74,10 @@ jobs:
           valgrind -q --error-limit=no --track-origins=yes build/website/strangecalc-site/strangeCalculator $args 2>&1 >/dev/null | head -40
           diff <(build/website/strangecalc-site/strangeCalculator $args 2>/dev/null) reference/data/rpr-2007_iso3_photo_totcs.txt | head -8
       - name: Keep the built calculator for offline debugging
-        if: always() && matrix.mode == 'dynamic'
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: strangeCalculator-ci
+          name: strangeCalculator-ci-${{ matrix.mode }}
           path: |
             build/website/strangecalc-site/strangeCalculator
             build/compile_commands.json
