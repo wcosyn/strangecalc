@@ -29,7 +29,7 @@
 #include <TStrangeCalc.h>
 #include "TKinematics.h"
 #ifdef STRANGECALC_NO_ROOT
-#include <TDataset.h>   // minimal stand-in (rootless/TDataset.h)
+#include <TDataset.h>   // minimal stand-in (compat/TDataset.h)
 #else
 #include "TDataset.h"
 #endif

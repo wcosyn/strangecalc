@@ -24,7 +24,6 @@
 #include <TKinematics.h>
 #include <TCalcInfo.h>
 #include <TDataset.h>
-#include <TFile.h>
 #include <strange_func.h>
 #include <iostream>
 #include <cassert>
