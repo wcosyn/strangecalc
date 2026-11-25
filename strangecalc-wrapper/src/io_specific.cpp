@@ -20,6 +20,8 @@
  */
 
 #include "version.h"
+#include "strangecalc_path.h"
+#include <cstring>
 #include <cstdio>
 #include <cstring>
 #include <cmath>
@@ -27,6 +29,17 @@
 #include <cstdlib>
 #include "strange_func.h"
 #include "io_specific.h"
+
+// Read a folder name from the fit_specification file, expanding ${STRANGECALC_SHARE}
+static void read_folder(FILE* ifp, char* dest)
+{
+  char buf[MAX_LOCATION_STRING];
+  buf[0] = '\0';
+  if (fscanf(ifp, "%4095s", buf) != 1) buf[0] = '\0';
+  const std::string path = strangecalc_expand_path(buf);
+  std::strncpy(dest, path.c_str(), MAX_LOCATION_STRING - 1);
+  dest[MAX_LOCATION_STRING - 1] = '\0';
+}
 
 
 /*!
@@ -52,12 +65,12 @@ int observablespecification(Observable* observ, FILE* ifp, FILE* ofp1,
 
   fprintf(ofp1,"---\n");
   fprintf(ofp1,"Location of the input folder? \t\t\t: ");
-  fscanf(ifp,"%s", observ->inFolder);
+  read_folder(ifp, observ->inFolder);
   fprintf(ofp2,"%s\n", observ->inFolder);
 
   fprintf(ofp1,"---\n");
   fprintf(ofp1,"Location of the output folder? \t\t\t: ");
-  fscanf(ifp,"%s", observ->outFolder);
+  read_folder(ifp, observ->outFolder);
   fprintf(ofp2,"%s\n", observ->outFolder);
 
   /*
@@ -66,7 +79,7 @@ int observablespecification(Observable* observ, FILE* ifp, FILE* ofp1,
 
   fprintf(ofp1,"---\n");
   fprintf(ofp1,"Location of the data folder? \t\t\t: ");
-  fscanf(ifp,"%s", observ->dataFolder);
+  read_folder(ifp, observ->dataFolder);
   fprintf(ofp2,"%s\n", observ->dataFolder);
 
   /* 
