@@ -67,6 +67,11 @@ jobs:
             echo "[$t] $(GLIBC_TUNABLES="$t" build/website/strangecalc-site/strangeCalculator $args 2>/dev/null | md5sum)"
           done
           echo "reference $(md5sum < reference/data/rpr-2007_iso3_photo_totcs.txt)"
+          c++ --version | head -1; cmake --version | head -1; dpkg -s libgsl-dev | grep Version
+          grep CMAKE_CXX_COMPILER: build/CMakeCache.txt
+          sudo apt-get install -y -qq valgrind >/dev/null
+          valgrind -q --error-limit=no --track-origins=yes build/website/strangecalc-site/strangeCalculator $args 2>&1 >/dev/null | head -40
+          diff <(build/website/strangecalc-site/strangeCalculator $args 2>/dev/null) reference/data/rpr-2007_iso3_photo_totcs.txt | head -8
       - name: Check the executable is really static
         if: matrix.mode == 'static'
         run: |
