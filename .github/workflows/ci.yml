@@ -68,6 +68,7 @@ jobs:
           done
           echo "reference $(md5sum < reference/data/rpr-2007_iso3_photo_totcs.txt)"
           env | grep -viE 'token|secret|key|password|credential|auth' | sort | cut -c1-160
+          ldd --version | head -1; dpkg -l libc6 libc6-dev | awk '/^ii/{print $2, $3}'
           c++ --version | head -1; cmake --version | head -1; dpkg -s libgsl-dev | grep Version
           grep CMAKE_CXX_COMPILER: build/CMakeCache.txt
           sudo apt-get install -y -qq valgrind >/dev/null
