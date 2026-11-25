@@ -36,7 +36,11 @@ using std::atoi;
 #include <TObjArray.h>
 #include <TObjString.h>
 #include <TDirectory.h>
+#ifdef STRANGECALC_NO_ROOT
+#include <TDataset.h>
+#else
 #include "TDataset.h"
+#endif
 #include "TStrangeModel.h"
 #include <FourVector.h>
 #include <TMatrixElement.h>
@@ -338,6 +342,7 @@ double* TStrangeModel::GetCalcpoints(const TKinematics& const_kinematics, const 
   return calcpoints;
 }
 
+#ifndef STRANGECALC_NO_ROOT  // needs TDataset / TGraph
 //_____________________________________________________________________
 double* TStrangeModel::GetCalcpoints(const TDataset& dataset)
 {
@@ -350,6 +355,7 @@ double* TStrangeModel::GetCalcpoints(const TDataset& dataset)
   // See TDataset's documentation on how to set the kinematics of a TDataset.
   return GetCalcpoints(*dataset.GetKinematics(),dataset.GetSpecification());
 }
+#endif // STRANGECALC_NO_ROOT
 
 //_____________________________________________________________________
 double TStrangeModel::GetCalcpoint(const TKinematics& kinematics, const TCalcInfo* calcInfo)
@@ -407,6 +413,7 @@ double* TStrangeModel::GetPhysicalCalcpoints(const TKinematics& const_kinematics
   return calcpoints;
 }
 
+#ifndef STRANGECALC_NO_ROOT  // needs TDataset / TGraph
 //_____________________________________________________________________
 double* TStrangeModel::GetPhysicalCalcpoints(const TDataset& dataset)
 {  
@@ -483,6 +490,7 @@ TGraph* TStrangeModel::MakeGraph(const TDataset& dataset, const TString& variabl
   return MakeGraph(*dataset.GetKinematics(),dataset.GetSpecification(),variable,
 		   xunit, yunit);
 }
+#endif // STRANGECALC_NO_ROOT
 
 //_____________________________________________________________________
 FourVector<GammaStructure> TStrangeModel::GetCurrent(int iso, 
@@ -574,6 +582,7 @@ void TStrangeModel::SetModelImplementation(const int iso, const bool cgln)
 }
 
 
+#ifndef STRANGECALC_NO_ROOT  // ROOT file serialization
 //_____________________________________________________________________
 void TStrangeModel::Streamer(TBuffer& R__b)
 {
@@ -1417,6 +1426,7 @@ void TStrangeModel::Streamer(TBuffer& R__b, FormFactor*& formfactor, Version_t R
   }
 }
 
+#endif // STRANGECALC_NO_ROOT
 //_____________________________________________________________________
 const TStrangeCalc& TStrangeModel::GetTStrangeCalc(int iso) const
 {
@@ -1459,6 +1469,7 @@ TStrangeCalc& TStrangeModel::GetTStrangeCalc(int iso)
   return *fCalc;
 }
 
+#ifndef STRANGECALC_NO_ROOT  // fitting: needs TDataset
 //_____________________________________________________________________
 double TStrangeModel::ChiSquared(const TString& isospins, const TString& datasets, const short polarizationWeight) const
 {
@@ -1597,3 +1608,4 @@ double TStrangeModel::ChiSquared(const TString& isospins, const TString& dataset
 
   return chisquared;
 }
+#endif // STRANGECALC_NO_ROOT
