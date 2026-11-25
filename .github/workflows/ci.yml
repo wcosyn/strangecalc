@@ -57,6 +57,16 @@ jobs:
         run: cmake --build build
       - name: Test (107 reference cases + 16 library tests)
         run: ctest --test-dir build --output-on-failure -j4
+      - name: Diagnostics (runner CPU; failing case under different libm CPU paths)
+        if: always()
+        run: |
+          lscpu | grep -E 'Model name|Flags' | cut -c1-300
+          args=$(awk -F'\t' '$1=="rpr-2007_iso3_photo_totcs"{print $4}' reference/manifest.tsv)
+          export STRANGECALC_DATA=$PWD/strangecalc-wrapper/share
+          for t in "" "glibc.cpu.hwcaps=-AVX2,-FMA,-AVX512F,-FMA4"; do
+            echo "[$t] $(GLIBC_TUNABLES="$t" build/website/strangecalc-site/strangeCalculator $args 2>/dev/null | md5sum)"
+          done
+          echo "reference $(md5sum < reference/data/rpr-2007_iso3_photo_totcs.txt)"
       - name: Check the executable is really static
         if: matrix.mode == 'static'
         run: |
