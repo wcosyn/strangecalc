@@ -200,8 +200,8 @@ int main(int argc, char* argv[])
   // Check all kaon capture observables
   TCalcInfo kaoncap_obs(TCalcInfo::kCapture,kaoncap_isospin,"");
   vector<TString> kaoncap_obs_list;
-  kaoncap_obs_list.push_back("dcs");
-  kaoncap_obs_list.push_back("tcs");
+  kaoncap_obs_list.push_back("diffcs");
+  kaoncap_obs_list.push_back("totcs");
   kaoncap_obs_list.push_back("ptcs");
   kaoncap_obs_list.push_back("bran");
 
