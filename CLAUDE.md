@@ -1,0 +1,61 @@
+# CLAUDE.md
+
+Guidance for working in this repository. Read [README.md](README.md) for the overview and [ROADMAP.md](ROADMAP.md) for
+what is done and planned (keep the roadmap current when you finish something).
+
+## What this is
+
+The Ghent **strangecalc** code (RPR-2007/2011 and VR-2014 models for kaon and pion photo- and electroproduction): a C++
+physics library, a CLI, a Python package, a FastAPI service and a static web calculator that runs the model in the browser
+(WebAssembly). The repository is **private**; do not make it public or publish packages without the authors' confirmation
+(licence and acknowledgements, ROADMAP phase 5).
+
+## Build and test (run these before opening a PR)
+
+```bash
+# ROOT-free (the calculator; this is what Python, wheels, WebAssembly and the container use)
+cmake -S . -B build -DSTRANGECALC_WITH_ROOT=OFF && cmake --build build -j && ctest --test-dir build -j   # 123 tests
+# with ROOT (fitting, TDataset, ...): source /opt/root/bin/thisroot.sh; cmake -S . -B build-root -DCMAKE_PREFIX_PATH=/opt/root
+# Python: python/tests (pytest; replays the 107 reference cases); API: api/tests; web logic: web/tests (see web/README.md)
+# WebAssembly: wasm/README.md (Docker image emscripten/emsdk:7.0.1 through wasm/emsdk.sh)
+```
+
+Every change must keep **both** the ROOT-free and the ROOT builds at 123/123 tests. CI (`.github/workflows/`) runs both plus
+Python, wheels (Linux, macOS, Windows), API, web and WebAssembly jobs; if CI cannot run, say what was only verified locally.
+
+## Ground truth
+
+- `reference/` holds output of the **original 2014 binary** for 107 cases; `strangecalc-wrapper/tests/expected/` holds the
+  original library's output. All interfaces (CLI, Python, API, WebAssembly) are pinned to them. A change that moves a
+  reference result needs a reason; deviations from the 2014 library are recorded explicitly (see the tests' `expected-patches/`
+  when present).
+- Units: the library works in **MeV and MeV^2**; Python and the web page use GeV. `t` and `u` are the true Mandelstam values.
+- `strangecalc-wrapper/share/models` and `share/data` are needed at run time (`STRANGECALC_DATA`). Initialising a model loads the
+  experimental datasets it was fitted to; skipping that changes some results (about 0.2 % in channel 3), so do not "optimise" it away.
+
+## Structure
+
+`strangecalc-wrapper/` library, tests, models and data · `core/CoreModel.h` calculator core shared by Python and WebAssembly ·
+`python/` package · `api/` service · `web/` page (`compute.js` is a port of the API's grid logic) · `wasm/` build and tests ·
+`website/strangecalc-site/` the C++ CLI `strangeCalculator` (used by tests and the container) · `legacy/` the old PHP site:
+**history only, never build, deploy or reference it** (CI fails if a workflow or Dockerfile does) · `notebooks/` validation notebook.
+
+## Gotchas
+
+- The C++ library keeps **global state**, is not thread-safe, and calls **`exit(1)`** on many errors (`error_exit`). Callers validate
+  inputs first; the web page runs each request in its own worker, the API in a worker process.
+- The CLI engine keeps static state between runs: test it in a fresh interpreter/process.
+- Legacy code has had **latent undefined behaviour** (buffer overflows, unsigned `char`, floating-point exactness with FMA). When
+  something differs only on one platform or compiler, suspect UB first. Prefer bounded `snprintf`/width-limited `scanf`.
+- `fscanf`/`fgets` results are being checked (`checked_io.h` where merged); importers size loops by counting newlines, so a trailing
+  blank line must not add a record.
+- WebAssembly floating point is strict IEEE with musl's libm: expect about 1e-12 relative differences from native in observables
+  with cancellations; the physics reference tolerance is 1e-3.
+- Do not commit build output (`wasm/work/`, `build*/`); check `git status` before the first commit of a new directory.
+
+## Working agreements (from the maintainer)
+
+- One pull request per major step; stack branches when steps depend on each other, and **check each PR's base branch** after
+  creating or retargeting it. Do not merge a PR unless asked. Do not force-push without explicit permission.
+- Report plainly what was verified, what was only verified locally, and what was not run.
+- Never expose or restore the old PHP site; any new web code must avoid building shell commands from user input.
