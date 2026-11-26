@@ -33,3 +33,11 @@ th, td { padding: 2px 8px; text-align: right; border-bottom: 1px solid var(--lin
 th { position: sticky; top: 0; background: var(--card); }
 footer { padding-bottom: 32px; font-size: .85rem; }
 [hidden] { display: none !important; }
+
+.help { margin: .15rem 0 .35rem; }
+.summary { margin: .75rem 0 .25rem; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--bg); font-size: .95rem; }
+.summary .error { color: var(--err); }
+.stack { display: block; margin-top: 8px; }
+.stack label { display: block; margin: 4px 0; }
+.stack input { margin-right: 6px; }
+.hl { color: var(--err); font-weight: 700; }

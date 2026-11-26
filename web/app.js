@@ -16,21 +16,31 @@
   const setStatus = (msg, error = false) => { $("status").textContent = msg; $("status").className = error ? "error" : ""; };
 
   // --- kinematic variable widgets --------------------------------------------------------------
-  // A variable has an optional choice of name (radio group), and a fixed/range selection.
+  // A variable is ONE physical quantity. Its radio buttons are alternative ways to express it (so they cannot conflict);
+  // "Fixed" gives one value, "Range" a scan.
   const vars = {};
-  function makeVar(id, title, choices, defaults, fixedOnly = false) {
+  const choicesOf = (id) => (typeof vars[id].choices === "function" ? vars[id].choices() : vars[id].choices);
+  function renderNames(id) {
+    const box = vars[id].names;
+    const keep = box.querySelector("input:checked")?.value ?? vars[id].defaultName;
+    box.innerHTML = "";
+    for (const [key, [text]] of Object.entries(choicesOf(id))) {
+      const l = el("label", {}, `<input type="radio" name="${id}-name" value="${key}"> ${text}`);
+      l.querySelector("input").checked = key === keep;
+      l.querySelector("input").addEventListener("change", () => { refreshUnit(id); updateSummary(); });
+      box.append(l);
+    }
+    refreshUnit(id);
+    if (typeof vars[id].help === "function") vars[id].helpEl.innerHTML = vars[id].help();
+  }
+  function makeVar(id, title, choices, defaults, fixedOnly = false, help = "") {
     const box = el("div", { class: "var", id: `var-${id}` });
     box.append(el("div", { class: "title" }, title));
+    const helpEl = el("p", { class: "note help" }, typeof help === "function" ? help() : help);
+    if (help) box.append(helpEl);
     const names = el("div", { class: "choices" });
-    if (choices) {
-      for (const [key, [text, unit]] of Object.entries(choices)) {
-        const l = el("label", {}, `<input type="radio" name="${id}-name" value="${key}"> ${text}`);
-        l.querySelector("input").checked = key === defaults.name;
-        l.querySelector("input").addEventListener("change", () => refreshUnit(id, choices));
-        names.append(l);
-      }
-      box.append(names);
-    }
+    vars[id] = { box, choices, fixedOnly, names, defaultName: defaults.name, help, helpEl };
+    if (choices) { box.append(names); }
     const mode = el("div", { class: "choices" }, (fixedOnly ? [] : ["fixed", "range"]).map((m) =>
       `<label><input type="radio" name="${id}-mode" value="${m}" ${m === defaults.mode ? "checked" : ""}> ${m[0].toUpperCase() + m.slice(1)}</label>`).join(""));
     const fixed = el("div", { class: "choices", "data-for": "fixed" },
@@ -40,17 +50,16 @@
        &nbsp;<label>steps <input type="number" step="1" min="1" id="${id}-steps" value="${defaults.steps}" style="width:5em"></label>`);
     box.append(mode, fixed, range);
     mode.addEventListener("change", () => refreshMode(id));
-    vars[id] = { box, choices, fixedOnly };
     $("vars").append(box);
     refreshMode(id);
-    if (choices) refreshUnit(id, choices);
+    if (choices) renderNames(id);
   }
   function refreshMode(id) {
     const m = vars[id].fixedOnly ? "fixed" : radioValue(`${id}-mode`);
     vars[id].box.querySelectorAll("[data-for]").forEach((d) => { d.hidden = d.dataset.for !== m; });
   }
-  function refreshUnit(id, choices) {
-    const unit = choices[radioValue(`${id}-name`)][1];
+  function refreshUnit(id) {
+    const unit = choicesOf(id)[radioValue(`${id}-name`)][1];
     vars[id].box.querySelectorAll(".unit").forEach((u) => { u.textContent = unit; });
   }
   function readVar(id, choices) {
@@ -154,10 +163,10 @@
   function plotResults(req, result) {
     const box = $("plots");
     box.innerHTML = "";
-    const { xcol, panels } = SC.panels(result, req);
-    const xtitle = { ...Object.fromEntries(Object.entries(SC.ENERGY).map(([k, v]) => [k, v[0] + (v[1] ? ` (${v[1]})` : "")])),
-      ...Object.fromEntries(Object.entries(SC.ANGLE).map(([k, v]) => [k, v[0] + (v[1] ? ` (${v[1]})` : "")])),
-      qsquared: "Q² (GeV²)" };
+    const rx = req.reaction || "photo";
+    const nameOf = (c) => SC.htmlToText(SC.variableLabel(c, rx)[0]);
+    const { xcol, panels } = SC.panels(result, req, nameOf);
+    const xtitle = (c) => { const [n, u] = SC.variableLabel(c, rx); return u ? `${n} (${u})` : n; };
     if (!xcol) { box.append(el("p", { class: "note" }, "Nothing is scanned, so there is no plot; see the table.")); return; }
     const dark = matchMedia("(prefers-color-scheme: dark)").matches;
     const fg = dark ? "#e4e7ee" : "#1d2330", grid = dark ? "#2e3441" : "#e3e6ec";
@@ -167,17 +176,18 @@
       const traces = p.series.map((s) => ({ x: s.x, y: s.y, mode: "lines", name: s.name, connectgaps: false }));
       Plotly.newPlot(div, traces, {
         margin: { t: 24, r: 16, b: 48, l: 64 }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)",
-        font: { color: fg }, xaxis: { title: { text: xtitle[xcol] || xcol }, gridcolor: grid },
+        font: { color: fg }, xaxis: { title: { text: xtitle(xcol) }, gridcolor: grid },
         yaxis: { title: { text: SC.label(p.observable, req.ang_diff) }, gridcolor: grid },
         showlegend: p.series.length > 1 || !!p.series[0].name,
       }, { responsive: true, displaylogo: false });
     }
   }
 
-  function showTable(result) {
+  function showTable(result, req) {
     const t = el("table");
-    t.innerHTML = "<tr>" + result.columns.map((c) => `<th>${c}</th>`).join("") + "</tr>" +
-      result.rows.slice(0, 1000).map((r) => "<tr>" + r.map((x) => `<td>${x === null ? "" : +x.toPrecision(7)}</td>`).join("") + "</tr>").join("");
+    const shown = SC.displayResult(result, req);
+    t.innerHTML = "<tr>" + SC.columnTitles(shown, req).map((c) => `<th>${c.html}</th>`).join("") + "</tr>" +
+      shown.rows.slice(0, 1000).map((r) => "<tr>" + r.map((x) => x === null ? '<td title="outside the physical region">–</td>' : `<td>${+x.toPrecision(7)}</td>`).join("") + "</tr>").join("");
     $("tableWrap").replaceChildren(t);
   }
 
@@ -209,9 +219,16 @@
       const body = await running.promise;
       last = { req, result: body };
       $("results").hidden = false;
+      const miss = SC.unphysical(body, req);
       plotResults(req, body);
-      showTable(body);
-      setStatus(`${body.rows.length} points${name === "wasm" ? " (calculated in your browser)" : ""}.`);
+      showTable(body, req);
+      $("dimensionless").hidden = !req.observables.some((o) => SC.unit(o, req.ang_diff) === "");
+      const where = name === "wasm" ? " (calculated in your browser)" : "";
+      if (miss.allMissing === miss.total)
+        setStatus("No physical points: every point is outside the physical region (below the reaction threshold, or outside the " +
+          "allowed range of t or u at that energy). Try a higher energy or another angle.", true);
+      else
+        setStatus(`${body.rows.length} points${where}` + (miss.allMissing ? `; ${miss.allMissing} outside the physical region, left out of the plots` : "") + ".");
     } catch (e) {
       setStatus(e instanceof TypeError ? "Cannot reach the calculation server." : e.message, e.message !== "Cancelled.");
     } finally { running = null; $("go").disabled = false; $("cancel").hidden = true; }
@@ -219,19 +236,43 @@
 
   function download() {
     if (!last) return;
-    const a = el("a", { href: URL.createObjectURL(new Blob([SC.toCSV(last.result)], { type: "text/csv" })), download: "strangecalc.csv" });
+    // header with units; the byte order mark makes Excel read the Greek letters as UTF-8
+    const shown = SC.displayResult(last.result, last.req);
+    const csv = "\ufeff" + SC.toCSV(shown, SC.columnTitles(shown, last.req).map((c) => c.text));
+    const a = el("a", { href: URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), download: "strangecalc.csv" });
     document.body.append(a); a.click(); a.remove();
   }
 
+  // --- what will be calculated ---------------------------------------------------------------------
+  function updateSummary() {
+    let text = "";
+    try {
+      const f = formState();
+      if (f.observables.length) {
+        const p = SC.describePlan(f);
+        text = p.html + (p.total > (catalogue ? catalogue.limits.max_points : 5000) ? ` <b class="error">That is more than the limit of ${catalogue ? catalogue.limits.max_points : 5000} points.</b>` : "");
+      } else text = "Select at least one observable.";
+    } catch (e) { text = ""; }
+    $("summary").innerHTML = text;
+  }
+
   // --- start -------------------------------------------------------------------------------------
-  makeVar("energy", "Energy variable", SC.ENERGY, { name: "wlab", mode: "range", value: 1.5, min: 0.95, max: 2.6, steps: 80 });
-  makeVar("angle", "Angular variable", SC.ANGLE, { name: "costhkcm", mode: "fixed", value: 0, min: -1, max: 1, steps: 21 });
-  makeVar("q2", "Photon virtuality Q² (GeV²)", null, { mode: "fixed", value: 0.5, min: 0.1, max: 2, steps: 10 });
-  makeVar("lepton", "Virtual-photon polarization ε / electron beam energy",
-    { epsilon: ["ε", ""], beam_energy: ["E<sub>e,lab</sub>", "GeV"] }, { name: "epsilon", mode: "fixed", value: 0.5 }, true);
+  makeVar("energy", "Energy", () => SC.energyChoices(reaction()), { name: "wlab", mode: "range", value: 1.5, min: 0.95, max: 2.6, steps: 80 }, false,
+    () => SC.energyHelp(reaction()));
+  makeVar("angle", "Angle", SC.ANGLE, { name: "costhkcm", mode: "fixed", value: 0, min: -1, max: 1, steps: 21 }, false,
+    "Production angle of the meson. cos θ<sub>cm</sub>, t and u describe the same quantity: pick one. t and u are the " +
+    "(negative) Mandelstam variables, so t = −0.3 means −t = 0.3 GeV². At a given energy only part of the range is physical; the rest is left out.");
+  makeVar("q2", "Photon virtuality Q² (GeV²)", null, { mode: "fixed", value: 0.5, min: 0.1, max: 2, steps: 10 }, false,
+    "Q² = −q² of the virtual photon (≥ 0).");
+  makeVar("lepton", "Lepton kinematics",
+    { epsilon: ["ε", ""], beam_energy: ["E<sub>e,lab</sub>", "GeV"] }, { name: "epsilon", mode: "fixed", value: 0.5 }, true,
+    "Needed only by the observables that depend on the electron: dσ<sub>T+L</sub>, the primed interference cross sections and the " +
+    "recoil polarizations. ε (the virtual photon's longitudinal-transverse polarization ratio) and the beam energy are two ways to give it: pick one.");
   $("asymRef").textContent = SC.ASYMMETRY_REF[0];
   $("asymRef").href = SC.ASYMMETRY_REF[1];
-  $("reaction").addEventListener("change", () => { buildIso(); buildObservables(); });
+  $("reaction").addEventListener("change", () => { buildIso(); buildObservables(); renderNames("energy"); updateSummary(); });
+  $("form").addEventListener("input", updateSummary);
+  $("form").addEventListener("change", updateSummary);
   $("form").addEventListener("submit", calculate);
   $("csv").addEventListener("click", download);
   $("toggleTable").addEventListener("click", () => {
@@ -240,6 +281,7 @@
   });
   buildIso();
   buildObservables();
+  updateSummary();
 
   $("cancel").addEventListener("click", () => { if (running) running.cancel(); });
   // the model catalogue is a static file next to the page (identical to the API's GET /models)

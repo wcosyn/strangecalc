@@ -46,7 +46,7 @@ with sync_playwright() as p:
         m = sc.Model("rpr-2011", 1)
         x = np.linspace(0.95, 2.6, 80)
         want = m.observable("totcs", wlab=x)
-        got = np.array([float(r[2]) for r in data])
+        got = np.array([float(r[1]) for r in data])      # columns: E, sigma (the constant Q2 = 0 column is not shown)
         check(np.allclose(got, want, rtol=1e-6), "table values agree with native Python (7 digits shown)")
     except ImportError:
         print("SKIP comparison with Python (strangecalc not importable)")
@@ -92,6 +92,44 @@ with sync_playwright() as p:
                                          energy: {name: "w", value: 1.8}, qsquared: 0.5});
       try { await r.promise; return "no error"; } catch (e) { return e.message; } }""")
     check("not implemented" in msg and "exit(1)" not in msg, f"a library error shows its reason: '{msg}'")
+
+    # units, labels and help (the maintainer's questions about the page)
+    page.goto(base)
+    page.wait_for_function("document.querySelectorAll('#models input').length > 0")
+    page.click("#go")
+    page.wait_for_function("/points/.test(document.getElementById('status').textContent)", timeout=60000)
+    page.click("#toggleTable")
+    head = page.eval_on_selector_all("#tableWrap th", "els => els.map(e => e.textContent)")
+    check(head == ["Eγ,lab (GeV)", "σ (μb)"], f"table headers carry units, no constant Q2 column in photoproduction: {head}")
+    ylab = page.eval_on_selector("#plots .plot .ytitle", "e => e.textContent") if page.locator("#plots .ytitle").count() else ""
+    check("μb" in ylab, f"plot axis carries the unit: '{ylab}'")
+    with page.expect_download() as dl:
+        page.click("#csv")
+    csv = open(dl.value.path(), encoding="utf-8").read()
+    check(csv.startswith("\ufeff") and csv.splitlines()[0].lstrip("\ufeff") == '"E_γ,lab (GeV)",σ (μb)', f"CSV header with units: {csv.splitlines()[0]!r}")
+    check("against" in page.inner_text("#summary") and "80 points" in page.inner_text("#summary"), f"summary: '{page.inner_text('#summary')}'")
+    page.select_option("#reaction", "electro")
+    labels = page.eval_on_selector_all('#var-energy .choices label', "els => els.map(e => e.textContent.trim())")
+    check(any("γ*" in l for l in labels) and any(l.startswith("W") for l in labels), f"electroproduction energy labels name the virtual photon: {labels}")
+    page.check('#observables input[value="diff_tl_unpol"]')
+    norm = page.eval_on_selector_all('#normOptions label', "els => els.map(e => e.textContent.replace(/\\s+/g, ' ').trim())")
+    check(len(norm) == 2 and norm[0] != norm[1] and "(2ε" in norm[1] and "(2ε" not in norm[0] and "√2" in norm[1], f"the two normalization options differ visibly: {norm}")
+    # the digit that distinguishes the two conventions is highlighted
+    hl = page.eval_on_selector_all("#normOptions .hl", "els => els.map(e => [e.textContent, getComputedStyle(e).color, getComputedStyle(e.parentElement).color])")
+    check(len(hl) == 1 and hl[0][0] == "2" and hl[0][1] != hl[0][2], f"the 2 of convention 1 is highlighted (colour {hl[0][1] if hl else '?'} against {hl[0][2] if hl else '?'})")
+    # the energy help gives the definitions as invariants and follows the reaction
+    helpe = page.inner_text("#var-energy .help")
+    check("ν = P·q/M" in helpe and "(s − M² + Q²)/(2M)" in helpe and "(s − M² − Q²)/(2√s)" in helpe, f"electroproduction energy help: '{helpe[:90]}...'")
+    page.select_option("#reaction", "photo")
+    helpp = page.inner_text("#var-energy .help")
+    check("(s − M²)/(2M)" in helpp and "ν" not in helpp, f"photoproduction energy help: '{helpp[:70]}...'")
+    # a request with no physical point at all gets a clear message, not an empty plot
+    page.select_option("#reaction", "photo")
+    page.check('#var-energy input[value="wlab"]')
+    page.fill("#energy-min", "0.1"); page.fill("#energy-max", "0.5"); page.fill("#energy-steps", "10")
+    page.click("#go")
+    page.wait_for_function("document.getElementById('status').textContent.length > 20 && !/Calculating/.test(document.getElementById('status').textContent)", timeout=60000)
+    check(page.inner_text("#status").startswith("No physical points"), f"nothing physical: '{page.inner_text('#status')[:70]}'")
 
     check(not errors, f"no page errors {errors[:3] if errors else ''}")
     browser.close()

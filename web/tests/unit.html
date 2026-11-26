@@ -47,7 +47,7 @@ const req = { observables: ["diffcs"], energy: { name: "wlab" }, angle: { name: 
 test("panels split by the second scanned variable, null kept as a gap", () => {
   const p = SC.panels(result, req);
   eq(p.xcol, "wlab"); eq(p.panels.length, 1); eq(p.panels[0].series.length, 2);
-  eq(p.panels[0].series[0], { name: "costhkcm=-1", x: [1, 2], y: [null, 3] });
+  eq(p.panels[0].series[0], { name: "costhkcm = -1", x: [1, 2], y: [null, 3] });
 });
 test("only one scanned variable gives a single unnamed series", () => {
   const r = { columns: ["wlab", "qsquared", "totcs"], rows: [[1, 0, 5], [2, 0, 6]] };
@@ -61,7 +61,8 @@ test("nothing scanned", () => {
 test("csv", () => eq(SC.toCSV({ columns: ["a", "b"], rows: [[1, null], [2, 3]] }), "a,b\n1,\n2,3\n"));
 test("labels", () => {
   eq(SC.label("totcs", "Omega"), "σ (μb)"); eq(SC.label("diffcs", "t"), "dσ/dt (μb/GeV²)");
-  eq(SC.label("diff_tl_epol", "Omega"), "dσ<sub>LT′</sub>/dΩ"); eq(SC.label("nope", "Omega"), "nope");
+  eq(SC.label("diff_tl_epol", "Omega"), "dσ<sub>LT′</sub>/dΩ (μb/sr)"); eq(SC.label("diff_l", "t"), "dσ<sub>L</sub>/dt (μb/GeV²)");
+  eq(SC.label("nope", "Omega"), "nope");
 });
 test("every observable of the API is offered by the page", () => {
   // names the API accepts (python/strangecalc/model.py)
@@ -77,6 +78,67 @@ test("electroproduction offers exactly the 13 observables of the old site (no to
   ["diff_l", "diff_t", "diff_t+l", "diff_tl_unpol", "diff_tt_unpol", "diff_tl_epol", "diff_tt_epol", "induced_pol_y", "induced_pol_n",
     "transf_pol_x", "transf_pol_z", "transf_pol_l", "transf_pol_t"].forEach((n) => { if (!names.includes(n)) throw new Error("missing " + n); });
 });
+test("units of the observables", () => {
+  eq(SC.unit("totcs", "Omega"), "μb"); eq(SC.unit("diffcs", "Omega"), "μb/sr"); eq(SC.unit("diffcs", "t"), "μb/GeV²");
+  eq(SC.unit("diff_tt_epol", "Omega"), "μb/sr"); eq(SC.unit("S", "Omega"), ""); eq(SC.unit("induced_pol_y", "Omega"), ""); eq(SC.unit("h2_I", "t"), "");
+});
+test("every cross-section label carries its unit, every other label none", () => {
+  for (const rx of ["photo", "electro"]) for (const [, items] of SC.OBSERVABLES[rx]) for (const [n] of items)
+    for (const d of ["Omega", "t"]) {
+      const u = SC.unit(n, d), l = SC.label(n, d);
+      if (u && !l.includes("(" + u + ")")) throw new Error(`${n}: label '${l}' lacks the unit ${u}`);
+      if (!u && l.includes("μb")) throw new Error(`${n}: dimensionless but labelled with a cross-section unit`);
+    }
+});
+test("variable labels: the photon of electroproduction is virtual", () => {
+  eq(SC.variableLabel("wlab", "photo"), ["E<sub>γ,lab</sub>", "GeV"]); eq(SC.variableLabel("wlab", "electro"), ["E<sub>γ*,lab</sub>", "GeV"]);
+  eq(SC.variableLabel("wcm", "electro")[0], "E<sub>γ*,cm</sub>"); eq(SC.variableLabel("w", "electro"), ["W", "GeV"]);
+  eq(SC.variableLabel("t", "photo"), ["t", "GeV²"]); eq(SC.variableLabel("costhkcm", "photo")[1], ""); eq(SC.variableLabel("qsquared", "electro"), ["Q²", "GeV²"]);
+  eq(Object.keys(SC.energyChoices("electro")), ["w", "wlab", "wcm", "s"]); eq(SC.energyChoices("electro").s, ["s", "GeV²"]);
+});
+test("the energy help gives the definitions as invariants, per reaction", () => {
+  const photo = SC.energyHelp("photo"), electro = SC.energyHelp("electro");
+  for (const part of ["s = W²", "(s − M²)/(2M)", "(s − M²)/(2√s)", "938.272", "939.565"]) if (!photo.includes(part)) throw new Error("photo help lacks " + part);
+  for (const part of ["virtual", "ν = P·q/M", "(s − M² + Q²)/(2M)", "(s − M² − Q²)/(2√s)", "Q² = −q²", "E<sub>γ*,lab</sub>", "E<sub>γ*,cm</sub>"])
+    if (!electro.includes(part)) throw new Error("electro help lacks " + part);
+  if (photo === electro) throw new Error("the help does not depend on the reaction");
+});
+test("htmlToText", () => { eq(SC.htmlToText("E<sub>γ,lab</sub> (GeV)"), "E_γ,lab (GeV)"); eq(SC.htmlToText("dσ<sub>L</sub>/dΩ (μb/sr)"), "dσ_L/dΩ (μb/sr)"); });
+test("column titles carry units; photoproduction hides the constant Q2 column", () => {
+  const res = { columns: ["wlab", "costhkcm", "qsquared", "diffcs"], rows: [[1, 0, 0, null], [2, 0, 0, 5]] };
+  const req = { reaction: "photo", observables: ["diffcs"], ang_diff: "t" };
+  const shown = SC.displayResult(res, req);
+  eq(shown.columns, ["wlab", "costhkcm", "diffcs"]); eq(shown.rows, [[1, 0, null], [2, 0, 5]]);
+  eq(SC.columnTitles(shown, req).map((c) => c.text), ["E_γ,lab (GeV)", "cos θ_cm", "dσ/dt (μb/GeV²)"]);
+  const el = SC.displayResult(res, { ...req, reaction: "electro" }); eq(el.columns.length, 4);
+  eq(SC.columnTitles(el, { ...req, reaction: "electro" }).map((c) => c.text)[0], "E_γ*,lab (GeV)");
+});
+test("points outside the physical region are counted", () => {
+  const res = { columns: ["wlab", "a", "b"], rows: [[1, null, null], [2, 1, null], [3, 1, 2]] };
+  eq(SC.unphysical(res, { observables: ["a", "b"] }), { total: 3, allMissing: 1, someMissing: 1 });
+});
+test("describePlan says what is on the x axis, what is fixed and how many points", () => {
+  const base = () => ({ reaction: "photo", observables: ["diffcs"], angDiff: "Omega",
+    energy: { name: "wlab", mode: "range", min: "1", max: "2.5", steps: "50" }, angle: { name: "costhkcm", mode: "fixed", value: "0.3" },
+    q2: { name: "q2", mode: "fixed", value: "0" }, lepton: { name: "epsilon", value: "0.5" } });
+  let p = SC.describePlan(base());
+  eq(p.total, 50); eq(p.scanned, ["wlab"]);
+  if (!/against E<sub>γ,lab<\/sub> from 1 to 2.5 GeV \(50 points\)\. Fixed: cos θ<sub>cm<\/sub> = 0.3\./.test(p.html)) throw new Error(p.html);
+  const f = base(); f.angle = { name: "costhkcm", mode: "range", min: "-1", max: "1", steps: "5" };
+  p = SC.describePlan(f); eq(p.total, 250); eq(p.scanned, ["wlab", "costhkcm"]);
+  if (!/grid of 250 points/.test(p.html) || !/One curve for each value of cos θ<sub>cm<\/sub> \(5 values\)/.test(p.html)) throw new Error(p.html);
+  const e = base(); e.reaction = "electro"; e.observables = ["diff_t+l"]; e.q2 = { name: "q2", mode: "fixed", value: "0.5" };
+  p = SC.describePlan(e);
+  if (!/E<sub>γ\*,lab<\/sub>/.test(p.html) || !/Q² = 0.5 GeV²/.test(p.html) || !/ε = 0.5/.test(p.html)) throw new Error(p.html);
+  const t = base(); t.observables = ["totcs"]; t.energy.mode = "fixed"; t.energy.value = "1.5";
+  p = SC.describePlan(t); if (!/^A single point/.test(p.html)) throw new Error(p.html);
+});
+test("panels name the curves of a second scanned variable readably", () => {
+  const res = { columns: ["wlab", "costhkcm", "qsquared", "diffcs"], rows: [[1, -1, 0, 1], [2, -1, 0, 2], [1, 1, 0, 3], [2, 1, 0, 4]] };
+  const out = SC.panels(res, { observables: ["diffcs"], energy: { name: "wlab" }, angle: { name: "costhkcm" } }, (c) => ({ costhkcm: "cos θ_cm" }[c] || c));
+  eq(out.panels[0].series.map((s) => s.name), ["cos θ_cm = -1", "cos θ_cm = 1"]);
+});
+test("csv quotes titles that contain commas", () => eq(SC.toCSV({ columns: ["a"], rows: [[1]] }, ["E_γ,lab (GeV)"]), '"E_γ,lab (GeV)"\n1\n'));
 test("error messages", () => {
   eq(SC.errorMessage(429, null).includes("Too many"), true);
   eq(SC.errorMessage(422, { detail: "unknown model 'x'" }), "unknown model 'x'");

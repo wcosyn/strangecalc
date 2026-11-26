@@ -209,6 +209,10 @@ Split the site into a **static front-end** and a **tiny compute API**:
   - electroproduction offers the 13 observables of the old site; the first version wrongly listed `totcs` and `diffcs`, which the
     library does not implement (it exits), so switching reaction and pressing Calculate failed. Fixed in the catalogue, the page
     (a valid default is selected when the reaction changes) and the error message (the library's reason, not "exit(1)")
+  - units on every plot axis, table header and CSV header; the energy of electroproduction is labelled as the virtual photon's
+    (E<sub>γ*</sub>: lab = ν, cm), which the library treats consistently; each kinematic block says that its radio buttons are
+    alternative ways to give one quantity (so they cannot conflict) and a live summary states what is plotted against what; clear
+    messages when no point is physical; the two electroproduction normalization conventions are spelled out (they differ by √2)
 - [ ] Deploy both automatically from GitHub Actions: `.github/workflows/pages.yml` publishes `web/` (needs the
       repository variable `STRANGECALC_API_URL` and Pages enabled); the API still needs a host and a deploy step
 - [ ] Retire the old PHP: keep it in `website/` only as history, never deploy it
