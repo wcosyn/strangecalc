@@ -114,7 +114,7 @@ with the authors.
 | `wasm/` | The WebAssembly build (Emscripten) and its tests |
 | `reference/` | Output of the **original 2014 binary** for 107 cases, with the scripts that produced it and the comparison tool |
 | `notebooks/` | The validation notebook (models against data) |
-| `strangecalc-viewer/` | A ROOT GUI viewer, `strangeViewer` (not used by the website) |
+| `strangecalc-viewer/` | A ROOT GUI viewer, `strangeViewer`: **unmaintained**, not built by CMake or CI, not used by the website; plot with `strangecalc.plot` instead |
 | `legacy/` | The old website and its deployment snapshot: **history only, never deploy** |
 
 

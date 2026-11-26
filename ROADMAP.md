@@ -172,8 +172,10 @@ layer on the ROOT-free core and do all plotting with matplotlib (Plotly in the b
 
 - [x] `strangecalc.plot` helpers on matplotlib: `curve` (model) and `data` (points with error bars) on the same axes
 - [x] Citation in the legend (`plot.data(..., cite=True)`) and LaTeX labels for every observable
-- [ ] Retire ROOT plotting from the public interface: keep `MakeGraph`/`strangeViewer` only in the ROOT build,
-      unmaintained, and decide whether to archive `strangecalc-viewer` (phase 5)
+- [x] Retire ROOT plotting from the public interface: `MakeGraph` (`TStrangeModel`, `TDataset`, `TAveragedObservable`) exists
+      only in the ROOT build (the ROOT-free build, Python, WebAssembly and the container never see it) and is marked
+      unmaintained, as is `strangeViewer`, which neither CMake nor CI builds. Whether to archive `strangecalc-viewer`
+      stays open (phase 5, repo split)
 
 ### Validation notebook
 
