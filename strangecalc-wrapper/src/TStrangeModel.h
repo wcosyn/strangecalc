@@ -28,7 +28,11 @@
 #include <GammaStructure.h>
 #include <TStrangeCalc.h>
 #include "TKinematics.h"
+#ifdef STRANGECALC_NO_ROOT
+#include <TDataset.h>   // minimal stand-in (compat/TDataset.h)
+#else
 #include "TDataset.h"
+#endif
 #include "TCalcInfo.h"
 #include <Structures.h>
 #include <fitting.h>
@@ -59,16 +63,22 @@ class TStrangeModel : public TNamed
   static void   Help();
 
   // Methods
+#ifndef STRANGECALC_NO_ROOT
   TGraph* MakeGraph(const TKinematics&, const TCalcInfo*, const TString& xvariable, double xunit= 1.0, double yunit= 1.0); // user owns TGraph*
   TGraph* MakeGraph(const TDataset&, const TString& xvariable, double xunit= 1.0, double yunit= 1.0); // user owns TGraph*
   virtual double  ChiSquared(const TString& isospins, const TString& datasets ="", const short polarizationWeight=1) const;
+#endif // STRANGECALC_NO_ROOT
 
   // Getters
   double* GetCalcpoints(const TKinematics&, const TCalcInfo*); // user owns double*
+#ifndef STRANGECALC_NO_ROOT
   double* GetCalcpoints(const TDataset&); // user owns double*
+#endif // STRANGECALC_NO_ROOT
   double GetCalcpoint(const TKinematics&, const TCalcInfo*);
   double* GetPhysicalCalcpoints(const TKinematics&, const TCalcInfo*); // user owns double*
+#ifndef STRANGECALC_NO_ROOT
   double* GetPhysicalCalcpoints(const TDataset&); // user owns double*
+#endif // STRANGECALC_NO_ROOT
   virtual const TStrangeCalc& GetTStrangeCalc(int iso) const;
   virtual TStrangeCalc& GetTStrangeCalc(int iso);
   virtual FourVector<GammaStructure> GetCurrent(int iso,const TKinematics& tk) const;
@@ -80,6 +90,7 @@ class TStrangeModel : public TNamed
   void SetParticleProperty(int iso,const TString& particlename,const TString& property,double value);
 
  protected:
+#ifndef STRANGECALC_NO_ROOT
   void Streamer(TBuffer&, Version_t, TStrangeCalc*);
   void Streamer(TBuffer&, Limits&);
   void Streamer(TBuffer& R__b, Observable& obs, Version_t R__v=2);
@@ -87,6 +98,7 @@ class TStrangeModel : public TNamed
   void Streamer(TBuffer& R__b, ClassDiagram& diagram, Version_t R__v); 
   void Streamer(TBuffer&, Varinfo&);
   void Streamer(TBuffer& R__b, FormFactor*& formfactor, Version_t R__v, int gic);
+#endif // STRANGECALC_NO_ROOT
   void InitialiseStrangeModel();
   bool DoCalculation(const TKinematics&, const TCalcInfo*, double&);
   

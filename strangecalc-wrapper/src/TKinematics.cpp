@@ -1035,6 +1035,7 @@ double TKinematics::GetElectroBeamEnergyMin() const
   return (fWlab + sqrt(fWlab*fWlab + fQsquared))/2.;
 }
 
+#ifndef STRANGECALC_NO_ROOT  // ROOT file serialization
 //_____________________________________________________________________
 template <typename T>
 void TKinematics::Streamer(TBuffer &R__b, vector<T>& vector, Version_t R__v)
@@ -1190,6 +1191,7 @@ void TKinematics::Streamer(TBuffer &R__b)
     R__b.SetByteCount(R__c, kTRUE);
   }
 }
+#endif // STRANGECALC_NO_ROOT
 
 //_____________________________________________________________________
 void TKinematics::SetVarRange(int varNumber, double lowerLimit,

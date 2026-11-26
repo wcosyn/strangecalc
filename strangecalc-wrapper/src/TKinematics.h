@@ -150,7 +150,9 @@ class TKinematics : public TNamed
   void          ReadFormatString(const TString);
   void          ChangeIsospinChannel(int);
   double        EnergyConservation(double);
+#ifndef STRANGECALC_NO_ROOT  // ROOT file serialization
   template <typename T> void Streamer(TBuffer&, std::vector<T>&, Version_t);
+#endif // STRANGECALC_NO_ROOT
   
   // Data Members
   // ------------

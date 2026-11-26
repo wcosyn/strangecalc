@@ -1,0 +1,167 @@
+"""Experimental datasets shipped with strangecalc (about 220 legacy text files).
+
+The files come in many formats; they are read by the library's own importers, so the numbers are
+exactly what the original ``TDataset`` and the fits used. Kinematic columns are returned in GeV
+(and GeV^2); cross sections stay in microbarn.
+
+>>> import strangecalc as sc
+>>> sc.data.catalogue(1)[:2]
+>>> ds = sc.data.load(1, 102)       # SAPHIR 1998 total cross section for p(g,K+)Lambda
+>>> ds.wlab, ds.amplitude, ds.error
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Dict, List, Optional
+
+import numpy as np
+
+from . import _core
+from .model import _share_dir
+
+# first valid dataset number of each isospin channel (the importer menu needs one to print itself)
+_FIRST_ID = {1: 101, 2: 101, 3: 101, 4: 101, 5: 101, 6: 101, 8: 801, 10: 1001}
+ISOSPIN_CHANNELS = tuple(_FIRST_ID)
+
+_KINEMATIC = {"wlab": 1e3, "wcm": 1e3, "klab": 1e3, "kcm": 1e3, "pk": 1e3, "pklab": 1e3,
+              "w": 1e3, "s": 1e6, "t": 1e6, "u": 1e6, "qsquared": 1e6, "costhkcm": 1.0}
+
+
+# Menu entries the original importer cannot load either (its dataset 129, "forward clas '03 (cos > 0.0)
+# rec. asym.", is listed but selects no file); they are left out of the catalogue.
+_UNLOADABLE = {(1, 129), (2, 129)}
+
+
+def _folder() -> str:
+    return str(_share_dir() / "data") + "/"
+
+
+@dataclass(frozen=True)
+class DatasetInfo:
+    id: int
+    iso: int
+    description: str
+
+    def __str__(self):
+        return f"{self.id}: {self.description}"
+
+
+def catalogue(iso: int) -> List[DatasetInfo]:
+    """The datasets available for an isospin channel (see ``strangecalc.Model`` for the channels)."""
+    if iso not in _FIRST_ID:
+        raise ValueError(f"no datasets for iso={iso}; channels with data: {ISOSPIN_CHANNELS}")
+    menu = _core.dataset_menu(iso, _FIRST_ID[iso], _folder())
+    entries, current = [], None
+    for line in menu.splitlines():
+        m = re.match(r"\s*\((\d+)\)\s*-->\s*(.*)", line)
+        if m:
+            current = [int(m.group(1)), m.group(2)]
+            entries.append(current)
+        elif current is not None and line.startswith(("\t", " ")) and line.strip():
+            current[1] += " " + line
+        else:
+            current = None
+    return [DatasetInfo(i, iso, " ".join(d.replace("--", " ").split()))
+            for i, d in entries if (iso, i) not in _UNLOADABLE]
+
+
+@dataclass
+class Dataset:
+    """One experimental dataset: parallel arrays over data points."""
+    id: int
+    iso: int
+    description: str
+    file: str
+    reaction: str                 # "photo", "electro" or "kaoncapture"
+    observable: np.ndarray        # observable name of each point (str)
+    amplitude: np.ndarray         # measured value
+    error: np.ndarray             # total uncertainty
+    physical: np.ndarray          # bool: point inside the physical region
+    meta: Dict[str, object] = field(default_factory=dict)
+    kin: Dict[str, np.ndarray] = field(default_factory=dict)
+
+    def __getattr__(self, name):
+        kin = self.__dict__.get("kin", {})
+        if name in kin:
+            return kin[name]
+        raise AttributeError(name)
+
+    def __len__(self):
+        return len(self.amplitude)
+
+    def __repr__(self):
+        return (f"Dataset({self.id}: {self.description!r}, iso={self.iso}, {len(self)} points, "
+                f"observables={sorted(set(self.observable))})")
+
+    @property
+    def observables(self) -> List[str]:
+        return sorted(str(o) for o in set(self.observable))
+
+    def select(self, observable: Optional[str] = None, mask=None) -> "Dataset":
+        """Subset by observable name and/or boolean mask."""
+        keep = np.ones(len(self), bool)
+        if observable is not None:
+            keep &= self.observable == observable
+        if mask is not None:
+            keep &= np.asarray(mask, bool)
+        return Dataset(self.id, self.iso, self.description, self.file, self.reaction,
+                       self.observable[keep], self.amplitude[keep], self.error[keep], self.physical[keep],
+                       dict(self.meta), {k: v[keep] for k, v in self.kin.items()})
+
+    def to_dict(self) -> Dict[str, np.ndarray]:
+        out = {"observable": self.observable, "amplitude": self.amplitude, "error": self.error}
+        out.update(self.kin)
+        return out
+
+    def to_frame(self):
+        """A pandas DataFrame (pandas is optional)."""
+        import pandas as pd
+        return pd.DataFrame(self.to_dict())
+
+    def predict(self, model) -> np.ndarray:
+        """Evaluate ``model`` (a :class:`strangecalc.Model`) at the kinematics of every data point.
+
+        Differential cross sections use the angular differential the dataset was published in
+        (``dsigma/dOmega`` or ``dsigma/dt``).
+        """
+        if self.reaction == "kaoncapture":
+            raise NotImplementedError("kaon capture is not supported")
+        if self.meta.get("ds_du"):
+            raise NotImplementedError("dsigma/du datasets are not supported")
+        out = np.full(len(self), np.nan)
+        diff = "t" if self.meta.get("ds_dt") else "Omega"
+        for obs in self.observables:
+            sel = self.observable == obs
+            if self.reaction == "photo":
+                kwargs = dict(wlab=self.kin["wlab"][sel], costhkcm=self.kin["costhkcm"][sel])
+            else:
+                kwargs = dict(w=self.kin["w"][sel], costhkcm=self.kin["costhkcm"][sel],
+                              qsquared=self.kin["qsquared"][sel])
+                if self.meta.get("beam_energy_given"):
+                    kwargs["beam_energy"] = self.meta["beam_energy"] / 1e3
+                else:
+                    kwargs["epsilon"] = self.meta["epsilon"]
+            out[sel] = model.observable(obs, ang_diff=diff, **kwargs)
+        return out
+
+    def chi2(self, model) -> float:
+        """Plain chi^2 of the model against the physical points of this dataset."""
+        pred = self.predict(model)
+        ok = self.physical & np.isfinite(pred) & (self.error > 0)
+        return float(np.sum(((pred[ok] - self.amplitude[ok]) / self.error[ok]) ** 2))
+
+
+def load(iso: int, id: int) -> Dataset:
+    """Read one dataset of an isospin channel by its number (see :func:`catalogue`)."""
+    info = {d.id: d for d in catalogue(iso)}
+    if id not in info:
+        raise ValueError(f"unknown dataset {id} for iso={iso}; see strangecalc.data.catalogue({iso})")
+    raw = _core.load_dataset(iso, id, _folder())
+    kin = {k: np.asarray(raw[k]) / f for k, f in _KINEMATIC.items()}
+    meta = {k: raw[k] for k in ("ds_dt", "ds_du", "epsilon", "beam_energy", "beam_energy_given", "cs_convention")
+            if k in raw}
+    return Dataset(id, iso, info[id].description, raw["file"], raw["reaction"],
+                   np.array(raw["observable"]), np.asarray(raw["amplitude"]), np.asarray(raw["error"]),
+                   np.asarray(raw["physical"]) > 0.5, meta, kin)

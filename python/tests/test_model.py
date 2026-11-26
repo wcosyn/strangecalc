@@ -1,0 +1,87 @@
+"""The array API against the original command-line engine and its error handling."""
+import numpy as np
+import pytest
+
+import strangecalc as sc
+from conftest import numeric_rows, run_cli_fresh
+
+
+def test_available_models():
+    models = sc.available_models()
+    assert models["rpr-2011"] == [1]
+    assert models["VR-2014"] == [1, 8, 10]
+
+
+def test_totcs_matches_cli():
+    rows = numeric_rows(run_cli_fresh(
+        "type=photo iso=1 model=rpr-2011 elec-norm=0 obs=totcs ang-diff=Omega energy-var=wlab,0.95,2.6,steps:12"))
+    w, cs = np.array(rows).T
+    m = sc.Model("rpr-2011", 1)
+    np.testing.assert_allclose(m.observable("totcs", wlab=w), cs, rtol=1e-3)
+
+
+def test_diffcs_grid_matches_cli():
+    rows = numeric_rows(run_cli_fresh(
+        "type=photo iso=1 model=rpr-2011 elec-norm=0 obs=diffcs ang-diff=Omega "
+        "energy-var=wlab,1.1,1.5,2.0,list angular-var=costhkcm,-0.9,0.9,steps:7"))
+    w, c, cs = np.array(rows).T
+    m = sc.Model("rpr-2011", 1)
+    np.testing.assert_allclose(m.observable("diffcs", wlab=w, costhkcm=c), cs, rtol=1e-3)
+    # broadcasting: a grid in one call
+    grid = m.observable("diffcs", wlab=np.array([1.1, 1.5, 2.0])[:, None], costhkcm=np.linspace(-0.9, 0.9, 8))
+    assert grid.shape == (3, 8)
+    np.testing.assert_allclose(grid.ravel(), cs, rtol=1e-3)
+
+
+def test_dsdt_uses_negative_t():
+    rows = numeric_rows(run_cli_fresh(
+        "type=photo iso=1 model=rpr-2011 elec-norm=0 obs=diffcs ang-diff=t energy-var=wlab,1.5,list "
+        "angular-var=t,0.1,0.3,0.5,list"))
+    w, mt, cs = np.array(rows).T
+    m = sc.Model("rpr-2011", 1, ang_diff="t")
+    np.testing.assert_allclose(m.observable("diffcs", wlab=w, t=-mt), cs, rtol=1e-3)
+
+
+def test_electro_with_epsilon_matches_cli():
+    rows = numeric_rows(run_cli_fresh(
+        "type=electro iso=1 model=rpr-2011 elec-norm=0 obs=diff_t+l,induced_pol_y ang-diff=Omega "
+        "energy-var=w,1.9,list angular-var=costhkcm,-0.5,0.5,list Q2-var=qsquared,0.5,list "
+        "electron-var=epsilon,0.5,list"))
+    eps, q2, w, c, dtl, py = np.array(rows).T
+    m = sc.Model("rpr-2011", 1, reaction="electro")
+    np.testing.assert_allclose(m.observable("diff_t+l", w=w, costhkcm=c, qsquared=q2, epsilon=eps), dtl, rtol=1e-3)
+    np.testing.assert_allclose(m.observable("induced_pol_y", w=w, costhkcm=c, qsquared=q2, epsilon=eps), py,
+                               rtol=1e-3, atol=1e-9)
+
+
+def test_below_threshold_is_nan():
+    m = sc.Model("rpr-2011", 1)
+    out = m.observable("totcs", wlab=[0.5, 1.5])
+    assert np.isnan(out[0]) and out[1] > 0
+
+
+def test_other_energy_variables_agree():
+    m = sc.Model("rpr-2011", 1)
+    a = m.observable("totcs", wlab=1.5)
+    # W from the lab photon energy: W^2 = mp^2 + 2 mp E
+    mp = 0.938272
+    w = np.sqrt(mp**2 + 2 * mp * 1.5)
+    np.testing.assert_allclose(m.observable("totcs", w=w), a, rtol=1e-3)
+
+
+@pytest.mark.parametrize("kwargs, match", [
+    (dict(observable="nonsense", wlab=1.5), "unknown photo observable"),
+    (dict(observable="diffcs", wlab=1.5), "exactly one energy"),
+    (dict(observable="totcs", wlab=1.5, w=1.9), "exactly one energy"),
+    (dict(observable="totcs", wlab=1.5, bogus=1), "unexpected"),
+])
+def test_bad_arguments(kwargs, match):
+    with pytest.raises(ValueError, match=match):
+        sc.Model("rpr-2011", 1).observable(**kwargs)
+
+
+def test_bad_model():
+    with pytest.raises(ValueError, match="no parameter set"):
+        sc.Model("rpr-2011", 2)
+    with pytest.raises(ValueError):
+        sc.Model("rpr-2011", 7)

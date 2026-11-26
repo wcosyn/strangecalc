@@ -1,0 +1,124 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    name: ROOT ${{ matrix.root }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - root: "6.32.04"
+            image: rootproject/root:6.32.04-ubuntu24.04
+          - root: "6.38.00"
+            image: rootproject/root:6.38.00-ubuntu25.10
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends cmake ninja-build g++ libgsl-dev python3
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/strangecalc
+      - name: Build
+        run: cmake --build build
+      - name: Test (reference results of the original 2014 binary + wrapper tests)
+        run: ctest --test-dir build --output-on-failure -j4 --timeout 300
+      - name: Install and smoke-test the installed program
+        run: |
+          cmake --install build
+          /opt/strangecalc/bin/strangeCalculator type=photo iso=1 model=rpr-2011 obs=totcs \
+            ang-diff=Omega elec-norm=0 energy-var=wlab,1.5,2.0,steps:3 | tee out.txt
+          test "$(wc -l < out.txt)" -ge 7
+
+  rootless:
+    name: Without ROOT (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: dynamic
+            runner: ubuntu-latest
+            flags: ""
+          - name: static
+            runner: ubuntu-latest
+            flags: "-DSTRANGECALC_STATIC=ON"
+          # fused multiply-add changes rounding everywhere; results must not depend on it
+          - name: x86-64-v3 (FMA)
+            runner: ubuntu-latest
+            flags: "-DCMAKE_CXX_FLAGS=-march=x86-64-v3"
+          # plain char is unsigned on ARM: "char c = getc(f); c != EOF" never ends there. Catch it on x86 too.
+          - name: unsigned char
+            runner: ubuntu-latest
+            flags: "-DCMAKE_CXX_FLAGS=-funsigned-char"
+          # arm64 compilers fuse multiply-adds by default (relevant for Python wheels on Apple silicon and Linux arm)
+          - name: arm64
+            runner: ubuntu-24.04-arm
+            flags: ""
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake ninja-build g++ libgsl-dev python3
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DSTRANGECALC_WITH_ROOT=OFF "${{ matrix.flags }}"
+      - name: Build
+        run: cmake --build build
+      - name: Test (107 reference cases + 16 library tests)
+        run: ctest --test-dir build --output-on-failure -j4 --timeout 300
+      - name: Check the executable is really static
+        if: matrix.name == 'static'
+        run: |
+          ldd build/website/strangecalc-site/strangeCalculator 2>&1 | grep -q "not a dynamic executable"
+          ls -l build/website/strangecalc-site/strangeCalculator
+
+  docker:
+    name: Docker image (ROOT-free, scratch)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image (runs the full test suite inside the build stage)
+        run: docker build -t strangecalc .
+      - name: Run the calculator from the image
+        run: |
+          docker run --rm strangecalc type=photo iso=1 model=rpr-2011 obs=totcs \
+            ang-diff=Omega elec-norm=0 energy-var=wlab,1.5,2.0,steps:3 | tee out.txt
+          test "$(wc -l < out.txt)" -ge 7
+          docker images strangecalc
+
+  python:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          allow-prereleases: true
+      - name: Install GSL
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgsl-dev ninja-build
+      - name: Build and install the package
+        run: pip install ".[plot,test]"
+      - name: Tests (107 reference cases through Python, API, data readers, plots)
+        run: |
+          cd "$RUNNER_TEMP"          # test the installed package, not the checkout
+          python -m pytest "$GITHUB_WORKSPACE/python/tests" -q -p no:cacheprovider --rootdir "$GITHUB_WORKSPACE"
+      - name: Execute the validation notebook
+        if: matrix.python == '3.12'
+        run: |
+          pip install nbconvert ipykernel
+          jupyter nbconvert --to html --execute notebooks/validation.ipynb --output-dir validation-report
+      - uses: actions/upload-artifact@v4
+        if: matrix.python == '3.12'
+        with:
+          name: validation-report
+          path: validation-report/validation.html
