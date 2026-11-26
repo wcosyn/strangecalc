@@ -10,9 +10,9 @@ jobs:
   wheels:
     name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    # Windows is new and still being brought up. macOS runners are not available to this private repository ("configuration not supported"); do not let that
-    # block the PR. They are free and should work once the repository is public.
-    continue-on-error: ${{ startsWith(matrix.os, 'macos') || startsWith(matrix.os, 'windows') }}
+    # macOS on Apple silicon is not available to this private repository ("configuration not supported"); do not let
+    # that block the PR. It is free and should work once the repository is public.
+    continue-on-error: ${{ matrix.os == 'macos-14' }}
     strategy:
       fail-fast: false
       matrix:

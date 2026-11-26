@@ -83,6 +83,13 @@ See [reference/](reference/README.md).
       x87 extended precision and at `-O0` (all agree with the reference once fixed)
 - [x] CI guards against this class of bug: ROOT-free builds with `-march=x86-64-v3` (FMA) and on arm64 (which
       fuses multiply-adds by default), next to dynamic and static
+- [x] **Two more bugs found by the wheel builds.** (1) `fitting.cpp` read the 3-character nicknames of the `varinfo` file
+      (`N11`) into `char tmpnickname[3]`, a one-byte overflow that happened to be harmless on Linux but made the first model
+      load fail on macOS ("No matching coupl.iso.# and varinfo files"). (2) The CLI target `strangecalc` and the library
+      target `Strangecalc` differed only by case, which Visual Studio reads as a project depending on itself (renamed to
+      `strangecalc_cli`, same program name). Windows also needed the variable-length arrays and the stdout redirect made
+      portable. A sanitizer CI job would likely find more of this kind (a local ASan run of the whole test suite was too
+      slow to finish)
 - [x] Merge the branches to `main` (pull request #1)
 - [ ] Publish the image to `ghcr.io` from CI
 - [ ] Silence or fix the remaining compiler warnings (mostly unchecked `fscanf`/`fgets` results)
@@ -110,7 +117,7 @@ layer on the ROOT-free core and do all plotting with matplotlib (Plotly in the b
 - [x] Bundle `share/` in the wheel (models and the text datasets, not the ROOT files); `STRANGECALC_DATA` defaults to the packaged copy
 - [x] pytest suite (`python/tests`, 133 tests) that replays `reference/manifest.tsv` through the Python API and compares with the same
       tolerances as the CTest cases, so Python, CLI and the original binary are all pinned to one another
-- [x] Wheels with `cibuildwheel` for Linux (x86-64, arm64) and macOS (Intel, Apple silicon), CPython 3.10 to 3.14, GSL bundled by auditwheel/delocate, the pytest suite run against each wheel (`.github/workflows/wheels.yml`). **Windows is not covered**: the sources use `unistd.h`. Publish later (phase 5)
+- [x] Wheels with `cibuildwheel` for Linux (x86-64, arm64), macOS (Intel verified in CI; Apple silicon is wired up but the runner is not available to a private repository, so unverified) and Windows (x86-64, MSVC, GSL from vcpkg, DLLs bundled by delvewheel), CPython 3.10 to 3.14, the pytest suite run against each wheel (`.github/workflows/wheels.yml`). Linux builds use manylinux_2_28 (GSL 2.x). macOS wheels need macOS 14 or newer (the Homebrew GSL bottle's target). Publish later (phase 5)
 
 ### Experimental data in Python
 
