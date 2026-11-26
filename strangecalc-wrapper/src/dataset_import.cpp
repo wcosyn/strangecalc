@@ -4217,7 +4217,8 @@ int import_exp_kohri_prl_06(Data datapoints[], int* datacount, char* file,
   startpoint = *datacount;
 
   // Open datafile
-  sprintf(filename,"%sphoto/iso.%d/%s",observ->dataFolder,iso,file);
+  if(snprintf(filename, sizeof(filename), "%sphoto/iso.%d/%s", observ->dataFolder, iso, file) >= (int)sizeof(filename))
+    error_exit("The path of the data file is too long!\n");
   ifp = fopen(filename, "r");
   if(ifp == NULL)
     error_exit("The data file does not exist!\n");
@@ -4482,7 +4483,8 @@ int import_exp_cha_00(Data datapoints[], int* datacount, char* file,
     error_exit("Data from J.Cha's Ph.D. thesis only available for K+L- and K+S0-production.\n");
 
   // Open the datafile
-  sprintf(filename,"%selectro/iso.%d/%s",observ->dataFolder,iso,file);
+  if(snprintf(filename, sizeof(filename), "%selectro/iso.%d/%s", observ->dataFolder, iso, file) >= (int)sizeof(filename))
+    error_exit("The path of the data file is too long!\n");
 
   ifp = fopen(filename, "r");
   if(ifp == NULL)
