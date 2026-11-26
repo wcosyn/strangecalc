@@ -35,6 +35,28 @@ StrangeCalculator::StrangeCalculator(const string& arguments) :
   m_ColumnWidth = m_Precision + 7;  // 7 additional chars: e.g., 'e-01' and '-1.'
   m_ColumnSeparation = 6;
 
+  // Required arguments (the old web front end guaranteed them; a missing one used to index past the end of a vector)
+  static const char* const required[] = {"type", "iso", "model", "obs", "energy-var"};
+  for(const char* key : required)
+    if(Util::getValue(m_Arguments, key).empty())
+      Util::fail(std::string("the argument '") + key + "=...' is missing");
+  const std::string type = Util::getValue(m_Arguments, "type");
+  if(type != "photo" && type != "electro")
+    Util::fail("type must be 'photo' or 'electro', not '" + type + "'");
+  {
+    std::vector<std::string> wanted;
+    Util::storeItems(Util::getValue(m_Arguments, "obs"), wanted);
+    for(size_t i = 0; i < wanted.size(); i++)
+      if(wanted[i] != "totcs" && Util::getValue(m_Arguments, "angular-var").empty())
+        Util::fail("the observable '" + wanted[i] + "' needs an angular variable (angular-var=...)");
+  }
+
+  // kinematics() and calcInfo() are function-local statics that every StrangeCalculator uses. A standalone program constructs
+  // one calculator and exits, but in a process that makes several (Python's run_cli, any embedding) the second one would inherit
+  // the first one's variables, flags and observable; start each from the initial state.
+  kinematics() = TKinematics("", "", 1, "w:costhkcm:qsquared", 0, 0, 0);
+  calcInfo() = TCalcInfo(TCalcInfo::kSilent);
+
   initializeKinematics();
   initializeObservables();
   initializeModel();

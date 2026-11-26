@@ -105,6 +105,15 @@ See [reference/](reference/README.md).
       copies are literals into fields that fit (all 67 `observable[15]` and 28 `nickname[4]` literals checked). Tests: a unit test
       of the limits (`wrapper/BoundedPath`) and a Python test for the format string. Not converted: the `strcpy`/`strcat` chains
       themselves (safe by the folder limit, noted in `bounded_path.h`)
+- [x] **Order dependence checked, and two command-line engine bugs fixed.** `tools/order-dependence.py` compares every result with a
+      fresh-process value after repeating, reversing and shuffling the same cases in one process: the **Python API and the
+      library are order-independent** (140 cases, six orderings, bit-identical), so the web calculator, the API and WebAssembly
+      are unaffected. The **command-line engine was not**: its `kinematics()` and `calcInfo()` function-local statics survived from
+      one `StrangeCalculator` to the next, so in one process 56 to 61 of the 107 reference tables came out truncated or wrong
+      (a standalone CLI run was always fresh, which hid it); each calculator now starts from the initial state. And missing or
+      malformed arguments (`""`, `type=photo`, `energy-var=wlab`, a range without steps, ...) made it index past the end of a
+      vector and abort; they now give `ERROR: ...` and exit status 1. Tests: an in-process regression test and 9 malformed
+      argument cases (both verified to fail without the fix)
 - [x] Merge the branches to `main` (pull request #1)
 - [ ] Publish the image to `ghcr.io` from CI
 - [x] The 339 unchecked `fscanf`/`fgets` results now go through `checked_io.h` (`SC_FSCANF`, `SC_FGETS`): the return value is

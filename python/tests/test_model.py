@@ -96,3 +96,19 @@ def test_overlong_kinematics_format_is_refused_not_overflowed():
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120)
     assert r.returncode == 1, (r.returncode, r.stderr[-300:])          # exit(1), not a crash (negative) and not success
     assert "format string is too long" in r.stderr
+
+
+@pytest.mark.parametrize("arguments", [
+    "", "foo", "type=photo", "type=photo iso=1", "type=nothing iso=1 model=rpr-2011 obs=totcs energy-var=wlab,1.5",
+    "type=photo iso=1 model=rpr-2011 obs=totcs energy-var=wlab",                       # a variable without a value
+    "type=photo iso=1 model=rpr-2011 obs=totcs energy-var=wlab,1.0,2.0",               # a range without its steps
+    "type=photo iso=1 model=rpr-2011 obs=totcs energy-var=wlab,list",                  # a list without values
+    "type=photo iso=1 model=rpr-2011 obs=diffcs ang-diff=Omega energy-var=wlab,1.5",   # an angular observable without an angle
+])
+def test_malformed_cli_arguments_give_an_error_not_an_abort(arguments):
+    """The command-line engine used to index past the end of a vector (abort) on missing or malformed arguments."""
+    import subprocess, sys
+    r = subprocess.run([sys.executable, "-c", "import sys, strangecalc.model as m; m.run_cli(sys.argv[1])", arguments],
+                       capture_output=True, text=True, timeout=120)
+    assert r.returncode == 1, (r.returncode, r.stderr[-300:])                    # a clean exit(1), not a signal
+    assert "ERROR:" in r.stderr, r.stderr[-300:]

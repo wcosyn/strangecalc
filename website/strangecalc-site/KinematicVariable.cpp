@@ -79,8 +79,17 @@ bool KinematicVariable::storeInfo(string entry)
   vector<string> varInfo;
   Util::storeItems(entry, varInfo);
   
+  // The checks the web front end used to do in JavaScript: a malformed variable must not index past the fields
+  const bool isList = !varInfo.back().compare("list");
+  if(varInfo.size() < 2)
+    Util::fail("the variable '" + entry + "' needs a name and a value (name,value | name,first,last,steps:N | name,v1,v2,...,list)");
+  if(isList && varInfo.size() < 3)
+    Util::fail("the list for '" + varInfo[0] + "' has no values (name,v1,v2,...,list)");
+  if(!isList && varInfo.size() == 3)
+    Util::fail("the range for '" + varInfo[0] + "' needs name,first,last,steps:N or name,first,last,step:size");
+
   m_Name = varInfo[0];
-  m_Domain = !varInfo.back().compare("list") ? List : (varInfo.size() > 2 ? Range : Fixed);
+  m_Domain = isList ? List : (varInfo.size() > 2 ? Range : Fixed);
   m_LowerEntry = atof(varInfo[1].c_str());
   
   // Domain option 'List'

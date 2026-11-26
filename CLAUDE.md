@@ -44,7 +44,10 @@ Python, wheels (Linux, macOS, Windows), API, web and WebAssembly jobs; if CI can
 
 - The C++ library keeps **global state**, is not thread-safe, and calls **`exit(1)`** on many errors (`error_exit`). Callers validate
   inputs first; the web page runs each request in its own worker, the API in a worker process.
-- The CLI engine keeps static state between runs: test it in a fresh interpreter/process.
+- Results do not depend on call order: `tools/order-dependence.py` checks the Python API (140 cases, six orderings, bit-identical) and the
+  command-line engine (`run_cli`, 107 cases). The CLI engine used to keep state between runs in function-local statics (fixed); the
+  suite still runs reference cases in a fresh interpreter, which is not needed any more but harmless. The CLI engine reports malformed
+  arguments with `ERROR:` and exit status 1 (it used to abort).
 - Legacy code has had **latent undefined behaviour** (buffer overflows, unsigned `char`, floating-point exactness with FMA). When
   something differs only on one platform or compiler, suspect UB first. Prefer bounded `snprintf`/width-limited `scanf`.
 - `fscanf`/`fgets` results are being checked (`checked_io.h` where merged); importers size loops by counting newlines, so a trailing
