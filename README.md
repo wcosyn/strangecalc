@@ -1,15 +1,45 @@
-# GhentExclusive: strangecalc resurrection
+# strangecalc
 
-This repo rescues the Ghent **strangecalc** code and its web calculator, which used to run at Ghent University
-and was taken offline. The calculator served:
+The Ghent **strangecalc** code: the **RPR-2007 / RPR-2011** Regge-plus-resonance models for kaon photo- and
+electroproduction, p(γ,K⁺)Λ, p(γ,K⁺)Σ⁰ and p(γ,K⁰)Σ⁺ (L. De Cruz, P. Vancraeyveld, T. Corthals, S. Janssen,
+J. Ryckebusch et al.), and the **VR-2014** Vrancx–Ryckebusch model for K⁺Λ and for pion production p(γ,π⁺)n and
+n(γ,π⁻)p (T. Vrancx). The calculator used to run as a web service at Ghent University until the server was taken offline;
+this repository brings it back as a maintained code base, a Python package and a web calculator that needs no server.
 
-- **RPR-2007 / RPR-2011**, the Regge-plus-resonance models for kaon photo- and electroproduction:
-  p(γ,K⁺)Λ, p(γ,K⁺)Σ⁰, p(γ,K⁰)Σ⁺ (L. De Cruz, P. Vancraeyveld, T. Corthals, S. Janssen, J. Ryckebusch et al.)
-- **VR-2014**, the Vrancx–Ryckebusch model for K⁺Λ (iso 1) and pion production p(γ,π⁺)n and n(γ,π⁻)p
-  (iso 8, 10) (T. Vrancx)
+> **Status:** private for now. The source files carry GPL-2.0-or-later headers, but the repository will only be made public
+> after the authors have been contacted and acknowledged. See [ROADMAP.md](ROADMAP.md) for what is done and what is next.
 
-The code is shared **privately for now**. It carries GPL-2.0-or-later headers, but publishing should wait
-until the authors have been contacted and acknowledged. See [ROADMAP.md](ROADMAP.md).
+## Use it
+
+**Web calculator** ([`web/`](web/README.md)): a static page that calculates in your browser (WebAssembly, no server) and plots
+the result. To run it locally, build the module once (see [`wasm/README.md`](wasm/README.md)), then
+`python3 -m http.server --directory web`.
+
+**Python** (`pip install ".[plot]"` builds the ROOT-free core; needs GSL and a C++17 compiler; CI also builds wheels for
+Linux, macOS and Windows):
+
+```python
+import numpy as np, strangecalc as sc
+from strangecalc import plot
+
+model = sc.Model("rpr-2011", iso=1)                        # p(g,K+)Lambda; also "rpr-2007", "VR-2014"
+model.observable("diffcs", wlab=1.5, costhkcm=np.linspace(-1, 1, 21))   # micro-barn / sr, NaN if unphysical
+
+data = sc.data.load(1, 134)                                # CLAS 2009; sc.data.catalogue(1) lists the datasets
+ax = plot.curve(model, "diffcs", "costhkcm", np.linspace(-0.95, 0.95, 50), wlab=1.5)
+print(data.chi2(model) / len(data))
+```
+
+The package bundles the models and the text datasets. The C++ library keeps global state, so it is not thread-safe: use
+`multiprocessing` to use several cores ([`python/README.md`](python/README.md)). `notebooks/validation.ipynb` compares
+the models with data.
+
+**Command line**: `strangeCalculator type=photo iso=1 model=rpr-2011 obs=totcs ang-diff=Omega elec-norm=0 energy-var=wlab,1.5,2.0,steps:3`
+(see the build section).
+
+**Compute API** ([`api/`](api/)): `docker build -f Dockerfile.api -t strangecalc-api .` then
+`docker run -p 8000:8000 strangecalc-api`; `GET /models`, `POST /calculate` (JSON or CSV). The web page can use it
+instead of the in-browser calculation (`?engine=api`).
 
 ## Build and test
 
@@ -34,8 +64,6 @@ CI builds with ROOT 6.32 and 6.38; it also builds locally with ROOT 6.40 and GCC
 
 Data and models are found in `<prefix>/share/strangecalc-wrapper`; set `STRANGECALC_DATA` to point the programs at
 another directory with `data/` and `models/` (the tests use the copy in `strangecalc-wrapper/share`).
-`reference/` holds output of the original 2014 binary and `strangecalc-wrapper/tests/expected/` output of the
-original library; the tests compare against both, in every configuration.
 
 **Container:** `docker build -t strangecalc .` makes a 13 MB `FROM scratch` image (static, ROOT-free):
 
@@ -46,36 +74,58 @@ docker run --rm strangecalc type=photo iso=1 model=rpr-2011 obs=totcs ang-diff=O
 
 `Dockerfile.root` builds the ROOT variant (about 4 GB).
 
-## Python
+## How we know the results are right
 
-```bash
-pip install ".[plot]"        # builds the ROOT-free core; needs GSL (libgsl-dev) and a C++17 compiler
-```
+The 2014 binary was run on 107 cases that cover every model, channel and observable the old site offered
+(`reference/`). Every build and interface is held to those outputs and to each other:
 
-```python
-import numpy as np, strangecalc as sc
-from strangecalc import plot
+- the command-line calculator and the library tests, with and without ROOT, static, on x86-64 and arm64, with fused
+  multiply-add enabled and with unsigned `char` (two platform bugs that only showed up this way are fixed);
+- the Python package replays all 107 cases, and the wheels run the same tests on Linux, macOS and Windows;
+- the WebAssembly module replays them under Node, matches the native Python module on 210 further cases at 1e-12, and the
+  web page is tested in a real browser against the API's results.
 
-model = sc.Model("rpr-2011", iso=1)                        # p(g,K+)Lambda
-model.observable("diffcs", wlab=1.5, costhkcm=np.linspace(-1, 1, 21))   # micro-barn / sr, NaN if unphysical
+`strangecalc-wrapper/tests/expected/` holds output of the original 2014 library for the library tests.
 
-data = sc.data.load(1, 134)                                # CLAS 2009; sc.data.catalogue(1) lists the datasets
-ax = plot.curve(model, "diffcs", "costhkcm", np.linspace(-0.95, 0.95, 50), wlab=1.5)
-print(data.chi2(model) / len(data))
-```
+## Citing
 
-The package bundles the models and the text datasets. `python/tests` replays all 107 reference cases through it.
-`notebooks/validation.ipynb` compares the models with data (CI executes it and uploads the HTML).
-The Python layer checks arguments itself because the C++ code answers errors with `exit(1)`.
+If you use the calculator, please cite the paper(s) of the model you used:
+
+- **RPR-2011:** Phys. Rev. C 86, 015212 (2012), [arXiv:1205.2195](https://arxiv.org/abs/1205.2195)
+- **RPR-2007:** Phys. Rev. C 73, 045207 (2006), [arXiv:nucl-th/0510056](https://arxiv.org/abs/nucl-th/0510056), and
+  Phys. Rev. C 75, 045204 (2007), [arXiv:nucl-th/0612085](https://arxiv.org/abs/nucl-th/0612085)
+- **VR-2014:** Phys. Rev. C 89, 025203 (2014), [arXiv:1310.7715](https://arxiv.org/abs/1310.7715), and
+  Phys. Rev. C 89, 065202 (2014), [arXiv:1404.4156](https://arxiv.org/abs/1404.4156)
+- asymmetry and amplitude conventions: Phys. Rev. C 87, 055205 (2013), [arXiv:1303.2936](https://arxiv.org/abs/1303.2936)
+
+[`CITATION.cff`](CITATION.cff) is a draft of the software citation; the author list and the licence are to be confirmed
+with the authors.
 
 ## Layout
 
-| Path | What it is | Source (svn URL @ revision) |
-|---|---|---|
-| `strangecalc-wrapper/` | The physics library `libStrangecalc` (v10.3), the CLI tools `strangecalc` and `strangeweb`, model parameter sets (`share/models`), the experimental database (`share/data`) and the test suite | `ssftrac.ugent.be/anonymous/svn/strangecalc/strangecalc-wrapper/trunk` @ r2721 (2014-10-07, last commit by tvrancx) |
-| `strangecalc-viewer/` | A ROOT GUI viewer, `strangeViewer` (not used by the website) | `.../strangecalc/strangecalc-viewer/trunk` @ r2721 |
-| `website/strangecalc-site/` | The small C++ CLI `strangeCalculator` that the old PHP called (its HTML/JS/PHP front-end is in `legacy/old-site/`, **do not expose**) | `ssftrac.ugent.be/svn/tvrancx/research/strangecalc-site` @ r434 (2014-10-21) |
-| `legacy/legacy-deploy/` | A snapshot of what was actually deployed on the server: `/var/www/calc`, the Apache vhost, the doc-generation scripts from `/opt/strangecalc`, and `strangecalc-config` / `strangecalc-env.sh` | Disk image of the server (Debian 7) |
+| Path | What it is |
+|---|---|
+| `strangecalc-wrapper/` | The physics library `libStrangecalc` (v10.3), the CLI tools `strangecalc` and `strangeweb`, the model parameter sets (`share/models`), the experimental database (`share/data`) and the library tests |
+| `website/strangecalc-site/` | The C++ command-line calculator `strangeCalculator` (the old PHP front-end is in `legacy/`) |
+| `core/` | `CoreModel.h`: the framework-neutral calculator core shared by the Python and WebAssembly modules |
+| `python/` | The Python package `strangecalc` (pybind11 module, data readers, matplotlib helpers, tests) |
+| `api/` | The FastAPI compute service (an alternative to the in-browser calculation) |
+| `web/` | The web calculator: a static page that calculates in the browser, plus the tests of its logic |
+| `wasm/` | The WebAssembly build (Emscripten) and its tests |
+| `reference/` | Output of the **original 2014 binary** for 107 cases, with the scripts that produced it and the comparison tool |
+| `notebooks/` | The validation notebook (models against data) |
+| `strangecalc-viewer/` | A ROOT GUI viewer, `strangeViewer` (not used by the website) |
+| `legacy/` | The old website and its deployment snapshot: **history only, never deploy** |
+
+
+### Where the sources came from
+
+| Path | Source (svn URL @ revision) |
+|---|---|
+| `strangecalc-wrapper/` | `ssftrac.ugent.be/anonymous/svn/strangecalc/strangecalc-wrapper/trunk` @ r2721 (2014-10-07, last commit by tvrancx) |
+| `strangecalc-viewer/` | `.../strangecalc/strangecalc-viewer/trunk` @ r2721 |
+| `website/strangecalc-site/`, `legacy/old-site/` | `ssftrac.ugent.be/svn/tvrancx/research/strangecalc-site` @ r434 (2014-10-21) |
+| `legacy/legacy-deploy/` | A snapshot of the server's configuration (`/var/www/calc`, the Apache vhost, `strangecalc-config`), from the disk image of the server (Debian 7) |
 
 The svn working copies came from `/usr/src/{wrapper,viewer}-source-dir` and `/usr/src/strangecalc-site` on the
 server disk image (`rprmodel.squashfs`). **Only the svn-versioned files were copied.** Build products, generated
@@ -88,22 +138,3 @@ Deliberately left out (still on the image if needed):
 - `/opt/intel` (Intel compiler 2013) and `/opt/software` (ROOT 5.34.14 and Intel compiler tarballs)
 - `/usr/src/root` (the ROOT 5.34.14 source tree) and the installed binaries in `/usr/local/{StrangCalc,root}`
 
-## How the old site worked
-
-```
-browser ─POST─> submit.php ─shell_exec─> /usr/local/StrangCalc/bin/strangeCalculator type=… iso=… model=… obs=… energy-var=…
-                                              │  (website/strangecalc-site/*.cpp, linked against libStrangecalc + ROOT 5)
-                                              └─> TStrangeModel::GetCalcpoint() per kinematic point → text table → <pre> in the page
-```
-
-Original build (from `config.log`):
-
-```bash
-./configure --prefix=/usr/local/StrangCalc --with-rootsys=/usr/local/root         # wrapper
-./configure --prefix=/usr/local/StrangCalc --with-strangecalc=/usr/local/StrangCalc \
-            --without-strangecalc-deuteron --with-rootsys=/usr/local/root          # viewer
-website/strangecalc-site/compile                                                   # strangeCalculator
-```
-
-Dependencies were ROOT 5.34 (with MathMore), GSL, autotools/libtool and rsync, built with g++ or icc.
-The results are computed live; they are not read from precomputed grids.
