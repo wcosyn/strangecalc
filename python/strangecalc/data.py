@@ -34,6 +34,38 @@ _KINEMATIC = {"wlab": 1e3, "wcm": 1e3, "klab": 1e3, "kcm": 1e3, "pk": 1e3, "pkla
 _UNLOADABLE = {(1, 129), (2, 129)}
 
 
+_ARXIV = re.compile(r"arxiv[^\n]{0,30}?(\d{4}\.\d{4,5}|[a-z-]+/\d{7})", re.I)
+_JOURNAL = re.compile(r"(?:Phys\.?\s*Rev\.?\s*(?:Lett\.?)?\s*[A-D]?\s*\d+|Phys\.?\s*Lett\.?\s*[A-Z]?\s*\d+"
+                      r"|P\.?R\.?L?\.?\s*[A-D]?\s*\d+|Eur\.?\s*Phys\.?\s*J\.?\s*[A-Z]?\s*\d+"
+                      r"|Nucl\.?\s*Phys\.?\s*[A-Z]?\s*\d+|Z\.?\s*Phys)[^\n]{0,30}")
+
+
+def _reference(path: str) -> Dict[str, Optional[str]]:
+    """Best-effort paper reference scraped from the free-text header/footer of a legacy data file.
+
+    The files have no common header format, so this finds an arXiv id and/or a journal citation
+    anywhere in the file; either entry is ``None`` when the file does not mention one (about 40 %).
+    """
+    try:
+        text = Path(path).read_text(errors="replace")
+    except OSError:
+        text = ""
+    ax = _ARXIV.search(text)
+    jr = _JOURNAL.search(text)
+    return {"arxiv": ax.group(1) if ax else None, "journal": " ".join(jr.group(0).split()) if jr else None}
+
+
+def _locate(name: str, iso: int) -> str:
+    """Path of a data file given the bare file name the importer reports."""
+    root = _share_dir() / "data"
+    for sub in ("photo", "electro", "radcap", "deuteron"):
+        p = root / sub / f"iso.{iso}" / name
+        if p.is_file():
+            return str(p)
+    hits = list(root.rglob(name))
+    return str(hits[0]) if hits else name
+
+
 def _folder() -> str:
     return str(_share_dir() / "data") + "/"
 
@@ -81,6 +113,7 @@ class Dataset:
     physical: np.ndarray          # bool: point inside the physical region
     meta: Dict[str, object] = field(default_factory=dict)
     kin: Dict[str, np.ndarray] = field(default_factory=dict)
+    reference: Dict[str, Optional[str]] = field(default_factory=dict)   # {"arxiv": ..., "journal": ...}
 
     def __getattr__(self, name):
         kin = self.__dict__.get("kin", {})
@@ -108,7 +141,7 @@ class Dataset:
             keep &= np.asarray(mask, bool)
         return Dataset(self.id, self.iso, self.description, self.file, self.reaction,
                        self.observable[keep], self.amplitude[keep], self.error[keep], self.physical[keep],
-                       dict(self.meta), {k: v[keep] for k, v in self.kin.items()})
+                       dict(self.meta), {k: v[keep] for k, v in self.kin.items()}, dict(self.reference))
 
     def to_dict(self) -> Dict[str, np.ndarray]:
         out = {"observable": self.observable, "amplitude": self.amplitude, "error": self.error}
@@ -164,4 +197,4 @@ def load(iso: int, id: int) -> Dataset:
             if k in raw}
     return Dataset(id, iso, info[id].description, raw["file"], raw["reaction"],
                    np.array(raw["observable"]), np.asarray(raw["amplitude"]), np.asarray(raw["error"]),
-                   np.asarray(raw["physical"]) > 0.5, meta, kin)
+                   np.asarray(raw["physical"]) > 0.5, meta, kin, _reference(_locate(raw["file"], iso)))

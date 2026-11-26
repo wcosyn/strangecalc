@@ -4,7 +4,7 @@ Goal: a maintained, buildable code base, a Python interface with modern plotting
 the RPR and VR models that is cheap and safe to host. Ideally it runs from GitHub with as little server
 administration as possible.
 
-Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-25.
+Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-26.
 
 ## Where we are
 
@@ -106,7 +106,7 @@ layer on the ROOT-free core and do all plotting with matplotlib (Plotly in the b
       pure-background and normalization options of the old calculator, returning arrays or pandas DataFrames
 - [x] Validate inputs (models, channels, observables, kinematic variables) in Python and raise `ValueError` instead of reaching `exit(1)`
       (the C++ code calls `error_exit`, which would kill the interpreter, so every call is checked first; the same whitelist can serve the web API)
-- [ ] Check thread-safety (the library has global and static state). For now the GIL is never released, so calls are serialised; document it, and decide whether multiprocessing is the supported way to parallelise
+- [x] Thread-safety: the library has global and static state, so the GIL is never released and calls are serialised; `multiprocessing` is the supported way to parallelise (documented in `python/README.md`)
 - [x] Bundle `share/` in the wheel (models and the text datasets, not the ROOT files); `STRANGECALC_DATA` defaults to the packaged copy
 - [x] pytest suite (`python/tests`, 133 tests) that replays `reference/manifest.tsv` through the Python API and compares with the same
       tolerances as the CTest cases, so Python, CLI and the original binary are all pinned to one another
@@ -115,13 +115,13 @@ layer on the ROOT-free core and do all plotting with matplotlib (Plotly in the b
 ### Experimental data in Python
 
 - [x] Reader for the experimental datasets (`strangecalc.data`: `catalogue(iso)`, `load(iso, id)`, `Dataset.to_frame()`). It calls the library's own C importers, the same ones `TDataset` used, so the numbers are exactly what the fits saw, and no ROOT or `uproot` is needed. All 8 channels with data load (the original menu's dataset 129 of channels 1 and 2 selects no file and is skipped)
-- [ ] Attach the paper reference (journal, arXiv id) from each file's header to the `Dataset`; today it carries the catalogue description and the file name
+- [x] Attach the paper reference to the `Dataset` (`Dataset.reference`, best effort: the headers have no common format, so 101 of 155 datasets yield an arXiv id or journal citation; the rest still need it added by hand with the authors)
 - [x] Per-dataset χ² of the model against the data (`Dataset.predict(model)`, `Dataset.chi2(model)`). It is a plain χ² on the published errors; the C++ `ChiSquared` (ROOT layer, with its polarization weighting) is not reproduced yet
 
 ### Plotting
 
 - [x] `strangecalc.plot` helpers on matplotlib: `curve` (model) and `data` (points with error bars) on the same axes
-- [ ] Citation in the legend and LaTeX labels for every observable (only cross sections are labelled so far)
+- [x] Citation in the legend (`plot.data(..., cite=True)`) and LaTeX labels for every observable
 - [ ] Retire ROOT plotting from the public interface: keep `MakeGraph`/`strangeViewer` only in the ROOT build,
       unmaintained, and decide whether to archive `strangecalc-viewer` (phase 5)
 

@@ -51,3 +51,9 @@ def test_every_catalogued_dataset_loads(iso):
     for info in sc.data.catalogue(iso):
         ds = sc.data.load(iso, info.id)
         assert len(ds) > 0 and np.isfinite(ds.amplitude).all() and np.isfinite(ds.error).all()
+
+
+def test_reference_scraped_from_header():
+    ref = sc.data.load(1, 102).reference            # SAPHIR 1998 total cross section
+    assert set(ref) == {"arxiv", "journal"}
+    assert "445" in ref["journal"]
