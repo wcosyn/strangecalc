@@ -70,6 +70,13 @@ test("every observable of the API is offered by the page", () => {
   const have = new Set(SC.OBSERVABLES.photo.flatMap(([, i]) => i.map(([n]) => n)));
   photo.forEach((n) => { if (!have.has(n)) throw new Error("missing " + n); });
 });
+test("electroproduction offers exactly the 13 observables of the old site (no totcs, no diffcs)", () => {
+  const names = SC.OBSERVABLES.electro.flatMap(([, i]) => i.map(([n]) => n));
+  eq(names.length, 13);
+  if (names.includes("totcs") || names.includes("diffcs")) throw new Error("totcs/diffcs are not implemented for electroproduction");
+  ["diff_l", "diff_t", "diff_t+l", "diff_tl_unpol", "diff_tt_unpol", "diff_tl_epol", "diff_tt_epol", "induced_pol_y", "induced_pol_n",
+    "transf_pol_x", "transf_pol_z", "transf_pol_l", "transf_pol_t"].forEach((n) => { if (!names.includes(n)) throw new Error("missing " + n); });
+});
 test("error messages", () => {
   eq(SC.errorMessage(429, null).includes("Too many"), true);
   eq(SC.errorMessage(422, { detail: "unknown model 'x'" }), "unknown model 'x'");

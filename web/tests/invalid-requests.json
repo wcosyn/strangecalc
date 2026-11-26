@@ -145,5 +145,36 @@
   },
   "epsilon": 0.5,
   "beam_energy": 5
+ },
+ {
+  "model": "rpr-2011",
+  "iso": 1,
+  "reaction": "electro",
+  "observables": [
+   "totcs"
+  ],
+  "energy": {
+   "name": "w",
+   "value": 1.8
+  },
+  "qsquared": 0.5
+ },
+ {
+  "model": "rpr-2011",
+  "iso": 1,
+  "reaction": "electro",
+  "observables": [
+   "diffcs"
+  ],
+  "energy": {
+   "name": "w",
+   "value": 1.8
+  },
+  "angle": {
+   "name": "costhkcm",
+   "value": 0.3
+  },
+  "qsquared": 0.5,
+  "epsilon": 0.5
  }
 ]

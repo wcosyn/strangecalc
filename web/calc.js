@@ -27,7 +27,6 @@
         ["h3_R", "Re h₃"], ["h3_I", "Im h₃"], ["h4_R", "Re h₄"], ["h4_I", "Im h₄"]]],
     ],
     electro: [
-      ["Cross sections", [["totcs", "σ"], ["diffcs", "dσ"]]],
       ["Non-interference cross sections", [["diff_l", "dσ<sub>L</sub>"], ["diff_t", "dσ<sub>T</sub>"], ["diff_t+l", "dσ<sub>T+L</sub>"]]],
       ["Interference cross sections", [["diff_tl_unpol", "dσ<sub>LT</sub>"], ["diff_tt_unpol", "dσ<sub>TT</sub>"],
         ["diff_tl_epol", "dσ<sub>LT′</sub>"], ["diff_tt_epol", "dσ<sub>TT′</sub>"]]],

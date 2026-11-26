@@ -48,6 +48,8 @@ Python, wheels (Linux, macOS, Windows), API, web and WebAssembly jobs; if CI can
   command-line engine (`run_cli`, 107 cases). The CLI engine used to keep state between runs in function-local statics (fixed); the
   suite still runs reference cases in a fresh interpreter, which is not needed any more but harmless. The CLI engine reports malformed
   arguments with `ERROR:` and exit status 1 (it used to abort).
+- Electroproduction has **no `totcs` or `diffcs`**: the library exits ("Observable of type 'totcs' not implemented!"). The catalogue
+  (`strangecalc.model.OBSERVABLES`, `web/models.json`) lists the 13 observables the old site offered; keep them in sync.
 - Legacy code has had **latent undefined behaviour** (buffer overflows, unsigned `char`, floating-point exactness with FMA). When
   something differs only on one platform or compiler, suspect UB first. Prefer bounded `snprintf`/width-limited `scanf`.
 - `fscanf`/`fgets` results are being checked (`checked_io.h` where merged); importers size loops by counting newlines, so a trailing

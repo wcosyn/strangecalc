@@ -13,7 +13,8 @@ _AMPLITUDES = [f"{p}{i}_{c}" for p in "ah" for i in range(1, 5) for c in "RI"]
 _PHOTO = ["totcs", "diffcs", "S", "T", "P", "E", "F", "G", "H",
           "C_x", "C_z", "O_x", "O_z", "C_xp", "C_zp", "O_xp", "O_zp",
           "T_x", "T_z", "L_x", "L_z", "T_xp", "T_zp", "L_xp", "L_zp"] + _AMPLITUDES
-_ELECTRO = ["totcs", "diffcs", "diff_l", "diff_t", "diff_t+l", "diff_tl_unpol", "diff_tt_unpol",
+# totcs and diffcs are not implemented for electroproduction (the library exits with "Observable of type ... not implemented")
+_ELECTRO = ["diff_l", "diff_t", "diff_t+l", "diff_tl_unpol", "diff_tt_unpol",
             "diff_tl_epol", "diff_tt_epol", "induced_pol_y", "induced_pol_n",
             "transf_pol_x", "transf_pol_z", "transf_pol_l", "transf_pol_t"]
 OBSERVABLES = {"photo": tuple(_PHOTO), "electro": tuple(_ELECTRO)}

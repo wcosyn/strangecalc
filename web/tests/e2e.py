@@ -66,16 +66,32 @@ with sync_playwright() as p:
       try { await r.promise; return "finished"; } catch (e) { return e.message; } }""")
     check(msg == "Cancelled.", f"a running calculation can be cancelled: '{msg}'")
 
-    # the same through the form: electroproduction with the lepton variable
+    # electroproduction through the form, exactly as a user does it: switch the reaction and press Calculate. The default
+    # selection must be something the library implements (switching used to leave sigma checked, which exits with an error).
     page.goto(base)
     page.wait_for_function("document.querySelectorAll('#models input').length > 0")
     page.select_option("#reaction", "electro")
-    page.check('#observables input[value="diff_t+l"]')
-    page.uncheck('#observables input[value="totcs"]')
+    checked = page.eval_on_selector_all("#observables input:checked", "els => els.map(e => e.value)")
+    check(checked == ["diff_t+l"], f"switching to electroproduction selects a valid default: {checked}")
     page.click("#go")
-    page.wait_for_function("/points|rror|annot/.test(document.getElementById('status').textContent)", timeout=120000)
+    page.wait_for_function("/points|rror|annot|exit/.test(document.getElementById('status').textContent)", timeout=120000)
     status = page.inner_text("#status")
     check("points" in status, f"electroproduction through the form: '{status}'")
+    offered = page.eval_on_selector_all("#observables input", "els => els.map(e => e.value)")
+    check("totcs" not in offered and "diffcs" not in offered and len(offered) == 13, f"electroproduction offers {len(offered)} observables, no totcs/diffcs")
+
+    # a library failure must show the library's own message, not "Program terminated with exit(1)": force one by serving a
+    # catalogue that wrongly lists totcs for electroproduction, so the request passes validation and reaches the library
+    import json as _json
+    cat = _json.load(open(os.path.join(WEB, "models.json")))
+    cat["observables"]["electro"].append("totcs")
+    page.route("**/models.json", lambda route: route.fulfill(body=_json.dumps(cat), content_type="application/json"))
+    page.goto(base)
+    msg = page.evaluate("""async () => {
+      const r = StrangeCalcEngine.wasm({model: "rpr-2011", iso: 1, reaction: "electro", observables: ["totcs"],
+                                         energy: {name: "w", value: 1.8}, qsquared: 0.5});
+      try { await r.promise; return "no error"; } catch (e) { return e.message; } }""")
+    check("not implemented" in msg and "exit(1)" not in msg, f"a library error shows its reason: '{msg}'")
 
     check(not errors, f"no page errors {errors[:3] if errors else ''}")
     browser.close()
