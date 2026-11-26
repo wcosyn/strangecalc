@@ -16,6 +16,12 @@ add_subdirectory(strangecalc-wrapper)
 # strangeCalculator: the command line program the web calculator calls
 add_subdirectory(website/strangecalc-site)
 
+# Python module (pip install .); needs pybind11 and the ROOT-free build
+option(STRANGECALC_BUILD_PYTHON "Build the strangecalc Python extension module" OFF)
+if(STRANGECALC_BUILD_PYTHON)
+  add_subdirectory(python)
+endif()
+
 # Regression tests against reference/ (outputs of the original 2014 binary)
 if(STRANGECALC_BUILD_TESTS)
   enable_testing()

@@ -28,7 +28,7 @@ jobs:
       - name: Build
         run: cmake --build build
       - name: Test (reference results of the original 2014 binary + wrapper tests)
-        run: ctest --test-dir build --output-on-failure -j4
+        run: ctest --test-dir build --output-on-failure -j4 --timeout 300
       - name: Install and smoke-test the installed program
         run: |
           cmake --install build
@@ -66,7 +66,7 @@ jobs:
       - name: Build
         run: cmake --build build
       - name: Test (107 reference cases + 16 library tests)
-        run: ctest --test-dir build --output-on-failure -j4
+        run: ctest --test-dir build --output-on-failure -j4 --timeout 300
       - name: Check the executable is really static
         if: matrix.name == 'static'
         run: |
@@ -86,3 +86,35 @@ jobs:
             ang-diff=Omega elec-norm=0 energy-var=wlab,1.5,2.0,steps:3 | tee out.txt
           test "$(wc -l < out.txt)" -ge 7
           docker images strangecalc
+
+  python:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          allow-prereleases: true
+      - name: Install GSL
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgsl-dev ninja-build
+      - name: Build and install the package
+        run: pip install ".[plot,test]"
+      - name: Tests (107 reference cases through Python, API, data readers, plots)
+        run: |
+          cd "$RUNNER_TEMP"          # test the installed package, not the checkout
+          python -m pytest "$GITHUB_WORKSPACE/python/tests" -q -p no:cacheprovider --rootdir "$GITHUB_WORKSPACE"
+      - name: Execute the validation notebook
+        if: matrix.python == '3.12'
+        run: |
+          pip install nbconvert ipykernel
+          jupyter nbconvert --to html --execute notebooks/validation.ipynb --output-dir validation-report
+      - uses: actions/upload-artifact@v4
+        if: matrix.python == '3.12'
+        with:
+          name: validation-report
+          path: validation-report/validation.html

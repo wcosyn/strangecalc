@@ -1,0 +1,31 @@
+[build-system]
+requires = ["scikit-build-core>=0.10", "pybind11>=2.12"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "strangecalc"
+version = "10.3.0"
+description = "Python interface to the Ghent strangecalc kaon and pion photo/electroproduction models (RPR-2007/2011, VR-2014)"
+readme = "python/README.md"
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.22"]
+license = { text = "GPL-2.0-or-later" }
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.5"]
+test = ["pytest>=7"]
+
+[tool.scikit-build]
+cmake.version = ">=3.20"
+wheel.packages = ["python/strangecalc"]
+build.targets = ["_core"]
+install.components = ["python"]
+
+[tool.scikit-build.cmake.define]
+STRANGECALC_WITH_ROOT = "OFF"
+STRANGECALC_STATIC_LIBRARY = "ON"
+STRANGECALC_BUILD_TESTS = "OFF"
+STRANGECALC_BUILD_PYTHON = "ON"
+
+[tool.pytest.ini_options]
+testpaths = ["python/tests"]

@@ -12,7 +12,7 @@ Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-25.
 |---|---|
 | 0. Reference results from the original binaries | **done** |
 | 1. Modern build, tests, CI, container | **done**, except merging to `main` and publishing the image |
-| 2. Python interface, matplotlib plotting, validation notebook | **next** |
+| 2. Python interface, matplotlib plotting, validation notebook | **in progress** (branch `python-interface`): module, data readers, plotting, first notebook working; wheels, thread-safety and more figures open |
 | 3. Safe web calculator | planned |
 | 4. WebAssembly, no backend (optional) | much cheaper now, see below |
 | 5. Opening it up (license, DOI, packages) | planned |
@@ -90,8 +90,8 @@ layer on the ROOT-free core and do all plotting with matplotlib (Plotly in the b
 
 ### Python bindings
 
-- [ ] pybind11 (or nanobind) module over the ROOT-free core, built with scikit-build-core, so `pip install` works
-- [ ] A small, numpy-first API, for example:
+- [x] pybind11 module over the ROOT-free core, built with scikit-build-core (`pyproject.toml`, `python/`), so `pip install .` works; a 1.3 MB wheel installs and passes the tests in a clean virtualenv
+- [x] A small, numpy-first API (`strangecalc.Model(name, iso, ...).observable(name, wlab=..., costhkcm=...)`; arrays broadcast, GeV units, `NaN` outside the physical region). The sketch below was the plan; the implemented call is `model.observable(...)` and `model.table(...)`:
       ```python
       import strangecalc as sc
       model = sc.Model("rpr-2011")                       # also "rpr-2007", "vr-2014"
@@ -99,26 +99,24 @@ layer on the ROOT-free core and do all plotting with matplotlib (Plotly in the b
       ```
       with units, kinematic-variable choices (`W`, `s`, `E_cm`, `E_lab`; `cosθ`, `t`, `u`) and the channel,
       pure-background and normalization options of the old calculator, returning arrays or pandas DataFrames
-- [ ] Validate inputs (the same whitelist the web API needs) and raise Python exceptions instead of `exit(1)`
-      (the C++ code calls `error_exit`; it must not kill the interpreter)
-- [ ] Check thread-safety (the library has global and static state); document it, or serialise calls with a lock
-- [ ] Bundle `share/` (about 8 MB) in the wheel; default `STRANGECALC_DATA` to the packaged copy
-- [ ] pytest suite that replays `reference/manifest.tsv` through the Python API and compares with the same
+- [x] Validate inputs (models, channels, observables, kinematic variables) in Python and raise `ValueError` instead of reaching `exit(1)`
+      (the C++ code calls `error_exit`, which would kill the interpreter, so every call is checked first; the same whitelist can serve the web API)
+- [ ] Check thread-safety (the library has global and static state). For now the GIL is never released, so calls are serialised; document it, and decide whether multiprocessing is the supported way to parallelise
+- [x] Bundle `share/` in the wheel (models and the text datasets, not the ROOT files); `STRANGECALC_DATA` defaults to the packaged copy
+- [x] pytest suite (`python/tests`, 133 tests) that replays `reference/manifest.tsv` through the Python API and compares with the same
       tolerances as the CTest cases, so Python, CLI and the original binary are all pinned to one another
 - [ ] Wheels for Linux, macOS and Windows with `cibuildwheel` (static GSL), tested in CI; publish later (phase 5)
 
 ### Experimental data in Python
 
-- [ ] Reader for the ~224 text datasets in `share/data`, using the header (paper, arXiv id, observable, columns), so
-      no ROOT is needed; returns DataFrames with the source reference attached. Use `uproot` only if some of the
-      `data_*.root` files turn out not to be derivable from the text files
-- [ ] Per-dataset χ² and χ²/dof of the model against the data, in Python (the C++ `ChiSquared` lives in the ROOT
-      layer and is not in the ROOT-free build)
+- [x] Reader for the experimental datasets (`strangecalc.data`: `catalogue(iso)`, `load(iso, id)`, `Dataset.to_frame()`). It calls the library's own C importers, the same ones `TDataset` used, so the numbers are exactly what the fits saw, and no ROOT or `uproot` is needed. All 8 channels with data load (the original menu's dataset 129 of channels 1 and 2 selects no file and is skipped)
+- [ ] Attach the paper reference (journal, arXiv id) from each file's header to the `Dataset`; today it carries the catalogue description and the file name
+- [x] Per-dataset χ² of the model against the data (`Dataset.predict(model)`, `Dataset.chi2(model)`). It is a plain χ² on the published errors; the C++ `ChiSquared` (ROOT layer, with its polarization weighting) is not reproduced yet
 
 ### Plotting
 
-- [ ] `strangecalc.plot` helpers on matplotlib: observable vs angle/energy, optionally overlaying the experimental
-      data with error bars and a citation in the legend; consistent labels (LaTeX) for all observables
+- [x] `strangecalc.plot` helpers on matplotlib: `curve` (model) and `data` (points with error bars) on the same axes
+- [ ] Citation in the legend and LaTeX labels for every observable (only cross sections are labelled so far)
 - [ ] Retire ROOT plotting from the public interface: keep `MakeGraph`/`strangeViewer` only in the ROOT build,
       unmaintained, and decide whether to archive `strangecalc-viewer` (phase 5)
 
@@ -127,7 +125,8 @@ layer on the ROOT-free core and do all plotting with matplotlib (Plotly in the b
 A physics sanity check on top of the numerical regression tests: the regression tests prove the port equals the
 2014 binary, the notebook shows the models still describe the data and the published figures.
 
-- [ ] `notebooks/validation.ipynb`, reproducing selected plots from the model papers and overlaying the repo's
+- [x] First version of `notebooks/validation.ipynb`: p(γ,K⁺)Λ σ vs SAPHIR 1998, dσ/dΩ vs CLAS 2009 at six energies, Σ vs GRAAL 2006, and a χ²/N table over all K⁺Λ photoproduction datasets, for RPR-2011, RPR-2007 and the background-only model
+- [ ] Extend `notebooks/validation.ipynb`, reproducing selected plots from the model papers and overlaying the repo's
       experimental data (these are the data the models were fitted to):
       - K⁺Λ (and Σ) photoproduction: dσ/dΩ and σ vs CLAS/SAPHIR/LEPS-type data, RPR-2011 (published in
         arXiv:1111.6511) and RPR-2007
@@ -138,8 +137,8 @@ A physics sanity check on top of the numerical regression tests: the regression 
 - [ ] Choose the exact figures **together with the authors**, from the papers' own figures (see open question 3);
       compare qualitatively with the published curves, and quantitatively through the χ²/dof the papers quote where
       they quote it
-- [ ] Execute the notebook in CI (`nbmake` or `papermill`) so it cannot rot, and publish the rendered HTML on GitHub
-      Pages
+- [x] Execute the notebook in CI (the `python` job runs it with `nbconvert` and uploads the HTML as an artifact), so it cannot rot
+- [ ] Publish the rendered HTML on GitHub Pages
 - [ ] Cross-check inside the notebook that the Python curves equal the CLI results for a few points
 
 ## Phase 3: A safe web calculator

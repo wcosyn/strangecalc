@@ -7,6 +7,7 @@ include(GNUInstallDirs)
 option(STRANGECALC_WITH_ROOT
   "Build the ROOT layer (dictionary, TDataset/TGridded/TAveragedObservable, ROOT I/O, fitting). OFF builds the calculator without ROOT, needing only GSL" ON)
 option(STRANGECALC_STATIC "Build a static library and fully static executables (ROOT-free build only)" OFF)
+option(STRANGECALC_STATIC_LIBRARY "Build libStrangecalc as a static, position-independent library (used by the Python module)" OFF)
 option(STRANGECALC_BUILD_TESTS "Build the test programs and register them with CTest" ON)
 if(STRANGECALC_WITH_ROOT AND STRANGECALC_STATIC)
   message(FATAL_ERROR "STRANGECALC_STATIC needs -DSTRANGECALC_WITH_ROOT=OFF")
@@ -91,8 +92,9 @@ set(STRANGECALC_COMPAT_HEADERS Rtypes.h TObject.h TNamed.h TString.h TObjString.
   TBuffer.h TMath.h TGraph.h TDirectory.h TDataset.h)
 list(TRANSFORM STRANGECALC_HEADERS PREPEND "src/")
 
-if(STRANGECALC_STATIC)
+if(STRANGECALC_STATIC OR STRANGECALC_STATIC_LIBRARY)
   add_library(Strangecalc STATIC ${STRANGECALC_SOURCES})
+  set_target_properties(Strangecalc PROPERTIES POSITION_INDEPENDENT_CODE ON)
 else()
   add_library(Strangecalc SHARED ${STRANGECALC_SOURCES})
   set_target_properties(Strangecalc PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION 10)

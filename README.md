@@ -46,6 +46,28 @@ docker run --rm strangecalc type=photo iso=1 model=rpr-2011 obs=totcs ang-diff=O
 
 `Dockerfile.root` builds the ROOT variant (about 4 GB).
 
+## Python
+
+```bash
+pip install ".[plot]"        # builds the ROOT-free core; needs GSL (libgsl-dev) and a C++17 compiler
+```
+
+```python
+import numpy as np, strangecalc as sc
+from strangecalc import plot
+
+model = sc.Model("rpr-2011", iso=1)                        # p(g,K+)Lambda
+model.observable("diffcs", wlab=1.5, costhkcm=np.linspace(-1, 1, 21))   # micro-barn / sr, NaN if unphysical
+
+data = sc.data.load(1, 134)                                # CLAS 2009; sc.data.catalogue(1) lists the datasets
+ax = plot.curve(model, "diffcs", "costhkcm", np.linspace(-0.95, 0.95, 50), wlab=1.5)
+print(data.chi2(model) / len(data))
+```
+
+The package bundles the models and the text datasets. `python/tests` replays all 107 reference cases through it.
+`notebooks/validation.ipynb` compares the models with data (CI executes it and uploads the HTML).
+The Python layer checks arguments itself because the C++ code answers errors with `exit(1)`.
+
 ## Layout
 
 | Path | What it is | Source (svn URL @ revision) |
