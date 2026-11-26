@@ -19,6 +19,7 @@
  *
  */
 
+#include "checked_io.h"
 #include "version.h"
 #include "strangecalc_path.h"
 #include <cstring>
@@ -89,7 +90,7 @@ int observablespecification(Observable* observ, FILE* ifp, FILE* ofp1,
   fprintf(ofp1,"---\n");
   fprintf(ofp1,"Specific Calculation, Fitting procedure \n");
   fprintf(ofp1,"or chi Squared calc.? (c/f/s)\t\t\t: ");
-  fscanf(ifp,"%s", ans);
+  SC_FSCANF(ifp,"%s", ans);
   fprintf(ofp2,"%s\n", ans);
 
 
@@ -131,7 +132,7 @@ int observablespecification(Observable* observ, FILE* ifp, FILE* ofp1,
 
   fprintf(ofp1,"---\n");
   fprintf(ofp1,"Isobar theory or Regge theory? (i/r)\t\t: ");
-  fscanf(ifp,"%s", ans);
+  SC_FSCANF(ifp,"%s", ans);
   fprintf(ofp2,"%s\n", ans);
   
 
@@ -149,7 +150,7 @@ int observablespecification(Observable* observ, FILE* ifp, FILE* ofp1,
      
       fprintf(ofp1,"---\n");
       fprintf(ofp1,"Zero or finite width in u- and t- channel? (0/f): ");
-      fscanf(ifp,"%s", ans);
+      SC_FSCANF(ifp,"%s", ans);
       fprintf(ofp2,"%s\n", ans);
 
       if(!strcmp(ans, "0"))
@@ -224,7 +225,7 @@ int observablespecification(Observable* observ, FILE* ifp, FILE* ofp1,
   fprintf(ofp1,"---\n");
   fprintf(ofp1,
 	  "Enter model type (for old model choose: (n) offshell  model (y) consistent couplings) \t: ");
-  fscanf(ifp,"%s", ans);
+  SC_FSCANF(ifp,"%s", ans);
   fprintf(ofp1,"%s\n",ans);
   
   // Full backward compatibility.
@@ -291,7 +292,7 @@ int isospinspecification(Observable* observ, FILE* ifp, FILE* ofp1, FILE* ofp2)
       fprintf(ofp1,"(multiple nrs as one line separated by \",\")\t: ");
 
 
-      fscanf(ifp,"%s", ans);
+      SC_FSCANF(ifp,"%s", ans);
       fprintf(ofp2,"%s\n", ans);
   
 
@@ -372,7 +373,7 @@ int isospinspecification(Observable* observ, FILE* ifp, FILE* ofp1, FILE* ofp2)
       fprintf(ofp1,"\t(12)  ===>   K- + p  ->  g + S0  \n");
       fprintf(ofp1,"Give a process number\t\t\t\t: ");
 
-      fscanf(ifp,"%hd", &observ->iso.isospin);
+      SC_FSCANF(ifp,"%hd", &observ->iso.isospin);
       fprintf(ofp2,"%hd\n", observ->iso.isospin);
 
       if(observ->iso.isospin < 1 || observ->iso.isospin > 12)
@@ -408,7 +409,7 @@ int fittingspecification(Observable* observ, FILE* ifp, FILE* ofp1, FILE* ofp2)
   /* Start from *.log file produced by a previous (ev. aborted) fit? */
   fprintf(ofp1,"---\n");
   fprintf(ofp1,"Restart a previous process? (y/n)\t\t: ");
-  fscanf(ifp,"%s", ans);
+  SC_FSCANF(ifp,"%s", ans);
   fprintf(ofp2,"%s\n", ans);
 
 
@@ -419,7 +420,7 @@ int fittingspecification(Observable* observ, FILE* ifp, FILE* ofp1, FILE* ofp2)
       /* Start with random cc's (following varinfo.*), or use coupl.iso.* ? */
       fprintf(ofp1,"---\n");      
       fprintf(ofp1,"Complete random start? (y/n)\t\t\t: ");
-      fscanf(ifp,"%s", ans);
+      SC_FSCANF(ifp,"%s", ans);
       fprintf(ofp2,"%s\n", ans);
       
       
@@ -437,7 +438,7 @@ int fittingspecification(Observable* observ, FILE* ifp, FILE* ofp1, FILE* ofp2)
       
       fprintf(ofp1,"---\n");
       fprintf(ofp1,"Give the name of the input file (full path)\t: ");
-      fscanf(ifp,"%s", observ->fit.input);
+      SC_FSCANF(ifp,"%s", observ->fit.input);
       fprintf(ofp2,"%s\n", observ->fit.input);
 
       fprintf(ofp1,"Specify the restarted process...\n");
@@ -448,28 +449,28 @@ int fittingspecification(Observable* observ, FILE* ifp, FILE* ofp1, FILE* ofp2)
             
   fprintf(ofp1,"---\n");
   fprintf(ofp1,"Fit number? (no longer than 9 characters!) \t\t\t\t\t: ");
-  fscanf(ifp,"%s", observ->fit.fit_nr);
+  SC_FSCANF(ifp,"%s", observ->fit.fit_nr);
   fprintf(ofp2,"%s\n", observ->fit.fit_nr);
   
   
   fprintf(ofp1,"---\n");
   fprintf(ofp1,"Start temperature?\t\t\t\t: ");
-  fscanf(ifp,"%lf", &observ->fit.starttemp);
+  SC_FSCANF(ifp,"%lf", &observ->fit.starttemp);
   fprintf(ofp2,"%lf\n", observ->fit.starttemp);
   
   fprintf(ofp1,"---\n");
   fprintf(ofp1,"Declination of temperature?\t\t\t: ");
-  fscanf(ifp,"%lf", &observ->fit.tempdecl);
+  SC_FSCANF(ifp,"%lf", &observ->fit.tempdecl);
   fprintf(ofp2,"%lf\n", observ->fit.tempdecl);
   
   fprintf(ofp1,"---\n");
   fprintf(ofp1,"Number of iterations by every temp?\t\t: ");
-  fscanf(ifp,"%d", &observ->fit.iter);
+  SC_FSCANF(ifp,"%d", &observ->fit.iter);
   fprintf(ofp2,"%d\n", observ->fit.iter);
   
   fprintf(ofp1,"---\n");
   fprintf(ofp1,"Integer random seed?\t\t\t\t: ");
-  fscanf(ifp,"%d", &observ->fit.seed);  
+  SC_FSCANF(ifp,"%d", &observ->fit.seed);  
   fprintf(ofp2,"%d\n", observ->fit.seed);  
 
 
@@ -499,7 +500,7 @@ int chicalcspecification(Observable* observ, FILE* ifp, FILE* ofp1, FILE* ofp2)
 	  fprintf(ofp1,"---\n");
 	  fprintf(ofp1,"Weight factor for iso-channel %d?\t\t\t: ",
 		  observ->iso.iso_channel[i]);
-	  fscanf(ifp,"%hd", &observ->fit.isoWeight[observ->iso.iso_channel[i]]);
+	  SC_FSCANF(ifp,"%hd", &observ->fit.isoWeight[observ->iso.iso_channel[i]]);
 	  fprintf(ofp2,"%hd\n", observ->fit.isoWeight[observ->iso.iso_channel[i]]);
 
 	  if( observ->fit.isoWeight[observ->iso.iso_channel[i]] <= 0.0 ) 
@@ -515,7 +516,7 @@ int chicalcspecification(Observable* observ, FILE* ifp, FILE* ofp1, FILE* ofp2)
     {
       fprintf(ofp1,"---\n");
       fprintf(ofp1,"Give theta integration step (in deg.)\t\t: ");
-      fscanf(ifp,"%hd", &observ->photo.kin.anglestep);
+      SC_FSCANF(ifp,"%hd", &observ->photo.kin.anglestep);
       fprintf(ofp2,"%hd\n", observ->photo.kin.anglestep);
       /* in case of kaon capture, we use the same anglestep */
       observ->kaoncap.kin.anglestep = observ->photo.kin.anglestep;
@@ -525,7 +526,7 @@ int chicalcspecification(Observable* observ, FILE* ifp, FILE* ofp1, FILE* ofp2)
     {
       fprintf(ofp1,"---\n");
       fprintf(ofp1,"Weight factor for polarization?\t\t\t: ");
-      fscanf(ifp,"%hd", &observ->fit.polweight);
+      SC_FSCANF(ifp,"%hd", &observ->fit.polweight);
       fprintf(ofp2,"%hd\n", observ->fit.polweight);
     }
 
@@ -1184,7 +1185,7 @@ int databasespecification(Observable* observ, short* tot_angle,
 
       fprintf(ofp1,"Give nr. separated with \",\"\t\t\t: ");
 
-      fscanf(ifp,"%s", ans);
+      SC_FSCANF(ifp,"%s", ans);
       fprintf(ofp2,"%s\n", ans);
 
 
@@ -2320,7 +2321,7 @@ int hadronformfacspecification(Observable* observ, FILE* ifp, FILE* ofp1,
 
   fprintf(ofp1,"---\n");
   fprintf(ofp1,"Hadronic form factors (y/n)\t\t\t: ");
-  fscanf(ifp,"%s", ans);
+  SC_FSCANF(ifp,"%s", ans);
   fprintf(ofp2,"%s\n", ans);
   
   if(!strcmp(ans, "y"))
@@ -2330,7 +2331,7 @@ int hadronformfacspecification(Observable* observ, FILE* ifp, FILE* ofp1,
       
       fprintf(ofp1,"---\n");
       fprintf(ofp1,"Dipole, Gaussian or Lorentz hadronic form factors? (d/g/l)\t\t: ");
-      fscanf(ifp,"%s", ans);
+      SC_FSCANF(ifp,"%s", ans);
       fprintf(ofp2,"%s\n", ans);
       if (!strcmp(ans, "d"))
 	error_exit("Dipole is no longer supported in version 10.0\n");
@@ -2352,7 +2353,7 @@ int hadronformfacspecification(Observable* observ, FILE* ifp, FILE* ofp1,
 	    {
 	      fprintf(ofp1,"---\n");
 	      fprintf(ofp1,"Fraction\t\t\t\t\t: ");
-	      fscanf(ifp,"%lf", &observ->ffac.fraction);
+	      SC_FSCANF(ifp,"%lf", &observ->ffac.fraction);
 	      fprintf(ofp2,"%lf\n", observ->ffac.fraction);
 	    }    
 	  
@@ -2446,7 +2447,7 @@ int reggespecification(Observable* observ, FILE* ifp, FILE* ofp1, FILE* ofp2)
 
   fprintf(ofp1,"---\n");
   fprintf(ofp1,"'s' or '(s-u)/2' dependence? (s/u)\t\t: ");
-  fscanf(ifp,"%s", ans);
+  SC_FSCANF(ifp,"%s", ans);
   fprintf(ofp2,"%s\n", ans);
   
   if(!strcmp(ans, "s"))
@@ -2481,7 +2482,7 @@ int reggespecification(Observable* observ, FILE* ifp, FILE* ofp1, FILE* ofp2)
   fprintf(ofp1,"---\n");
   fprintf(ofp1,"Spin-shift recipe (alpha->alpha-n)\n");
   fprintf(ofp1,"of Guidal or Janssen? (j/g)\t: ");
-  fscanf(ifp,"%s", ans);
+  SC_FSCANF(ifp,"%s", ans);
   fprintf(ofp2,"%s\n", ans);
 
   if(!strcmp(ans, "g"))
@@ -2498,7 +2499,7 @@ int reggespecification(Observable* observ, FILE* ifp, FILE* ofp1, FILE* ofp2)
   fprintf(ofp1,"---\n");
   fprintf(ofp1,"Pure regge theory, or resonances Superimposed\n");
   fprintf(ofp1,"on reggeized background? (p/s)\t\t: ");
-  fscanf(ifp,"%s", ans);
+  SC_FSCANF(ifp,"%s", ans);
   fprintf(ofp2,"%s\n", ans);
   
   
@@ -2517,7 +2518,7 @@ int reggespecification(Observable* observ, FILE* ifp, FILE* ofp1, FILE* ofp2)
 	      fprintf(ofp1,"---\n");
 	      fprintf(ofp1,"Duality corrections (caution: for now, only correct\n");
 	      fprintf(ofp1,"with Janssen spin-shift recipe)? (y/n)\t\t\t: ");
-	      fscanf(ifp,"%s", ans);
+	      SC_FSCANF(ifp,"%s", ans);
 	      fprintf(ofp2,"%s\n", ans);
 	      
 	      if(!strcmp(ans, "y"))
@@ -2553,7 +2554,7 @@ int reggespecification(Observable* observ, FILE* ifp, FILE* ofp1, FILE* ofp2)
 	      
 	      fprintf(ofp1,"(give numbers separated with \",\" or type \"all\")\t: ");
 	      
-	      fscanf(ifp,"%s", ans);
+	      SC_FSCANF(ifp,"%s", ans);
 	      fprintf(ofp2,"%s\n", ans);
 	      
 	      if(!strcmp(ans, "all"))

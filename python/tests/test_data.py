@@ -57,3 +57,16 @@ def test_reference_scraped_from_header():
     ref = sc.data.load(1, 102).reference            # SAPHIR 1998 total cross section
     assert set(ref) == {"arxiv", "journal"}
     assert "445" in ref["journal"]
+
+
+@pytest.mark.parametrize("iso", sc.data.ISOSPIN_CHANNELS)
+def test_no_phantom_last_point(iso):
+    """The importers size their loop by counting newlines; a trailing blank line used to add the last record a second time
+    (diff.leps.06, jlab_e93_018, cxz_clas). The last two points of a dataset must differ."""
+    for info in sc.data.catalogue(iso):
+        ds = sc.data.load(iso, info.id)
+        if len(ds) < 2:
+            continue
+        same = (ds.observable[-1] == ds.observable[-2] and ds.amplitude[-1] == ds.amplitude[-2]
+                and ds.error[-1] == ds.error[-2] and all(v[-1] == v[-2] for v in ds.kin.values()))
+        assert not same, f"{iso}/{info.id} {ds.file}: the last point is duplicated"

@@ -19,6 +19,7 @@
  *
  */
 
+#include "checked_io.h"
 #include "version.h"
 #include <cstdio>
 #include <cstring>
@@ -466,7 +467,7 @@ int import_exp_diff_saphir_98_1_2(Data datapoints[], int* datacount,
   /* dump header of the file */
 
   for(i=0; i<25; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   getc(ifp);
   getc(ifp);
@@ -490,14 +491,14 @@ int import_exp_diff_saphir_98_1_2(Data datapoints[], int* datacount,
       datapoints[i].kaoncapture = 0;
       
 
-      fscanf(ifp, "%lf%s%lf", &emin, dump, &emax);
+      SC_FSCANF(ifp, "%lf%s%lf", &emin, dump, &emax);
             
       datapoints[i].photo.emin = 1000 * emin;
       datapoints[i].photo.emax = 1000 * emax;
       
-      fscanf(ifp, "%lf", &datapoints[i].photo.cos);
-      fscanf(ifp, "%lf", &datapoints[i].photo.ampli);
-      fscanf(ifp, "%s%lf%s%lf", dump, &staterror, dump, &syserror);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.cos);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.ampli);
+      SC_FSCANF(ifp, "%s%lf%s%lf", dump, &staterror, dump, &syserror);
       
       datapoints[i].photo.error = sqrt(pow(staterror,2) + pow(syserror,2));
       
@@ -548,7 +549,7 @@ int import_exp_diff_saphir_99_3(Data datapoints[], int* datacount, char* file,Ob
    * (consisting of 25 strings separated by spaces or newlines) */
 
   for(i=0; i<25; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   
   getc(ifp); /* read newline */
@@ -578,19 +579,19 @@ int import_exp_diff_saphir_99_3(Data datapoints[], int* datacount, char* file,Ob
 
       /* read energies, angles, observable value and errors */
 
-      fscanf(ifp, "%lf%s%lf", &emin, dump, &emax);
+      SC_FSCANF(ifp, "%lf%s%lf", &emin, dump, &emax);
       
       datapoints[i].photo.emin = 1000 * emin;
       datapoints[i].photo.emax = 1000 * emax;
       
-      fscanf(ifp, "%lf%s%lf", &cosmin, dump, &cosmax);
+      SC_FSCANF(ifp, "%lf%s%lf", &cosmin, dump, &cosmax);
       
       /* Maybe, there can be an averaging procedure over the bin
 	 in the cosines. It's not done here !! */
       
       datapoints[i].photo.cos = (cosmax + cosmin) / 2.;
       
-      fscanf(ifp, "%lf%lf", &datapoints[i].photo.ampli, 
+      SC_FSCANF(ifp, "%lf%lf", &datapoints[i].photo.ampli, 
 	     &datapoints[i].photo.error);
 
       /* increase index of next-to-be-filled component by 1 */
@@ -639,7 +640,7 @@ int import_exp_diff_saphir_05_3(Data datapoints[], int* datacount, char* file,Ob
    * (consisting of 25 strings separated by spaces or newlines) */
 
   for(i=0; i<25; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   
   getc(ifp); /* read newline */
@@ -669,19 +670,19 @@ int import_exp_diff_saphir_05_3(Data datapoints[], int* datacount, char* file,Ob
 
       /* read energies, angles, observable value and errors */
 
-      fscanf(ifp, "%lf%s%lf", &emin, dump, &emax);
+      SC_FSCANF(ifp, "%lf%s%lf", &emin, dump, &emax);
       
       datapoints[i].photo.emin = 1000 * emin;
       datapoints[i].photo.emax = 1000 * emax;
       
-      fscanf(ifp, "%lf%s%lf", &cosmin, dump, &cosmax);
+      SC_FSCANF(ifp, "%lf%s%lf", &cosmin, dump, &cosmax);
       
       /* Maybe, there can be an averaging procedure over the bin
 	 in the cosines. It's not done here !! */
       
       datapoints[i].photo.cos = (cosmax + cosmin) / 2.;
       
-      fscanf(ifp, "%lf%lf", &datapoints[i].photo.ampli, 
+      SC_FSCANF(ifp, "%lf%lf", &datapoints[i].photo.ampli, 
 	     &datapoints[i].photo.error);
 
       /* increase index of next-to-be-filled component by 1 */
@@ -729,7 +730,7 @@ int import_exp_tot_saphir_98_1_2(Data datapoints[], int*  datacount,
   /* dump header of the file */
 
   for(i=0; i<23; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   getc(ifp);
   getc(ifp);
@@ -753,13 +754,13 @@ int import_exp_tot_saphir_98_1_2(Data datapoints[], int*  datacount,
       datapoints[i].kaoncapture = 0;
      
 
-      fscanf(ifp, "%lf%s%lf", &emin, dump, &emax);
+      SC_FSCANF(ifp, "%lf%s%lf", &emin, dump, &emax);
 	    
       datapoints[i].photo.emin = 1000 * emin;
       datapoints[i].photo.emax = 1000 * emax;
 		
-      fscanf(ifp, "%lf", &datapoints[i].photo.ampli);
-      fscanf(ifp, "%s%lf%s%lf", dump, &staterror, dump, &syserror);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.ampli);
+      SC_FSCANF(ifp, "%s%lf%s%lf", dump, &staterror, dump, &syserror);
 		
       datapoints[i].photo.error = sqrt(pow(staterror,2) + pow(syserror,2));
 	
@@ -799,7 +800,7 @@ int import_exp_tot_saphir_99_3(Data datapoints[], int* datacount,
   /* dump header of the file */
 
   for(i=0; i<23; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   getc(ifp);
   getc(ifp);
@@ -823,13 +824,13 @@ int import_exp_tot_saphir_99_3(Data datapoints[], int* datacount,
       datapoints[i].electro_prod = 0;
       datapoints[i].kaoncapture = 0;
      
-      fscanf(ifp, "%lf%s%lf", &emin, dump, &emax);
+      SC_FSCANF(ifp, "%lf%s%lf", &emin, dump, &emax);
 	    
       datapoints[i].photo.emin = 1000 * emin;
       datapoints[i].photo.emax = 1000 * emax;
 	    
-      fscanf(ifp, "%lf", &datapoints[i].photo.ampli);
-      fscanf(ifp, "%lf", &datapoints[i].photo.error);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.ampli);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.error);
       
       (*datacount)++;
 	    
@@ -874,7 +875,7 @@ int import_exp_rec_saphir_98_1_2(Data datapoints[], int* datacount,
   /* dump header of the file */
 
   for(i=0; i<25; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   getc(ifp);
   getc(ifp);
@@ -898,14 +899,14 @@ int import_exp_rec_saphir_98_1_2(Data datapoints[], int* datacount,
       datapoints[i].electro_prod = 0;
       datapoints[i].kaoncapture = 0;
 
-      fscanf(ifp, "%lf%s%lf", &emin, dump, &emax);
+      SC_FSCANF(ifp, "%lf%s%lf", &emin, dump, &emax);
 
       datapoints[i].photo.emin = 1000 * emin;
       datapoints[i].photo.emax = 1000 * emax;
       
-      fscanf(ifp, "%lf", &datapoints[i].photo.cos);
-      fscanf(ifp, "%lf", &datapoints[i].photo.ampli);
-      fscanf(ifp, "%s%lf", dump, &datapoints[i].photo.error);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.cos);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.ampli);
+      SC_FSCANF(ifp, "%s%lf", dump, &datapoints[i].photo.error);
 
       (*datacount)++;      
     }
@@ -944,7 +945,7 @@ int import_exp_rec_saphir_99_3(Data datapoints[], int* datacount,
   /* dump header of the file */
 
   for(i=0; i<25; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   getc(ifp);
   getc(ifp);
@@ -968,19 +969,19 @@ int import_exp_rec_saphir_99_3(Data datapoints[], int* datacount,
       datapoints[i].electro_prod = 0;
       datapoints[i].kaoncapture = 0;
       
-      fscanf(ifp, "%lf%s%lf", &emin, dump, &emax);
+      SC_FSCANF(ifp, "%lf%s%lf", &emin, dump, &emax);
 	      
       datapoints[i].photo.emin = 1000 * emin;
       datapoints[i].photo.emax = 1000 * emax;
       
-      fscanf(ifp, "%lf%s%lf", &cosmin, dump, &cosmax);
+      SC_FSCANF(ifp, "%lf%s%lf", &cosmin, dump, &cosmax);
       
       /* Maybe, there can be an averaging procedure over the bin
 	 in the cosines. It's not done here !! */
       
       datapoints[i].photo.cos = (cosmax + cosmin) / 2.;
       
-      fscanf(ifp, "%lf%lf", &datapoints[i].photo.ampli, 
+      SC_FSCANF(ifp, "%lf%lf", &datapoints[i].photo.ampli, 
 	     &datapoints[i].photo.error);
       
       (*datacount)++;
@@ -1019,7 +1020,7 @@ int import_exp_rec_saphir_05_3(Data datapoints[], int* datacount,
 
   /* dump header of the file */
   for(i=0; i<25; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
   getc(ifp);
   getc(ifp);
 
@@ -1041,19 +1042,19 @@ int import_exp_rec_saphir_05_3(Data datapoints[], int* datacount,
       datapoints[i].electro_prod = 0;
       datapoints[i].kaoncapture = 0;
       
-      fscanf(ifp, "%lf%s%lf", &emin, dump, &emax);
+      SC_FSCANF(ifp, "%lf%s%lf", &emin, dump, &emax);
 	      
       datapoints[i].photo.emin = 1000 * emin;
       datapoints[i].photo.emax = 1000 * emax;
       
-      fscanf(ifp, "%lf%s%lf", &cosmin, dump, &cosmax);
+      SC_FSCANF(ifp, "%lf%s%lf", &cosmin, dump, &cosmax);
       
       /* Maybe, there can be an averaging procedure over the bin
 	 in the cosines. It's not done here !! */
       
       datapoints[i].photo.cos = (cosmax + cosmin) / 2.;
       
-      fscanf(ifp, "%lf%lf", &datapoints[i].photo.ampli, 
+      SC_FSCANF(ifp, "%lf%lf", &datapoints[i].photo.ampli, 
 	     &datapoints[i].photo.error);
       
       (*datacount)++;
@@ -1109,13 +1110,13 @@ int import_exp_diff_clas_cmu_03_1_2(Data datapoints[], int* datacount,
 
   /* dump header of the file */
 
-  fscanf(ifp, "%s", dump);  
+  SC_FSCANF(ifp, "%s", dump);  
 
   while(strcmp(dump, "egmin"))
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 	
   for(i=0; i<10; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   /* read character (1st char on 1st data line) */
   getc(ifp);
@@ -1145,17 +1146,18 @@ int import_exp_diff_clas_cmu_03_1_2(Data datapoints[], int* datacount,
 
       /* read energies, angles, observable value and errors */
 
-      fscanf(ifp, "%lf%s%lf", &emin, dump, &emax);
+      if(SC_FSCANF(ifp, "%lf%s%lf", &emin, dump, &emax) == EOF)
+	break;   // the loop is sized by counting newlines; a trailing blank line is not a record
             
       datapoints[i].photo.emin = 1000 * emin;
       datapoints[i].photo.emax = 1000 * emax;
       
-      fscanf(ifp, "%s%s%s", dump, dump, dump);
+      SC_FSCANF(ifp, "%s%s%s", dump, dump, dump);
       
-      fscanf(ifp, "%s%lf%s", dump, &datapoints[i].photo.cos, dump);
-      fscanf(ifp, "%lf", &datapoints[i].photo.ampli);
+      SC_FSCANF(ifp, "%s%lf%s", dump, &datapoints[i].photo.cos, dump);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.ampli);
       // The error combines both statistical and systematic errors.
-      fscanf(ifp, "%lf", &datapoints[i].photo.error);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.error);
 
       datapoints[i].photo.ampli /= 2*PI;
       datapoints[i].photo.error /= 2*PI;
@@ -1234,13 +1236,13 @@ int import_exp_rec_clas_cmu_03_1_2(Data datapoints[], int* datacount,
 
   /* Dump header of the file */
 
-  fscanf(ifp, "%s", dump);  
+  SC_FSCANF(ifp, "%s", dump);  
 
   while(strcmp(dump, "E_gamma"))
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 	
   while(strcmp(dump, "Sigma"))
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 	
   
   /* Choose how the experimental data is binned */
@@ -1255,7 +1257,7 @@ int import_exp_rec_clas_cmu_03_1_2(Data datapoints[], int* datacount,
     
     /* count number of lines */
     for(i = -1; strcmp(dump, "10000"); i++)
-      fscanf(ifp, "%s", dump);
+      SC_FSCANF(ifp, "%s", dump);
     lncount = i / 7;
     
     /* place cursor back at the start of the 1st line of data */
@@ -1277,19 +1279,19 @@ int import_exp_rec_clas_cmu_03_1_2(Data datapoints[], int* datacount,
 
 	/* Read datapoints */
 	
-	fscanf(ifp, "%s%lf", dump, &W);
+	SC_FSCANF(ifp, "%s%lf", dump, &W);
 	
 	datapoints[i].photo.emin = (W*W*1e6 - mp*mp)/(2.0*mp);
 	datapoints[i].photo.emax = datapoints[i].photo.emin;
 	
-	fscanf(ifp, "%lf%s%s", &cost, dump, dump);
+	SC_FSCANF(ifp, "%lf%s%s", &cost, dump, dump);
 	
 	/* Maybe, there can be an averaging procedure over the bin
 	   in the cosines. It's not done here !! */
 	
 	datapoints[i].photo.cos = cost;
 	
-	fscanf(ifp, "%lf%lf", &datapoints[i].photo.ampli, 
+	SC_FSCANF(ifp, "%lf%lf", &datapoints[i].photo.ampli, 
 	       &datapoints[i].photo.error);
 	/* error is statistical + systematical (sctually, 
 	 * it should only be statistical...) */
@@ -1302,10 +1304,10 @@ int import_exp_rec_clas_cmu_03_1_2(Data datapoints[], int* datacount,
   else if (W_bins){
 
     while(strcmp(dump, "E_gamma"))
-      fscanf(ifp, "%s", dump);  
+      SC_FSCANF(ifp, "%s", dump);  
     
     while(strcmp(dump, "Sigma"))
-      fscanf(ifp, "%s", dump);  
+      SC_FSCANF(ifp, "%s", dump);  
 	
     getc(ifp);
     
@@ -1328,19 +1330,19 @@ int import_exp_rec_clas_cmu_03_1_2(Data datapoints[], int* datacount,
 	datapoints[i].kaoncapture = 0;
 
 	
-	fscanf(ifp, "%s%lf", dump, &W);
+	SC_FSCANF(ifp, "%s%lf", dump, &W);
 	
 	datapoints[i].photo.emin = (W*W*1e6 - mp*mp)/(2.0*mp);
 	datapoints[i].photo.emax = datapoints[i].photo.emin;
 	
-	fscanf(ifp, "%s%s%lf", dump, dump, &cost);
+	SC_FSCANF(ifp, "%s%s%lf", dump, dump, &cost);
 	
 	/* Maybe, there can be an averaging procedure over the bin
 	   in the W's. It's not done here !! */
 	
 	datapoints[i].photo.cos = cost;
 	
-	fscanf(ifp, "%lf%lf", &datapoints[i].photo.ampli, 
+	SC_FSCANF(ifp, "%lf%lf", &datapoints[i].photo.ampli, 
 	       &datapoints[i].photo.error);
 	
 	(*datacount)++;
@@ -1389,19 +1391,19 @@ int import_exp_diff_clas_05_1_2(Data datapoints[], int* datacount,
 
   i = startpoint;
 
-  fscanf(ifp, "%s", dump);
+  SC_FSCANF(ifp, "%s", dump);
   while(strcmp(dump, "Err_S0"))
-	fscanf(ifp, "%s", dump);  
+	SC_FSCANF(ifp, "%s", dump);  
 
   for(l = 0; l < 1458; l++) /* no of lines */
     {
-      fscanf(ifp, "%s%lf%lf%lf", dump, &E_lab, &W,
+      SC_FSCANF(ifp, "%s%lf%lf%lf", dump, &E_lab, &W,
 	     &costheta);
       if (iso == 1)
-	fscanf(ifp, "%lf%lf%s%s", 
+	SC_FSCANF(ifp, "%lf%lf%s%s", 
 	       &diff, &err, dump, dump);
       else if (iso == 2)
-	fscanf(ifp, "%s%s%lf%lf", 
+	SC_FSCANF(ifp, "%s%s%lf%lf", 
 	       dump, dump, &diff, &err);
 
       if (diff > 0.0)
@@ -1530,7 +1532,7 @@ int import_exp_cxz_clas_07_1_2(Data datapoints[], int* datacount, char* file, in
 
   // dump header of the file
   for(i=0; i<9; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   // Determine file length
   getc(ifp);
@@ -1544,9 +1546,10 @@ int import_exp_cxz_clas_07_1_2(Data datapoints[], int* datacount, char* file, in
   for(i = 0; i < lncount; i++)
     {
       // Read datapoint
-      fscanf(ifp, "%s%lf%lf%lf", dump, &E_lab, &W, &costheta);
-      fscanf(ifp, "%lf%lf", &c_x, &err_x);
-      fscanf(ifp, "%lf%lf", &c_z, &err_z);
+      if(SC_FSCANF(ifp, "%s%lf%lf%lf", dump, &E_lab, &W, &costheta) == EOF)
+	break;   // the loop is sized by counting newlines; a trailing blank line is not a record
+      SC_FSCANF(ifp, "%lf%lf", &c_x, &err_x);
+      SC_FSCANF(ifp, "%lf%lf", &c_z, &err_z);
 
       // If non-trivial datapoint, proceed...
       if (c_x != 0.0 || c_z != 0.0)
@@ -1668,7 +1671,7 @@ int import_exp_pho_spring8_03_1_2(Data datapoints[], int* datacount,
   /* dump header of the file */
 
   for(i=0; i<24; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   getc(ifp);
 
@@ -1691,14 +1694,14 @@ int import_exp_pho_spring8_03_1_2(Data datapoints[], int* datacount,
       datapoints[i].electro_prod = 0;
       datapoints[i].kaoncapture = 0;
 
-      fscanf(ifp, "%lf%lf%s", &emin, &emax, dump);
+      SC_FSCANF(ifp, "%lf%lf%s", &emin, &emax, dump);
 
       datapoints[i].photo.emin = 1000 * emin;
       datapoints[i].photo.emax = 1000 * emax;
       
-      fscanf(ifp, "%s%s%lf", dump, dump, &datapoints[i].photo.cos);
-      fscanf(ifp, "%lf", &datapoints[i].photo.ampli);
-      fscanf(ifp, "%lf%lf%lf", &syst, &stat, &datapoints[i].photo.error);
+      SC_FSCANF(ifp, "%s%s%lf", dump, dump, &datapoints[i].photo.cos);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.ampli);
+      SC_FSCANF(ifp, "%lf%lf%lf", &syst, &stat, &datapoints[i].photo.error);
       /* statistical + systematical error is taken... (should normally
       * only be statistical one) (but the difference is small, stat
       * error is only 0.01 (0.015) for L/S production */
@@ -1751,7 +1754,7 @@ int import_exp_diff_spring8_04_1_2(Data datapoints[], int* datacount,
   /* dump header of the file */
 
   do {
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
   } while(strcmp(dump,"(GeV)"));
 
   pos = ftell(ifp);
@@ -1760,7 +1763,7 @@ int import_exp_diff_spring8_04_1_2(Data datapoints[], int* datacount,
   
   lncount = 0;
   do{
-    fscanf(ifp,"%s", dump);
+    SC_FSCANF(ifp,"%s", dump);
     lncount++;
   } while(strcmp(dump,"x"));
   lncount--;
@@ -1798,7 +1801,7 @@ int import_exp_diff_spring8_04_1_2(Data datapoints[], int* datacount,
       datapoints[i+2].electro_prod = 0;
       datapoints[i+2].kaoncapture = 0;
 
-      fscanf(ifp, "%lf%lf%lf%lf%lf%lf%lf%lf%lf%lf", &emean,
+      SC_FSCANF(ifp, "%lf%lf%lf%lf%lf%lf%lf%lf%lf%lf", &emean,
 	     &cos1, &cs1, &err1,
 	     &cos2, &cs2, &err2,
 	     &cos3, &cs3, &err3);
@@ -1893,14 +1896,14 @@ int import_exp_pho_graal_06_1_2(Data datapoints[], int* datacount,
       datapoints[i].electro_prod = 0;
       datapoints[i].kaoncapture = 0;
 
-      fscanf(ifp, "%lf%s", &wlab_gev, dump);
+      SC_FSCANF(ifp, "%lf%s", &wlab_gev, dump);
 
       datapoints[i].photo.emin = 1000 * wlab_gev;
       datapoints[i].photo.emax = datapoints[i].photo.emin; /* because no energy-bin */
       
-      fscanf(ifp, "%lf", &datapoints[i].photo.cos);
-      fscanf(ifp, "%lf", &datapoints[i].photo.ampli);
-      fscanf(ifp, "%lf", &datapoints[i].photo.error);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.cos);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.ampli);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.error);
       /* statistical + systematical error is taken...*/
 
       (*datacount)++;      
@@ -1965,14 +1968,14 @@ int import_exp_rec_graal_06_1_2(Data datapoints[], int* datacount,
       datapoints[i].electro_prod = 0;
       datapoints[i].kaoncapture = 0;
 
-      fscanf(ifp, "%lf%s", &wlab_gev, dump);
+      SC_FSCANF(ifp, "%lf%s", &wlab_gev, dump);
 
       datapoints[i].photo.emin = 1000 * wlab_gev;
       datapoints[i].photo.emax = datapoints[i].photo.emin; /* because no energy-bin */
       
-      fscanf(ifp, "%lf", &datapoints[i].photo.cos);
-      fscanf(ifp, "%lf", &datapoints[i].photo.ampli);
-      fscanf(ifp, "%lf", &datapoints[i].photo.error);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.cos);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.ampli);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.error);
       /* statistical + systematical error is taken...*/
 
       (*datacount)++;      
@@ -2017,10 +2020,10 @@ int import_exp_rec_saphir_03_1_2(Data datapoints[], int* datacount,
   i = startpoint;
 
   while(strcmp(dump, "error"))
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
   
   for(k = 0; k < 5; k++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
  
   if(iso == 1)
     {
@@ -2042,11 +2045,11 @@ int import_exp_rec_saphir_03_1_2(Data datapoints[], int* datacount,
     {
       datapoints[i].photo.iso = iso;
 
-      fscanf(ifp, "%lf%s%lf", &w_min, dump, &w_max);
+      SC_FSCANF(ifp, "%lf%s%lf", &w_min, dump, &w_max);
       datapoints[i].photo.emin = 1000*w_min;
       datapoints[i].photo.emax = 1000*w_max;
 
-      fscanf(ifp, "%lf%lf%lf%lf", &cos_min, &cos_max, 
+      SC_FSCANF(ifp, "%lf%lf%lf%lf", &cos_min, &cos_max, 
 	     &datapoints[i].photo.ampli, 
 	     &datapoints[i].photo.error);
       datapoints[i].photo.cos = (cos_max + cos_min) / 2.0;
@@ -2108,23 +2111,23 @@ int import_exp_diff_saphir_03_1_2(Data datapoints[], int* datacount,
   for(j = 0; j < 9; j++)
     {
       while(strcmp(dump, "energybins"))
-	fscanf(ifp, "%s", dump);  
+	SC_FSCANF(ifp, "%s", dump);  
 	
-      fscanf(ifp, "%d", &nr_e_bins);
+      SC_FSCANF(ifp, "%d", &nr_e_bins);
 
       for(k = 0; k <= nr_e_bins; k++)
-	fscanf(ifp, "%lf", &e_range[k]);
+	SC_FSCANF(ifp, "%lf", &e_range[k]);
 
       for(l = 0; l < 20; l++)
 	{
-	  fscanf(ifp, "%lf%lf", &cos_min, &cos_max);
+	  SC_FSCANF(ifp, "%lf%lf", &cos_min, &cos_max);
 	  for(k = 0; k < nr_e_bins; k++)
 	    {
 	      datapoints[i].photo.iso = iso;
 
-	      fscanf(ifp, "%lf%lf", &datapoints[i].photo.ampli, 
+	      SC_FSCANF(ifp, "%lf%lf", &datapoints[i].photo.ampli, 
 		     &datapoints[i].photo.error);
-	      fscanf(ifp, "%s", dump);
+	      SC_FSCANF(ifp, "%s", dump);
 	      /* while( (c = getc(ifp)) != ')'); */
 
 	      strcpy(datapoints[i].photo.observable, "diffcs");
@@ -2189,7 +2192,7 @@ int import_exp_tar_bonn_78_1(Data datapoints[], int*  datacount, char *file,Obse
   /* dump header of the file */
 
   for(i=0; i<25; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   getc(ifp);
   getc(ifp);
@@ -2213,14 +2216,14 @@ int import_exp_tar_bonn_78_1(Data datapoints[], int*  datacount, char *file,Obse
       datapoints[i].electro_prod = 0;
       datapoints[i].kaoncapture = 0;
 
-      fscanf(ifp, "%lf%s%lf", &emin, dump, &emax);
+      SC_FSCANF(ifp, "%lf%s%lf", &emin, dump, &emax);
       
       datapoints[i].photo.emin = 1000 * emin;
       datapoints[i].photo.emax = 1000 * emax;
 
-      fscanf(ifp, "%lf", &datapoints[i].photo.cos);
-      fscanf(ifp, "%lf", &datapoints[i].photo.ampli);
-      fscanf(ifp, "%s%lf", dump, &datapoints[i].photo.error);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.cos);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.ampli);
+      SC_FSCANF(ifp, "%s%lf", dump, &datapoints[i].photo.error);
 
       (*datacount)++;
       
@@ -2266,7 +2269,7 @@ int import_exp_diff_slac_t_69_1_2(Data datapoints[], int* datacount,
   /* dump header of the file */
 
   for(i=0; i<23; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   getc(ifp);
   getc(ifp);
@@ -2282,11 +2285,11 @@ int import_exp_diff_slac_t_69_1_2(Data datapoints[], int* datacount,
   for(i = j = startpoint; j < lncount + startpoint; i++, j++)
     {      
 
-      fscanf(ifp, "%s", trychar);
+      SC_FSCANF(ifp, "%s", trychar);
       
       if(!strcmp(trychar, "E"))
 	{
-	  fscanf(ifp, "%s%s%lf", dump, dump, &energy);
+	  SC_FSCANF(ifp, "%s%s%lf", dump, dump, &energy);
 	  i--;
 	  continue;
 	}
@@ -2305,7 +2308,7 @@ int import_exp_diff_slac_t_69_1_2(Data datapoints[], int* datacount,
       datapoints[i].photo.emin = energy * 1000;
       datapoints[i].photo.emax = datapoints[i].photo.emin; /* there is no e-bin */ 
       
-      fscanf(ifp, "%lf%lf", &ampli, &error);
+      SC_FSCANF(ifp, "%lf%lf", &ampli, &error);
       
       datapoints[i].photo.ampli = ampli * 1000;
       datapoints[i].photo.error = error * 1000;
@@ -2363,7 +2366,7 @@ int import_exp_diff_slac_u_69_1_2(Data datapoints[], int* datacount,
   /* dump header of the file */
 
   for(i=0; i<27; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   getc(ifp);
   getc(ifp);
@@ -2379,7 +2382,7 @@ int import_exp_diff_slac_u_69_1_2(Data datapoints[], int* datacount,
 
   for(i=0; i < lncount; i++)
     {      
-      fscanf(ifp, "%lf", &u);
+      SC_FSCANF(ifp, "%lf", &u);
       u *= 1e6;
       
       lorentztrans_photo(energy, &w, mp);
@@ -2392,7 +2395,7 @@ int import_exp_diff_slac_u_69_1_2(Data datapoints[], int* datacount,
       datapoints[i].photo.emin = energy;
       datapoints[i].photo.emax = datapoints[i].photo.emin; /* there is no e-bin */ 
       
-      fscanf(ifp, "%lf%lf", &ampli, &error);
+      SC_FSCANF(ifp, "%lf%lf", &ampli, &error);
       
       datapoints[i].photo.ampli = ampli;
       datapoints[i].photo.error = error;
@@ -2451,7 +2454,7 @@ int import_exp_jlab_e93_018_1_2(Data datapoints[], int* datacount, char* file, i
   /* dump header of the file */
 
   for(i=0; i<29; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   getc(ifp);
   getc(ifp);
@@ -2464,9 +2467,10 @@ int import_exp_jlab_e93_018_1_2(Data datapoints[], int* datacount, char* file, i
 
   for(i = startpoint; i < 2*lncount + startpoint; i+=2)
     {
-      fscanf(ifp, "%lf%lf%lf", &qq, &W, &costh);
-      fscanf(ifp, "%lf%s%lf", &diff_t, dump, &err_t);
-      fscanf(ifp, "%lf%s%lf", &diff_l, dump, &err_l);
+      if(SC_FSCANF(ifp, "%lf%lf%lf", &qq, &W, &costh) == EOF)
+	break;   // the loop is sized by counting newlines; a trailing blank line is not a record
+      SC_FSCANF(ifp, "%lf%s%lf", &diff_t, dump, &err_t);
+      SC_FSCANF(ifp, "%lf%s%lf", &diff_l, dump, &err_l);
 
       datapoints[i].elec.iso = iso;
 
@@ -2554,9 +2558,9 @@ int import_exp_jlab_06_3str_unpol_el_1_2(Data datapoints[], int* datacount, char
   
 
   // dump header of the file
-  fscanf(ifp, "%s", dump);  
+  SC_FSCANF(ifp, "%s", dump);  
   while (strcmp(dump,"dsigLT"))
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
   getc(ifp); // dump "-----" line
   
   // Remember position of
@@ -2570,10 +2574,10 @@ int import_exp_jlab_06_3str_unpol_el_1_2(Data datapoints[], int* datacount, char
 
   for(i = startpoint; i < 3*lncount + startpoint; i+=3)
     {
-      fscanf(ifp, "%lf%lf%lf", &qq, &W, &costh);
-      fscanf(ifp, "%lf%lf", &diff_t_l, &err_t_l);
-      fscanf(ifp, "%lf%lf", &diff_tt, &err_tt);
-      fscanf(ifp, "%lf%lf", &diff_lt, &err_lt);
+      SC_FSCANF(ifp, "%lf%lf%lf", &qq, &W, &costh);
+      SC_FSCANF(ifp, "%lf%lf", &diff_t_l, &err_t_l);
+      SC_FSCANF(ifp, "%lf%lf", &diff_tt, &err_tt);
+      SC_FSCANF(ifp, "%lf%lf", &diff_lt, &err_lt);
 
       if (!(fabs(diff_t_l) < STRANGEUFLOW) &&
 	  !(fabs(err_t_l) < STRANGEUFLOW)) /* if diff = 0, then no data there */
@@ -2704,9 +2708,9 @@ int import_exp_jlab_06_4str_unpol_el_1_2(Data datapoints[], int* datacount, char
     error_exit("The data file does not exist!\n");
 
   // dump header of the file
-  fscanf(ifp, "%s", dump);  
+  SC_FSCANF(ifp, "%s", dump);  
   while (strcmp(dump,"dsigLT"))
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
   getc(ifp);
 
   // Remember position of first datapoint and count lines
@@ -2719,11 +2723,11 @@ int import_exp_jlab_06_4str_unpol_el_1_2(Data datapoints[], int* datacount, char
   // Store datapoints...
   for(i = startpoint; i < 4*lncount + startpoint; i+=4)
     {
-      fscanf(ifp, "%lf%lf%lf", &qq, &W, &costh);
-      fscanf(ifp, "%lf%lf", &diff_l, &err_l);
-      fscanf(ifp, "%lf%lf", &diff_t, &err_t);
-      fscanf(ifp, "%lf%lf", &diff_tt, &err_tt);
-      fscanf(ifp, "%lf%lf", &diff_lt, &err_lt);
+      SC_FSCANF(ifp, "%lf%lf%lf", &qq, &W, &costh);
+      SC_FSCANF(ifp, "%lf%lf", &diff_l, &err_l);
+      SC_FSCANF(ifp, "%lf%lf", &diff_t, &err_t);
+      SC_FSCANF(ifp, "%lf%lf", &diff_tt, &err_tt);
+      SC_FSCANF(ifp, "%lf%lf", &diff_lt, &err_lt);
 
       if (!(fabs(diff_l) < STRANGEUFLOW) &&
 	  !(fabs(err_l) < STRANGEUFLOW)) /* if diff = 0, then no data there */
@@ -2892,9 +2896,9 @@ int import_exp_jlab_07_sigma_ltprime_1( Data datapoints[], int* datacount,
   beam_energy = 2567.0;
 
   // dump header of the file
-  fscanf(ifp, "%s", dump);  
+  SC_FSCANF(ifp, "%s", dump);  
   while (strcmp(dump,"dsys"))
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
   getc(ifp); // dump "-----" line
 
   // Remember position of
@@ -2909,8 +2913,8 @@ int import_exp_jlab_07_sigma_ltprime_1( Data datapoints[], int* datacount,
 
   for(i = startpoint; i < lncount + startpoint; ++i)
     {
-      fscanf(ifp, "%lf%lf%lf", &qq, &W, &costh);
-      fscanf(ifp, "%lf%lf%s", &diff_ltprime, &error_ltprime, dump);
+      SC_FSCANF(ifp, "%lf%lf%lf", &qq, &W, &costh);
+      SC_FSCANF(ifp, "%lf%lf%s", &diff_ltprime, &error_ltprime, dump);
 
       if (!(fabs(diff_ltprime) < STRANGEUFLOW) &&
 	  !(fabs(error_ltprime) < STRANGEUFLOW)) /* if diff = 0, then no data there */
@@ -2998,7 +3002,7 @@ int import_exp_harv_cornell_cea_1_2(Data datapoints[], int* datacount,
   /* dump header of the file */
 
   for(i=0; i<headerlength; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   getc(ifp);
   getc(ifp);
@@ -3019,9 +3023,9 @@ int import_exp_harv_cornell_cea_1_2(Data datapoints[], int* datacount,
       datapoints[i].electro_prod = 1;
       datapoints[i].kaoncapture = 0;
    
-      fscanf(ifp, "%lf%lf%lf%s%lf", &W, &qq, &eps, dump, &t);
-      fscanf(ifp, "%lf%s%lf", &diff_t_l, dump, &error);
-      fscanf(ifp, "%s%s%s", dump, dump, dump);
+      SC_FSCANF(ifp, "%lf%lf%lf%s%lf", &W, &qq, &eps, dump, &t);
+      SC_FSCANF(ifp, "%lf%s%lf", &diff_t_l, dump, &error);
+      SC_FSCANF(ifp, "%s%s%s", dump, dump, dump);
       
       datapoints[i].elec.qsquared = qq * 1e6; 
       datapoints[i].elec.s = W * W * 1e6;
@@ -3077,7 +3081,7 @@ int import_exp_tot_dummy_5_6(Data datapoints[], int*  datacount,
   /* dump header of the file */
 
   for(i=0; i<11; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   getc(ifp);
   getc(ifp);
@@ -3098,13 +3102,13 @@ int import_exp_tot_dummy_5_6(Data datapoints[], int*  datacount,
       datapoints[i].electro_prod = 0;
       datapoints[i].kaoncapture = 0;
 
-      fscanf(ifp, "%lf", &energy);
+      SC_FSCANF(ifp, "%lf", &energy);
 	    
       datapoints[i].photo.emin = energy;
       datapoints[i].photo.emax = energy;
 		
-      fscanf(ifp, "%lf", &datapoints[i].photo.ampli);
-      fscanf(ifp, "%s%lf", dump, &error);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.ampli);
+      SC_FSCANF(ifp, "%s%lf", dump, &error);
 		
       datapoints[i].photo.error = error;
 		
@@ -3151,12 +3155,12 @@ int import_exp_pho_slac_t_79_1_2(Data datapoints[], int* datacount,
 
   /* dump header of the file */
 
-  fscanf(ifp, "%s", dump); 
+  SC_FSCANF(ifp, "%s", dump); 
   while(strcmp(dump, "error"))
-    fscanf(ifp, "%s", dump);
+    SC_FSCANF(ifp, "%s", dump);
 
   for(i=0; i<4; i++)
-    fscanf(ifp, "%s", dump); /* read "+++"'s */
+    SC_FSCANF(ifp, "%s", dump); /* read "+++"'s */
 
 
 
@@ -3185,7 +3189,7 @@ int import_exp_pho_slac_t_79_1_2(Data datapoints[], int* datacount,
       datapoints[i].photo.tch = 1;     
 
 
-      fscanf(ifp, "%lf%lf%lf%lf", &emin, &t_abs, &phopol, &error);
+      SC_FSCANF(ifp, "%lf%lf%lf%lf", &emin, &t_abs, &phopol, &error);
 
 
       datapoints[i].photo.emin = 1000 * emin;
@@ -3248,12 +3252,12 @@ int import_exp_rec_desy_t_72_1(Data datapoints[], int* datacount,
 
   /* dump header of the file */
 
-  fscanf(ifp, "%s", dump); 
+  SC_FSCANF(ifp, "%s", dump); 
   while(strcmp(dump, "error"))
-    fscanf(ifp, "%s", dump);
+    SC_FSCANF(ifp, "%s", dump);
 
   for(i=0; i<4; i++)
-    fscanf(ifp, "%s", dump); /* read "+++"'s */
+    SC_FSCANF(ifp, "%s", dump); /* read "+++"'s */
 
 
 
@@ -3282,7 +3286,7 @@ int import_exp_rec_desy_t_72_1(Data datapoints[], int* datacount,
       datapoints[i].photo.tch = 1;     
 
 
-      fscanf(ifp, "%lf%lf%lf%lf", &emin, &t_abs, &recpol, &error);
+      SC_FSCANF(ifp, "%lf%lf%lf%lf", &emin, &t_abs, &recpol, &error);
 
 
       datapoints[i].photo.emin = 1000 * emin;
@@ -3336,9 +3340,9 @@ int import_exp_u_leps_07_1( Data datapoints[], int* datacount,
     error_exit("The data file does not exist!\n");
 
   // dump header of the file
-  fscanf(ifp, "%s", dump);  
+  SC_FSCANF(ifp, "%s", dump);  
   while (strcmp(dump,"dz"))
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   // Remember position of
   getc(ifp);
@@ -3352,8 +3356,8 @@ int import_exp_u_leps_07_1( Data datapoints[], int* datacount,
 
   for(i = startpoint; i < lncount + startpoint - 1; ++i)
     {
-      fscanf(ifp, "%lf%lf%lf%lf", &emin, &emax, &u1, &u2);
-      fscanf(ifp, "%lf%lf", &amplitude, &error);
+      SC_FSCANF(ifp, "%lf%lf%lf%lf", &emin, &emax, &u1, &u2);
+      SC_FSCANF(ifp, "%lf%lf", &amplitude, &error);
 
       // transform u-u_max to costhkcm
       lorentztrans_photo((emax+emin)*1e3/2.0,&w,M_P);
@@ -3413,9 +3417,9 @@ int import_exp_cos_leps_07_1( Data datapoints[], int* datacount,
     error_exit("The data file does not exist!\n");
 
   // dump header of the file
-  fscanf(ifp, "%s", dump);  
+  SC_FSCANF(ifp, "%s", dump);  
   while (strcmp(dump,"dz"))
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   // Remember position of
   getc(ifp);
@@ -3429,8 +3433,8 @@ int import_exp_cos_leps_07_1( Data datapoints[], int* datacount,
 
   for(i = startpoint; i < lncount + startpoint - 1; ++i)
     {
-      fscanf(ifp, "%lf%lf%lf%lf", &cos1, &cos2, &emin, &emax);
-      fscanf(ifp, "%lf%lf", &amplitude, &error);
+      SC_FSCANF(ifp, "%lf%lf%lf%lf", &cos1, &cos2, &emin, &emax);
+      SC_FSCANF(ifp, "%lf%lf", &amplitude, &error);
 
       if(!strcmp(file,"pho.leps.07")) {
 	strcpy(datapoints[*datacount].photo.observable, "S");
@@ -3494,13 +3498,13 @@ int import_exp_tar_graal_08_1( Data datapoints[], int* datacount,
     error_exit("The data file does not exist!\n");
 
   // dump header of the file
-  fscanf(ifp, "%s", dump);  
+  SC_FSCANF(ifp, "%s", dump);  
   while (strcmp(dump,"err"))
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   // dump 4 times -----
   for(i=0; i<4; ++i)
-    fscanf(ifp, "%s", dump); 
+    SC_FSCANF(ifp, "%s", dump); 
 
   // Remember position of
   getc(ifp);
@@ -3514,8 +3518,8 @@ int import_exp_tar_graal_08_1( Data datapoints[], int* datacount,
 
   for(i = startpoint; i < lncount + startpoint ; ++i)
     {
-      fscanf(ifp, "%lf%lf", &wlab, &theta);
-      fscanf(ifp, "%lf%lf", &amplitude, &error);
+      SC_FSCANF(ifp, "%lf%lf", &wlab, &theta);
+      SC_FSCANF(ifp, "%lf%lf", &amplitude, &error);
 
       strcpy(datapoints[*datacount].photo.observable, "T");
       datapoints[*datacount].iso = 1;
@@ -3568,13 +3572,13 @@ int import_exp_olt_graal_08_1( Data datapoints[], int* datacount,
     error_exit("The data file does not exist!\n");
 
   // dump header of the file
-  fscanf(ifp, "%s", dump);  
+  SC_FSCANF(ifp, "%s", dump);  
   while (strcmp(dump,"err"))
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   // dump O_t, err and 6 times -----
   for(i=0; i<8; ++i)
-    fscanf(ifp, "%s", dump); 
+    SC_FSCANF(ifp, "%s", dump); 
 
   // Remember position of
   getc(ifp);
@@ -3588,8 +3592,8 @@ int import_exp_olt_graal_08_1( Data datapoints[], int* datacount,
 
   for(i = startpoint; i < lncount + startpoint; ++i)
     {
-      fscanf(ifp, "%lf%lf", &wlab, &theta);
-      fscanf(ifp, "%lf%lf%lf%lf", &ol, &ol_error,&ot, &ot_error);
+      SC_FSCANF(ifp, "%lf%lf", &wlab, &theta);
+      SC_FSCANF(ifp, "%lf%lf%lf%lf", &ol, &ol_error,&ot, &ot_error);
 
       strcpy(datapoints[*datacount].photo.observable, "O_zp");
       datapoints[*datacount].iso = 1;
@@ -3669,7 +3673,7 @@ int import_exp_brookhaven_stopped_kaoncap_11_12(Data datapoints[],
   /* dump header of the file */
 
   for(i=0; i<headerlength; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
 
   strcpy(datapoints[start].kaoncap.observable,"bran");
@@ -3678,7 +3682,7 @@ int import_exp_brookhaven_stopped_kaoncap_11_12(Data datapoints[],
   datapoints[start].kaoncapture = 1;
   
   
-  fscanf(ifp, "%lf%s%lf%s%lf", &ratio, dump, &staterr, dump, &syserr);
+  SC_FSCANF(ifp, "%lf%s%lf%s%lf", &ratio, dump, &staterr, dump, &syserr);
 
   datapoints[start].kaoncap.pk = 0.0; 
   /* Used to be
@@ -3730,7 +3734,7 @@ int import_exp_diff_crystalball_kaoncap_11(Data datapoints[], int* datacount,
   /* dump header of the file */
 
   for(i=0; i < headerlength; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   getc(ifp);
   getc(ifp);
@@ -3749,10 +3753,10 @@ int import_exp_diff_crystalball_kaoncap_11(Data datapoints[], int* datacount,
       datapoints[i].electro_prod = 0;
       datapoints[i].kaoncapture = 1;
 
-      fscanf(ifp, "%lf", &datapoints[i].kaoncap.pk);
-      fscanf(ifp, "%lf", &datapoints[i].kaoncap.cos);
-      fscanf(ifp, "%lf", &datapoints[i].kaoncap.ampli);
-      fscanf(ifp, "%lf", &datapoints[i].kaoncap.error);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.pk);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.cos);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.ampli);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.error);
       
       (*datacount)++;
       
@@ -3797,7 +3801,7 @@ int import_exp_tot_crystalball_kaoncap_11(Data datapoints[], int*  datacount,
   headerlength = 18;
 
   for(i=0; i < headerlength; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   getc(ifp);
   getc(ifp);
@@ -3820,9 +3824,9 @@ int import_exp_tot_crystalball_kaoncap_11(Data datapoints[], int*  datacount,
       datapoints[i].kaoncap.cosmax = 0.8;
       datapoints[i].kaoncap.cosmin = -0.8;
      
-      fscanf(ifp, "%lf", &datapoints[i].kaoncap.pk);
-      fscanf(ifp, "%lf", &datapoints[i].kaoncap.ampli);
-      fscanf(ifp, "%lf", &datapoints[i].kaoncap.error);	
+      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.pk);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.ampli);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.error);	
 		
       (*datacount)++;
     }
@@ -3865,23 +3869,23 @@ int import_exp_diff_cb2009_kaoncap_11(Data datapoints[], int* datacount,
   /* look for first row with the values of the kaon momenta */
   strcpy(dump,"start");
   do
-    fscanf(ifp, "%s", dump);
+    SC_FSCANF(ifp, "%s", dump);
   while(strcmp(dump,"pK"));
 
   /* read the eight values of pK */
   for (i=0; i<8; i++)
-    fscanf(ifp, "%lf", &(pk[i]));
+    SC_FSCANF(ifp, "%lf", &(pk[i]));
 
   /* dump the err_pk string */
-  fscanf(ifp, "%s", dump);
+  SC_FSCANF(ifp, "%s", dump);
 
   /* read the eight values of err_pK */
   for (i=0; i<8; i++)
-    fscanf(ifp, "%lf", &(err_pk[i]));
+    SC_FSCANF(ifp, "%lf", &(err_pk[i]));
   
   /* dump some more text */
   do
-    fscanf(ifp, "%s", dump);
+    SC_FSCANF(ifp, "%s", dump);
   while(strcmp(dump,"bars."));
 
   /* number of datapoints in this file */
@@ -3890,7 +3894,7 @@ int import_exp_diff_cb2009_kaoncap_11(Data datapoints[], int* datacount,
   i = startpoint;
   for (k=0; k<11; k++)
     {
-      fscanf(ifp, "%s", dump);
+      SC_FSCANF(ifp, "%s", dump);
       for (j=0; j<8; j++)
 	{
 	  datapoints[i].kaoncap.iso = 11;  
@@ -3906,21 +3910,21 @@ int import_exp_diff_cb2009_kaoncap_11(Data datapoints[], int* datacount,
 	  datapoints[i].kaoncap.cos = -11.0/12.0+((double)k)/6.0;
 	  datapoints[i].kaoncap.err_cos = 1.0/12.0;
 
-	  fscanf(ifp, "%lf", &datapoints[i].kaoncap.ampli);
+	  SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.ampli);
 	  i++;
 	}
       i -= 8;
-      fscanf(ifp, "%s", dump);
+      SC_FSCANF(ifp, "%s", dump);
       for (j=0; j<8; j++)
 	{
-	  fscanf(ifp, "%lf", &datapoints[i].kaoncap.error);
+	  SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.error);
 	  i++;
 	}
       (*datacount) += 8;
     }
   for (k=11; k<12; k++)
     {
-      fscanf(ifp, "%s", dump);
+      SC_FSCANF(ifp, "%s", dump);
       for (j=0; j<4; j++)
 	{
 	  datapoints[i].kaoncap.iso = 11;  
@@ -3936,15 +3940,15 @@ int import_exp_diff_cb2009_kaoncap_11(Data datapoints[], int* datacount,
 	  datapoints[i].kaoncap.cos = -11.0/12.0+((double)k)/6.0;
 	  datapoints[i].kaoncap.err_cos = 1.0/12.0;
 
-	  fscanf(ifp, "%lf", &datapoints[i].kaoncap.ampli);
+	  SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.ampli);
 	  i++;
 	}
       i -= 4;
       for (j=0; j<5; j++)
-	fscanf(ifp, "%s", dump);
+	SC_FSCANF(ifp, "%s", dump);
       for (j=0; j<4; j++)
 	{
-	  fscanf(ifp, "%lf", &datapoints[i].kaoncap.error);
+	  SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.error);
 	  i++;
 	}
       (*datacount) += 4;
@@ -3989,7 +3993,7 @@ int import_exp_tot_cb2009_kaoncap_11(Data datapoints[], int* datacount,
   /* look for the ending of the text */
   strcpy(dump,"start");
   do
-    fscanf(ifp, "%s", dump);
+    SC_FSCANF(ifp, "%s", dump);
   while(strcmp(dump,"err_cs"));
 
   /* number of datapoints in this file */
@@ -4010,10 +4014,10 @@ int import_exp_tot_cb2009_kaoncap_11(Data datapoints[], int* datacount,
       datapoints[i].kaoncap.cosmin = -1.0;
       */
 
-      fscanf(ifp, "%lf", &datapoints[i].kaoncap.pk);
-      fscanf(ifp, "%lf", &datapoints[i].kaoncap.err_pk);
-      fscanf(ifp, "%lf", &datapoints[i].kaoncap.ampli);
-      fscanf(ifp, "%lf", &datapoints[i].kaoncap.error);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.pk);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.err_pk);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.ampli);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.error);
 
       (*datacount)++;
     }
@@ -4060,23 +4064,23 @@ int import_exp_diff_cb2009_kaoncap_12(Data datapoints[], int* datacount,
   /* look for first row with the values of the kaon momenta */
   strcpy(dump,"start");
   do
-    fscanf(ifp, "%s", dump);
+    SC_FSCANF(ifp, "%s", dump);
   while(strcmp(dump,"pK"));
 
   /* read the eight values of pK */
   for (i=0; i<8; i++)
-    fscanf(ifp, "%lf", &(pk[i]));
+    SC_FSCANF(ifp, "%lf", &(pk[i]));
 
   /* dump the err_pk string */
-  fscanf(ifp, "%s", dump);
+  SC_FSCANF(ifp, "%s", dump);
 
   /* read the eight values of err_pK */
   for (i=0; i<8; i++)
-    fscanf(ifp, "%lf", &(err_pk[i]));
+    SC_FSCANF(ifp, "%lf", &(err_pk[i]));
   
   /* dump some more text */
   do
-    fscanf(ifp, "%s", dump);
+    SC_FSCANF(ifp, "%s", dump);
   while(strcmp(dump,"bars."));
 
   /* number of datapoints in this file */
@@ -4085,7 +4089,7 @@ int import_exp_diff_cb2009_kaoncap_12(Data datapoints[], int* datacount,
   i = startpoint;
   for (k=0; k<12; k++)
     {
-      fscanf(ifp, "%s", dump);
+      SC_FSCANF(ifp, "%s", dump);
       for (j=0; j<8; j++)
 	{
 	  datapoints[i].kaoncap.iso = 12;  
@@ -4101,14 +4105,14 @@ int import_exp_diff_cb2009_kaoncap_12(Data datapoints[], int* datacount,
 	  datapoints[i].kaoncap.cos = -11.0/12.0+((double)k)/6.0;
 	  datapoints[i].kaoncap.err_cos = 1.0/12.0;
 
-	  fscanf(ifp, "%lf", &datapoints[i].kaoncap.ampli);
+	  SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.ampli);
 	  i++;
 	}
       i -= 8;
-      fscanf(ifp, "%s", dump);
+      SC_FSCANF(ifp, "%s", dump);
       for (j=0; j<8; j++)
 	{
-	  fscanf(ifp, "%lf", &datapoints[i].kaoncap.error);
+	  SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.error);
 	  i++;
 	}
       (*datacount) += 8;
@@ -4156,7 +4160,7 @@ int import_exp_tot_cb2009_kaoncap_12(Data datapoints[], int* datacount,
   /* look for the ending of the text */
   strcpy(dump,"start");
   do
-    fscanf(ifp, "%s", dump);
+    SC_FSCANF(ifp, "%s", dump);
   while(strcmp(dump,"err_cs"));
 
   /* number of datapoints in this file */
@@ -4172,10 +4176,10 @@ int import_exp_tot_cb2009_kaoncap_12(Data datapoints[], int* datacount,
       datapoints[i].electro_prod = 0;
       datapoints[i].kaoncapture = 1;
       
-      fscanf(ifp, "%lf", &datapoints[i].kaoncap.pk);
-      fscanf(ifp, "%lf", &datapoints[i].kaoncap.err_pk);
-      fscanf(ifp, "%lf", &datapoints[i].kaoncap.ampli);
-      fscanf(ifp, "%lf", &datapoints[i].kaoncap.error);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.pk);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.err_pk);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.ampli);
+      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.error);
 
       (*datacount)++;
     }
@@ -4219,9 +4223,9 @@ int import_exp_kohri_prl_06(Data datapoints[], int* datacount, char* file,
     error_exit("The data file does not exist!\n");
 
   // dump header
-  fscanf(ifp, "%s", dump); 
+  SC_FSCANF(ifp, "%s", dump); 
   while(strcmp(dump, "dz"))
-    fscanf(ifp, "%s", dump);
+    SC_FSCANF(ifp, "%s", dump);
 
   // remember this position
   getc(ifp);
@@ -4232,7 +4236,8 @@ int import_exp_kohri_prl_06(Data datapoints[], int* datacount, char* file,
 
   for(i = startpoint; i < lncount + startpoint; ++i)
     {
-      fscanf(ifp, "%lf%lf%lf%lf", &cos,&wlab,&data,&error);
+      if(SC_FSCANF(ifp, "%lf%lf%lf%lf", &cos,&wlab,&data,&error) == EOF)
+	break;   // the loop is sized by counting newlines; a trailing blank line is not a record
 
       datapoints[*datacount].iso = iso;
       datapoints[*datacount].photo.iso = iso;
@@ -4291,13 +4296,13 @@ int import_exp_coman_09(Data datapoints[], int* datacount, char* file,
     error_exit("The data file does not exist!\n");
 
   // Read first observable...
-  fscanf(ifp,"%s",observable);
+  SC_FSCANF(ifp,"%s",observable);
 
   // ...and continue until the end
   while( strcmp(observable,"X") )
     {
-      fscanf(ifp, "%lf%lf%lf", &qq, &w, &costh);
-      fscanf(ifp, "%lf%lf%lf", &epsilon, &xsection, &error);
+      SC_FSCANF(ifp, "%lf%lf%lf", &qq, &w, &costh);
+      SC_FSCANF(ifp, "%lf%lf%lf", &epsilon, &xsection, &error);
 
       strcpy(datapoints[*datacount].elec.observable, observable);
       datapoints[*datacount].elec.cs_convention = 1;
@@ -4320,7 +4325,7 @@ int import_exp_coman_09(Data datapoints[], int* datacount, char* file,
       (*datacount)++;
 
       // Read next observable
-      fscanf(ifp,"%s",observable);
+      SC_FSCANF(ifp,"%s",observable);
     }
 
   fclose(ifp);
@@ -4357,13 +4362,13 @@ int import_exp_carman_09(Data datapoints[], int* datacount, char* file,
     error_exit("The data file does not exist!\n");
 
   // Read first observable...
-  fscanf(ifp,"%s",observable);
+  SC_FSCANF(ifp,"%s",observable);
 
   // ...and continue until the end
   while( strcmp(observable,"X") )
     {
-      fscanf(ifp, "%lf%lf%lf", &beamener, &qq, &w);
-      fscanf(ifp, "%lf%lf%lf", &costh, &xsection, &error);
+      SC_FSCANF(ifp, "%lf%lf%lf", &beamener, &qq, &w);
+      SC_FSCANF(ifp, "%lf%lf%lf", &costh, &xsection, &error);
 
       strcpy(datapoints[*datacount].elec.observable, observable);
       datapoints[*datacount].elec.cs_convention = 0;
@@ -4391,7 +4396,7 @@ int import_exp_carman_09(Data datapoints[], int* datacount, char* file,
       (*datacount)++;
 
       // Read next observable
-      fscanf(ifp,"%s",observable);
+      SC_FSCANF(ifp,"%s",observable);
     }
 
   fclose(ifp);
@@ -4424,13 +4429,13 @@ int import_exp_carman_09_ratio(Data datapoints[], int* datacount, char* file,
     error_exit("The data file does not exist!\n");
 
   // Read first observable...
-  fscanf(ifp,"%s",observable);
+  SC_FSCANF(ifp,"%s",observable);
 
   // ...and continue until the end
   while( strcmp(observable,"X") )
     {
-      fscanf(ifp, "%lf%lf%lf", &beamener, &qq, &w);
-      fscanf(ifp, "%lf%lf%lf%lf", &costh, &xsection, &stat, &sys);
+      SC_FSCANF(ifp, "%lf%lf%lf", &beamener, &qq, &w);
+      SC_FSCANF(ifp, "%lf%lf%lf%lf", &costh, &xsection, &stat, &sys);
 
       strcpy(datapoints[*datacount].elec.observable, observable);
       datapoints[*datacount].elec.cs_convention = 0;
@@ -4453,7 +4458,7 @@ int import_exp_carman_09_ratio(Data datapoints[], int* datacount, char* file,
       (*datacount)++;
 
       // Read next observable
-      fscanf(ifp,"%s",observable);
+      SC_FSCANF(ifp,"%s",observable);
     }
 
   fclose(ifp);
@@ -4484,13 +4489,13 @@ int import_exp_cha_00(Data datapoints[], int* datacount, char* file,
     error_exit("The data file does not exist!\n");
 
   // Read first observable...
-  fscanf(ifp,"%s",observable);
+  SC_FSCANF(ifp,"%s",observable);
 
   // ...and continue until the end
   while( strcmp(observable,"X") )
     {
-      fscanf(ifp, "%lf%lf%lf", &qq, &w, &th);
-      fscanf(ifp, "%lf%lf%lf", &epsilon, &xsection, &error);
+      SC_FSCANF(ifp, "%lf%lf%lf", &qq, &w, &th);
+      SC_FSCANF(ifp, "%lf%lf%lf", &epsilon, &xsection, &error);
 
       strcpy(datapoints[*datacount].elec.observable, observable);
       datapoints[*datacount].elec.cs_convention = 1;
@@ -4513,7 +4518,7 @@ int import_exp_cha_00(Data datapoints[], int* datacount, char* file,
       (*datacount)++;
 
       // Read next observable
-      fscanf(ifp,"%s",observable);
+      SC_FSCANF(ifp,"%s",observable);
     }
 
   fclose(ifp);
@@ -4560,13 +4565,13 @@ int import_exp_generic_5columns(Data datapoints[], int* datacount, char* file,
     error_exit("The data file does not exist!\n");
 
   // Read first observable...
-  fscanf(ifp,"%s",observable);
+  SC_FSCANF(ifp,"%s",observable);
 
   // ...and continue until the end
   while( strcmp(observable,"X") )
     {
-      fscanf(ifp, "%lf%lf", &costh, &wlab);
-      fscanf(ifp, "%lf%lf", &xsection, &error);
+      SC_FSCANF(ifp, "%lf%lf", &costh, &wlab);
+      SC_FSCANF(ifp, "%lf%lf", &xsection, &error);
 
       strcpy(datapoints[*datacount].photo.observable,observable);
       datapoints[*datacount].iso = iso;
@@ -4585,7 +4590,7 @@ int import_exp_generic_5columns(Data datapoints[], int* datacount, char* file,
       (*datacount)++;
 
       // Read next observable
-      fscanf(ifp,"%s",observable);
+      SC_FSCANF(ifp,"%s",observable);
     }
 
   fclose(ifp);
@@ -4633,13 +4638,13 @@ int import_exp_generic_6columns(Data datapoints[], int* datacount, char* file,
     error_exit("The data file does not exist!\n");
 
   // Read first observable...
-  fscanf(ifp,"%s",observable);
+  SC_FSCANF(ifp,"%s",observable);
 
   // ...and continue until the end
   while( strcmp(observable,"X") )
     {
-      fscanf(ifp, "%lf%lf", &costh, &wlab);
-      fscanf(ifp, "%lf%lf%lf", &xsection, &error1, &error2);
+      SC_FSCANF(ifp, "%lf%lf", &costh, &wlab);
+      SC_FSCANF(ifp, "%lf%lf%lf", &xsection, &error1, &error2);
 
       strcpy(datapoints[*datacount].photo.observable,observable);
       datapoints[*datacount].iso = iso;
@@ -4658,7 +4663,7 @@ int import_exp_generic_6columns(Data datapoints[], int* datacount, char* file,
       (*datacount)++;
 
       // Read next observable
-      fscanf(ifp,"%s",observable);
+      SC_FSCANF(ifp,"%s",observable);
     }
 
   fclose(ifp);
@@ -4704,7 +4709,7 @@ int import_exp_mccracken_09(Data datapoints[], int* datacount, char* file,
   
   do 
   {
-    fgets(buffer,BUFFER_SIZE,ifp); // safer than fscanf, which leaves ifp in undetermined state in case of failure
+    SC_FGETS(buffer,BUFFER_SIZE,ifp); // safer than fscanf, which leaves ifp in undetermined state in case of failure
     sscanf(buffer,"%99s",dump);    // read first word
   }  while( strcmp(dump,opentag) );
   // Read observable and dump (*) closing bracket
@@ -4716,7 +4721,7 @@ int import_exp_mccracken_09(Data datapoints[], int* datacount, char* file,
   
   // Read data 
   
-  fgets(buffer,BUFFER_SIZE,ifp);
+  SC_FGETS(buffer,BUFFER_SIZE,ifp);
   
   while( strcmp(dump,closetag))
   {
@@ -4743,7 +4748,7 @@ int import_exp_mccracken_09(Data datapoints[], int* datacount, char* file,
     (*datacount)++;
     
     // read in next line and read first word into dump
-    fgets(buffer,BUFFER_SIZE,ifp); 
+    SC_FGETS(buffer,BUFFER_SIZE,ifp); 
     sscanf(buffer,"%99s",dump);
   }  
 
@@ -4790,7 +4795,7 @@ int import_exp_dey_10(Data datapoints[], int* datacount, char* file,
   
   do 
   {
-    fgets(buffer,BUFFER_SIZE,ifp); // safer than fscanf, which leaves ifp in undetermined state in case of failure
+    SC_FGETS(buffer,BUFFER_SIZE,ifp); // safer than fscanf, which leaves ifp in undetermined state in case of failure
     sscanf(buffer,"%99s",dump);    // read first word
   }  while( strcmp(dump,opentag) );
   // Read observable and dump (*) closing bracket
@@ -4802,7 +4807,7 @@ int import_exp_dey_10(Data datapoints[], int* datacount, char* file,
   
   // Read data 
   
-  fgets(buffer,BUFFER_SIZE,ifp);
+  SC_FGETS(buffer,BUFFER_SIZE,ifp);
   
   while( strcmp(dump,closetag))
   {
@@ -4829,7 +4834,7 @@ int import_exp_dey_10(Data datapoints[], int* datacount, char* file,
     (*datacount)++;
     
     // read in next line and read first word into dump
-    fgets(buffer,BUFFER_SIZE,ifp); 
+    SC_FGETS(buffer,BUFFER_SIZE,ifp); 
     sscanf(buffer,"%99s",dump);
   }  
 
@@ -4870,7 +4875,7 @@ int import_exp_jlab_fpi(Data datapoints[], int* datacount, char* file, Observabl
   /* dump header of the file */
 
   for(i=0; i<39; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   pos = ftell(ifp);
   
@@ -4880,11 +4885,11 @@ int import_exp_jlab_fpi(Data datapoints[], int* datacount, char* file, Observabl
 
   for(i = startpoint; i < 4*(lncount - 1) + startpoint; i+=4)
     {
-      fscanf(ifp, "%lf%lf%lf", &qq, &W, &t);
-      fscanf(ifp, "%lf%s%lf", &diff[0], dump, &error[0]);
-      fscanf(ifp, "%lf%s%lf", &diff[1], dump, &error[1]);
-      fscanf(ifp, "%lf%s%lf", &diff[2], dump, &error[2]);
-      fscanf(ifp, "%lf%s%lf", &diff[3], dump, &error[3]);
+      SC_FSCANF(ifp, "%lf%lf%lf", &qq, &W, &t);
+      SC_FSCANF(ifp, "%lf%s%lf", &diff[0], dump, &error[0]);
+      SC_FSCANF(ifp, "%lf%s%lf", &diff[1], dump, &error[1]);
+      SC_FSCANF(ifp, "%lf%s%lf", &diff[2], dump, &error[2]);
+      SC_FSCANF(ifp, "%lf%s%lf", &diff[3], dump, &error[3]);
       
       for(j = 0; j < 4; j++)
 	{
@@ -4947,7 +4952,7 @@ int import_exp_jlab_piCT_unseparated(Data datapoints[], int* datacount, char* fi
   /* dump header of the file */
 
   for(i=0; i<n_dump; i++)
-    fscanf(ifp, "%s", dump);
+    SC_FSCANF(ifp, "%s", dump);
 
   pos = ftell(ifp);
   
@@ -4957,8 +4962,8 @@ int import_exp_jlab_piCT_unseparated(Data datapoints[], int* datacount, char* fi
 
   for(i = startpoint; i < (lncount - 1) + startpoint; i++)
     {
-      fscanf(ifp, "%lf%lf%lf%lf", &qq, &W, &t, &epsilon);
-      fscanf(ifp, "%lf%s%lf", &diff, dump, &error);
+      SC_FSCANF(ifp, "%lf%lf%lf%lf", &qq, &W, &t, &epsilon);
+      SC_FSCANF(ifp, "%lf%s%lf", &diff, dump, &error);
 
       datapoints[i].elec.iso = 8;
 
@@ -5019,7 +5024,7 @@ int import_exp_jlab_a_lu(Data datapoints[], int* datacount, char* file, Observab
   /* dump header of the file */
 
   for(i=0; i<37; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   pos = ftell(ifp);
   
@@ -5029,8 +5034,8 @@ int import_exp_jlab_a_lu(Data datapoints[], int* datacount, char* file, Observab
 
   for(i = startpoint; i < (lncount - 1) + startpoint; i++)
     {
-      fscanf(ifp, "%lf%lf%lf%lf", &qq, &W, &t, &E);
-      fscanf(ifp, "%lf%s%lf", &a_lu, dump, &error);
+      SC_FSCANF(ifp, "%lf%lf%lf%lf", &qq, &W, &t, &E);
+      SC_FSCANF(ifp, "%lf%s%lf", &a_lu, dump, &error);
 
       datapoints[i].elec.iso = 8;
 
@@ -5097,7 +5102,7 @@ int import_exp_desy_U_TT_LT(Data datapoints[], int* datacount, char* file, int i
   /* dump header of the file */
 
   for(i=0; i<37; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   pos = ftell(ifp);
   
@@ -5107,10 +5112,10 @@ int import_exp_desy_U_TT_LT(Data datapoints[], int* datacount, char* file, int i
 
   for(i = startpoint; i < 3*(lncount - 1) + startpoint; i+=3)
     {
-      fscanf(ifp, "%lf%lf%lf%lf", &qq, &W, &t, &epsilon);
-      fscanf(ifp, "%lf%s%lf", &diff[0], dump, &error[0]);
-      fscanf(ifp, "%lf%s%lf", &diff[1], dump, &error[1]);
-      fscanf(ifp, "%lf%s%lf", &diff[2], dump, &error[2]);
+      SC_FSCANF(ifp, "%lf%lf%lf%lf", &qq, &W, &t, &epsilon);
+      SC_FSCANF(ifp, "%lf%s%lf", &diff[0], dump, &error[0]);
+      SC_FSCANF(ifp, "%lf%s%lf", &diff[1], dump, &error[1]);
+      SC_FSCANF(ifp, "%lf%s%lf", &diff[2], dump, &error[2]);
       
       for(j = 0; j < 3; j++)
 	{
@@ -5176,7 +5181,7 @@ int import_exp_desy_separated(Data datapoints[], int* datacount, char* file, Obs
   /* dump header of the file */
 
   for(i=0; i<38; i++)
-    fscanf(ifp, "%s", dump);  
+    SC_FSCANF(ifp, "%s", dump);  
 
   pos = ftell(ifp);
   
@@ -5186,11 +5191,11 @@ int import_exp_desy_separated(Data datapoints[], int* datacount, char* file, Obs
 
   for(i = startpoint; i < 4*(lncount - 1) + startpoint; i+=4)
     {
-      fscanf(ifp, "%lf%lf%lf", &qq, &W, &t);
-      fscanf(ifp, "%lf%s%lf", &diff[0], dump, &error[0]);
-      fscanf(ifp, "%lf%s%lf", &diff[1], dump, &error[1]);
-      fscanf(ifp, "%lf%s%lf", &diff[2], dump, &error[2]);
-      fscanf(ifp, "%lf%s%lf", &diff[3], dump, &error[3]);
+      SC_FSCANF(ifp, "%lf%lf%lf", &qq, &W, &t);
+      SC_FSCANF(ifp, "%lf%s%lf", &diff[0], dump, &error[0]);
+      SC_FSCANF(ifp, "%lf%s%lf", &diff[1], dump, &error[1]);
+      SC_FSCANF(ifp, "%lf%s%lf", &diff[2], dump, &error[2]);
+      SC_FSCANF(ifp, "%lf%s%lf", &diff[3], dump, &error[3]);
       
       for(j = 0; j < 4; j++)
 	{
@@ -5253,7 +5258,7 @@ int import_exp_hermes_unseparated(Data datapoints[], int* datacount, char* file,
   /* dump header of the file */
 
   for(i=0; i<31; i++)
-    fscanf(ifp, "%s", dump);
+    SC_FSCANF(ifp, "%s", dump);
 
   pos = ftell(ifp);
   
@@ -5263,8 +5268,8 @@ int import_exp_hermes_unseparated(Data datapoints[], int* datacount, char* file,
 
   for(i = startpoint; i < (lncount - 1) + startpoint; i++)
     {
-      fscanf(ifp, "%lf%lf%lf%lf", &W, &qq, &t, &epsilon);
-      fscanf(ifp, "%lf%s%lf", &diff, dump, &error);
+      SC_FSCANF(ifp, "%lf%lf%lf%lf", &W, &qq, &t, &epsilon);
+      SC_FSCANF(ifp, "%lf%s%lf", &diff, dump, &error);
 
       datapoints[i].elec.iso = 8;
 
@@ -5326,7 +5331,7 @@ int import_exp_jlab_piCT_separated(Data datapoints[], int* datacount, char* file
   /* dump header of the file */
 
   for(i=0; i<38; i++)
-    fscanf(ifp, "%s", dump);
+    SC_FSCANF(ifp, "%s", dump);
 
   pos = ftell(ifp);
   
@@ -5336,11 +5341,11 @@ int import_exp_jlab_piCT_separated(Data datapoints[], int* datacount, char* file
 
   for(i = startpoint; i < 4*(lncount - 1) + startpoint; i+=4)
     {
-      fscanf(ifp, "%lf%lf%lf", &qq, &W, &t);
-      fscanf(ifp, "%lf%s%lf", &diff[0], dump, &error[0]);
-      fscanf(ifp, "%lf%s%lf", &diff[1], dump, &error[1]);
-      fscanf(ifp, "%lf%s%lf", &diff[2], dump, &error[2]);
-      fscanf(ifp, "%lf%s%lf", &diff[3], dump, &error[3]);
+      SC_FSCANF(ifp, "%lf%lf%lf", &qq, &W, &t);
+      SC_FSCANF(ifp, "%lf%s%lf", &diff[0], dump, &error[0]);
+      SC_FSCANF(ifp, "%lf%s%lf", &diff[1], dump, &error[1]);
+      SC_FSCANF(ifp, "%lf%s%lf", &diff[2], dump, &error[2]);
+      SC_FSCANF(ifp, "%lf%s%lf", &diff[3], dump, &error[3]);
       
       for(j = 0; j < 4; j++)
 	{
