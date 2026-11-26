@@ -32,6 +32,14 @@
   <fieldset>
     <legend>Observables</legend>
     <div id="observables"></div>
+    <p class="note" id="electroNote" hidden>These are cross sections of the <b>virtual photon</b> in the hadronic centre-of-mass frame
+      (μb/sr; no flux factor of the virtual photon is included: for Q² → 0, dσ<sub>T</sub> is the photoproduction cross section). The full
+      cross section depends on ε and on the azimuthal angle φ between the lepton and the hadron plane:
+      dσ(φ) = dσ<sub>T</sub> + ε dσ<sub>L</sub> + √(2ε(1+ε)) dσ<sub>LT</sub> cos φ + ε dσ<sub>TT</sub> cos 2φ + h √(2ε(1−ε)) dσ<sub>LT′</sub> sin φ
+      (h = beam helicity). Averaged over φ the interference terms vanish and what is left is
+      <b>dσ<sub>U</sub> = dσ<sub>T</sub> + ε dσ<sub>L</sub></b>, the unpolarized, φ-averaged cross section: it is <i>not</i> the plain sum
+      dσ<sub>T</sub> + dσ<sub>L</sub> (that is only the case for ε = 1). dσ<sub>L</sub> and dσ<sub>T</sub> do not depend on ε.
+      There is no total cross section: it would need dσ<sub>U</sub> integrated over the kaon angle, which the library does not implement.</p>
     <p class="note" id="asymNote">Conventions for the asymmetries and amplitudes:
       <a id="asymRef" target="_blank" rel="noopener"></a>.</p>
     <div id="diffOptions" class="choices" hidden>
@@ -40,9 +48,10 @@
       <label><input type="radio" name="angDiff" value="t"> dt</label>
     </div>
     <div id="normOptions" class="stack" hidden>
-      <div>Convention for the longitudinal and the interference cross sections (the same factors apply to the primed LT′):</div>
-      <label><input type="radio" name="elecNorm" value="0" checked> <b>0</b>: ε dσ<sub>L</sub> and √(ε(1±ε)) dσ<sub>LT</sub></label>
-      <label><input type="radio" name="elecNorm" value="1"> <b>1</b>: ε dσ<sub>L</sub> and √(<span class="hl">2</span>ε(1±ε)) dσ<sub>LT</sub> &nbsp;(interference term √2 larger than in 0)</label>
+      <div>Convention for the interference cross sections dσ<sub>LT</sub> and dσ<sub>LT′</sub>: the prefactor in front of them in the
+        cross-section formula (dσ<sub>L</sub>, dσ<sub>T</sub> and dσ<sub>TT</sub> are the same in both):</div>
+      <label><input type="radio" name="elecNorm" value="0" checked> <b>0</b>: prefactor √(ε(1±ε)) &nbsp;(the printed dσ<sub>LT</sub> is √2 larger than in 1)</label>
+      <label><input type="radio" name="elecNorm" value="1"> <b>1</b>: prefactor √(<span class="hl">2</span>ε(1±ε)), the usual form &nbsp;(the printed dσ<sub>LT</sub> is √2 smaller than in 0)</label>
     </div>
   </fieldset>
 

@@ -48,6 +48,8 @@ Python, wheels (Linux, macOS, Windows), API, web and WebAssembly jobs; if CI can
   command-line engine (`run_cli`, 107 cases). The CLI engine used to keep state between runs in function-local statics (fixed); the
   suite still runs reference cases in a fresh interpreter, which is not needed any more but harmless. The CLI engine reports malformed
   arguments with `ERROR:` and exit status 1 (it used to abort).
+- Electroproduction observables are virtual-photon cross sections (μb/sr, no flux factor): `diff_t+l` is dσ_T + ε dσ_L (the φ-averaged
+  unpolarized dσ_U, not the plain sum), and `elec_norm=1` prints the interference cross sections √2 smaller than `elec_norm=0`.
 - Electroproduction has **no `totcs` or `diffcs`**: the library exits ("Observable of type 'totcs' not implemented!"). The catalogue
   (`strangecalc.model.OBSERVABLES`, `web/models.json`) lists the 13 observables the old site offered; keep them in sync.
 - Legacy code has had **latent undefined behaviour** (buffer overflows, unsigned `char`, floating-point exactness with FMA). When

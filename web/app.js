@@ -137,6 +137,7 @@
       box.append(row);
     }
     $("asymNote").hidden = reaction() !== "photo";
+    $("electroNote").hidden = reaction() !== "electro";
     refreshOptions();
   }
   function selected() { return [...$("observables").querySelectorAll("input:checked")].map((i) => i.value); }
@@ -266,7 +267,7 @@
     "Q² = −q² of the virtual photon (≥ 0).");
   makeVar("lepton", "Lepton kinematics",
     { epsilon: ["ε", ""], beam_energy: ["E<sub>e,lab</sub>", "GeV"] }, { name: "epsilon", mode: "fixed", value: 0.5 }, true,
-    "Needed only by the observables that depend on the electron: dσ<sub>T+L</sub>, the primed interference cross sections and the " +
+    "Needed only by the observables that depend on the electron: dσ<sub>U</sub> = dσ<sub>T</sub> + ε dσ<sub>L</sub>, the primed interference cross sections and the " +
     "recoil polarizations. ε (the virtual photon's longitudinal-transverse polarization ratio) and the beam energy are two ways to give it: pick one.");
   $("asymRef").textContent = SC.ASYMMETRY_REF[0];
   $("asymRef").href = SC.ASYMMETRY_REF[1];
