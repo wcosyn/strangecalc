@@ -22,6 +22,7 @@
 
 #define TStrangeCalc_cxx
 
+#include "bounded_path.h"
 #include "checked_io.h"
 #include "TStrangeCalc.h"
 #include <FormFactorSpecification.h>
@@ -190,7 +191,8 @@ TStrangeCalc::TStrangeCalc ( FILE *log, const char *fit_specification, const cha
   TestStatus ( istat );
 
   // Check whether the user specified an alternative data folder
-  if( datafolder ) strcpy( observ.dataFolder, datafolder );
+  if( datafolder && !store_folder( observ.dataFolder, datafolder ) )
+    error_exit( "The data folder is too long (the limit is 2048 characters).\n" );
   
   // Import and construct the particle properties and  data points
   fprintf(log, "Importing data...\t");
@@ -1112,6 +1114,8 @@ void TStrangeCalc::SetModelType(const char* modelType, const bool cgln)
 {
   SetModelImplementation(cgln);
   
+  if( std::strlen(modelType) >= MAX_LOCATION_STRING )
+    error_exit( "TStrangeCalc::SetModelType: the model type is too long.\n" );
   strcpy(observ.modelType,modelType);
   
 

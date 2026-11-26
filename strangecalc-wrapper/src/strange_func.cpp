@@ -161,7 +161,7 @@ int import_baseclass_particles(Class particles[], Observable* observ,
   /* Dump the header of the coupl.iso.*-file (7 column titles and 7 lines) */
   
   for(i=0; i<16; i++)
-    SC_FSCANF(ifp, "%s", dump);
+    SC_FSCANF(ifp, "%99s", dump);
 
   
 
@@ -169,7 +169,7 @@ int import_baseclass_particles(Class particles[], Observable* observ,
    * Store the coupling constants 
    *-----------------------------*/
   
-  SC_FSCANF(ifp, "%s", classlabel);
+  SC_FSCANF(ifp, "%6s", classlabel);
 
   while(strcmp(classlabel, "cutoff"))
     {
@@ -183,7 +183,7 @@ int import_baseclass_particles(Class particles[], Observable* observ,
       /* Scan the nickname and G,H,I;X,Y,Z,X2,Y2,Z2 values, and store them in the 
        * particles[i].partic[j] structure corresp. to partic. j in class i */
 
-      SC_FSCANF(ifp, "%s", particles[i].partic[particles[i].particount].nickname);
+      SC_FSCANF(ifp, "%3s", particles[i].partic[particles[i].particount].nickname);
 
       SC_FSCANF(ifp, "%le", &particles[i].partic[particles[i].particount].G);
       SC_FSCANF(ifp, "%le", &particles[i].partic[particles[i].particount].H);
@@ -209,7 +209,7 @@ int import_baseclass_particles(Class particles[], Observable* observ,
 	error_exit("More particles in a class than allowed by PARTICLEMAX\n");
       
       
-      SC_FSCANF(ifp, "%s", classlabel);
+      SC_FSCANF(ifp, "%6s", classlabel);
       
     }
 
@@ -225,8 +225,8 @@ int import_baseclass_particles(Class particles[], Observable* observ,
  
   if(!strcmp(classlabel, "cutoff"))
     {
-      SC_FSCANF(ifp, "%s%lf", dump, &observ->ffac.born_cutoff);
-      SC_FSCANF(ifp, "%s%s%lf", dump, dump, &observ->ffac.res_cutoff);
+      SC_FSCANF(ifp, "%99s%lf", dump, &observ->ffac.born_cutoff);
+      SC_FSCANF(ifp, "%99s%99s%lf", dump, dump, &observ->ffac.res_cutoff);
     }
   else
     {
@@ -638,11 +638,11 @@ int import_particle_properties(Class particles[], Observable* observ)
   /* Dump the file header (6 column titles, 6 lines) */
   
   for(i=0; i<14; i++)
-    SC_FSCANF(ifp, "%s", dump);
+    SC_FSCANF(ifp, "%99s", dump);
   
 
 
-  SC_FSCANF(ifp, "%s", classlabel);
+  SC_FSCANF(ifp, "%1s", classlabel);
 
   while(strcmp(classlabel, "X")) /* EOF character */
     {
@@ -652,7 +652,7 @@ int import_particle_properties(Class particles[], Observable* observ)
      
       match = 0;
 	
-      SC_FSCANF(ifp, "%s", tmpnickname);
+      SC_FSCANF(ifp, "%3s", tmpnickname);
 
       
       if(particles[i].particount != 0) 
@@ -668,8 +668,8 @@ int import_particle_properties(Class particles[], Observable* observ)
 
 	    if(!strcmp(particles[i].partic[rol].nickname,tmpnickname)) 
 	      {
-		SC_FSCANF(ifp, "%s", dump);
-		SC_FSCANF(ifp, "%s", dump);
+		SC_FSCANF(ifp, "%99s", dump);
+		SC_FSCANF(ifp, "%99s", dump);
 		SC_FSCANF(ifp, "%lf", 
 		       &particles[i].partic[rol].mass);
 		SC_FSCANF(ifp, "%lf", 
@@ -690,8 +690,8 @@ int import_particle_properties(Class particles[], Observable* observ)
 	       * its mass and width (necessary for conversions, normalizations)
 	       */
 	      
-	      SC_FSCANF(ifp, "%s", dump);
-	      SC_FSCANF(ifp, "%s", dump);
+	      SC_FSCANF(ifp, "%99s", dump);
+	      SC_FSCANF(ifp, "%99s", dump);
 	      SC_FSCANF(ifp, "%lf", 
 		     &particles[i].partic[0].mass);
 	      SC_FSCANF(ifp, "%lf", 
@@ -707,11 +707,11 @@ int import_particle_properties(Class particles[], Observable* observ)
 	{
 	  /* Not in coupl.iso, no Born term: skip */
 	  for(k=0; k<5; k++)
-	    SC_FSCANF(ifp, "%s", dump);
+	    SC_FSCANF(ifp, "%99s", dump);
 	}
 
 
-      SC_FSCANF(ifp, "%s", classlabel);
+      SC_FSCANF(ifp, "%1s", classlabel);
     }
 
   // Finally set the spin of all particles
@@ -785,7 +785,7 @@ int magnetic_transition_ratio(Class particles[], Observable* observ)
 
   /* dump the header of the phohelamp.in-file (6 column titles, 6 lines) */
   for(i=0; i<12; i++)
-    SC_FSCANF(ifp, "%s", dump);
+    SC_FSCANF(ifp, "%99s", dump);
 
   /* store this starting position */
   fgetpos( ifp, &startposition );
@@ -821,16 +821,16 @@ int magnetic_transition_ratio(Class particles[], Observable* observ)
 
 	/* Read nicknames untill we find the relevant one */
 	match = 0;
-	SC_FSCANF(ifp, "%s", dump);
+	SC_FSCANF(ifp, "%99s", dump);
       
 	while( strcmp( dump, "X" ) && !match ) {
-	  SC_FSCANF(ifp, "%s%lf%lf%lf%lf", 
+	  SC_FSCANF(ifp, "%3s%lf%lf%lf%lf", 
 		 tmpnickname, &a_n_1, &a_p_1, &a_n_3, &a_p_3);
 	  
 	  if(!strcmp(particles[diagram].partic[particle].nickname, tmpnickname))
 	    match=1;
 	  else
-	    SC_FSCANF(ifp, "%s", dump);
+	    SC_FSCANF(ifp, "%99s", dump);
 	}
          
 	/* Calculate the correct conversion coefficient.
