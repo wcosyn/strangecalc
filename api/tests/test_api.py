@@ -90,3 +90,10 @@ def test_web_catalogue_matches_api():
     assert committed["models"] == live["models"]
     assert committed["observables"] == live["observables"]
     assert committed["limits"]["max_points"] == live["limits"]["max_points"]
+
+
+@pytest.mark.parametrize("observable", ["totcs", "diffcs"])
+def test_electroproduction_rejects_observables_the_library_does_not_implement(observable):
+    r = post(reaction="electro", observables=[observable], energy={"name": "w", "value": 1.8},
+             angle={"name": "costhkcm", "value": 0.3}, qsquared=0.5)
+    assert r.status_code == 422 and "electro observable" in r.text

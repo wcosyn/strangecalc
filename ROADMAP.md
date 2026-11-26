@@ -206,6 +206,9 @@ Split the site into a **static front-end** and a **tiny compute API**:
   - [x] CSV download, and a table
   - [x] cite the papers for each model (links from the old page, plus the asymmetry conventions paper)
   - not carried over: list domains, synchronized lists, step size (range = number of steps only)
+  - electroproduction offers the 13 observables of the old site; the first version wrongly listed `totcs` and `diffcs`, which the
+    library does not implement (it exits), so switching reaction and pressing Calculate failed. Fixed in the catalogue, the page
+    (a valid default is selected when the reaction changes) and the error message (the library's reason, not "exit(1)")
 - [ ] Deploy both automatically from GitHub Actions: `.github/workflows/pages.yml` publishes `web/` (needs the
       repository variable `STRANGECALC_API_URL` and Pages enabled); the API still needs a host and a deploy step
 - [ ] Retire the old PHP: keep it in `website/` only as history, never deploy it

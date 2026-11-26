@@ -112,3 +112,12 @@ def test_malformed_cli_arguments_give_an_error_not_an_abort(arguments):
                        capture_output=True, text=True, timeout=120)
     assert r.returncode == 1, (r.returncode, r.stderr[-300:])                    # a clean exit(1), not a signal
     assert "ERROR:" in r.stderr, r.stderr[-300:]
+
+
+@pytest.mark.parametrize("observable", ["totcs", "diffcs"])
+def test_electroproduction_has_no_total_or_plain_differential_cross_section(observable):
+    """The library exits ("Observable of type 'totcs' not implemented!") for these; Python must refuse them up front."""
+    m = sc.Model("rpr-2011", 1, reaction="electro")
+    assert observable not in sc.model.OBSERVABLES["electro"]
+    with pytest.raises(ValueError, match="unknown electro observable"):
+        m.observable(observable, w=1.8, costhkcm=0.3, qsquared=0.5)

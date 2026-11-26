@@ -36,8 +36,6 @@
  },
  "observables": {
   "electro": [
-   "totcs",
-   "diffcs",
    "diff_l",
    "diff_t",
    "diff_t+l",

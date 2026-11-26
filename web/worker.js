@@ -4,9 +4,12 @@
 importScripts("wasm/strangecalc.js", "compute.js");
 
 function friendlyError(e, stderr) {
-  // the library prints "ERROR: <reason>" before it exits
-  const line = stderr.find((l) => l.includes("ERROR:"));
-  if (line) return line.replace(/^.*ERROR:\s*/, "").trim();
+  // The library prints its reason on stderr and then calls exit(1), either "ERROR: <reason>" or e.g.
+  // "Error in calculate_electro_observable(): Observable of type 'totcs' not implemented!". Show that, not the exit text.
+  const lines = stderr.map((l) => l.trim()).filter((l) => l && !/^(INFO|WARNING) in /.test(l) && !/^(=+>|#+)/.test(l));
+  const tagged = lines.filter((l) => /ERROR:/.test(l));
+  if (tagged.length) return tagged[tagged.length - 1].replace(/^.*ERROR:\s*/, "").trim();
+  if (lines.length) return lines.slice(-2).join(" ");
   return (e && e.message) || String(e);
 }
 

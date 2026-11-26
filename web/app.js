@@ -109,6 +109,11 @@
   function buildObservables() {
     const box = $("observables");
     const keep = new Set([...box.querySelectorAll("input:checked")].map((i) => i.value));
+    // keep what is still offered; if nothing is left (e.g. sigma when switching to electroproduction, which has no total cross
+    // section) select a sensible default for the reaction
+    const offered = new Set(SC.OBSERVABLES[reaction()].flatMap(([, items]) => items.map(([n]) => n)));
+    for (const k of [...keep]) if (!offered.has(k)) keep.delete(k);
+    if (!keep.size) keep.add(reaction() === "photo" ? "totcs" : "diff_t+l");
     box.innerHTML = "";
     for (const [group, items] of SC.OBSERVABLES[reaction()]) {
       box.append(el("div", { class: "group" }, group));
@@ -116,7 +121,7 @@
       for (const [name, text] of items) {
         const l = el("label", {}, `<input type="checkbox" value="${name}"> ${text}`);
         const input = l.querySelector("input");
-        input.checked = keep.has(name) || (!keep.size && name === "totcs");
+        input.checked = keep.has(name);
         input.addEventListener("change", refreshOptions);
         row.append(l);
       }
