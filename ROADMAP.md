@@ -104,7 +104,8 @@ See [reference/](reference/README.md).
       `jlab_e93_018` and the `cxz_clas` sets store their last record a second time (73 -> 72, 10 -> 8, 190 -> 188 and 98 -> 96
       points). Fixed (the loop stops at the end of the file); only fit data (chi-squared, plots) was affected, no calculated
       observable. The expected output of `wrapper/test_iso2+3` moves by 0.24 % in the printed chi-squared, recorded as a patch
-      in `strangecalc-wrapper/tests/expected-patches/`. Four warnings remain (one `freopen`, three `-Wformat-overflow`)
+      in `strangecalc-wrapper/tests/expected-patches/`. The last four warnings (an unchecked `freopen` and three `sprintf` calls that could overflow a 4096-byte path buffer; now
+      `snprintf` with a clear error) are fixed too: the ROOT-free and the ROOT builds compile without any warning
 - [ ] Doxygen API docs from the existing `doc/Doxyfile.in` (optional)
 
 ## Phase 2: Python interface, matplotlib plotting, validation notebook

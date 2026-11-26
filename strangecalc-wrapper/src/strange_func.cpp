@@ -147,10 +147,11 @@ int import_baseclass_particles(Class particles[], Observable* observ,
    * ----------------------------*/
   int isospin = observ->iso.iso_base;
 
-  sprintf(filename,"%s%s%d",
-	  observ->inFolder,
-	  "numinput/coupl.iso.",
-	  isospin);
+  if(snprintf(filename, sizeof(filename), "%s%s%d",
+	      observ->inFolder,
+	      "numinput/coupl.iso.",
+	      isospin) >= (int)sizeof(filename))
+    error_exit("The path of the coupl.iso file is too long!\n");
 
   FILE* ifp = fopen(filename, "r");
   if(ifp == NULL)

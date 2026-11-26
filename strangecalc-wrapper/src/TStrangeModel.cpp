@@ -181,7 +181,8 @@ void TStrangeModel::SetStrangeModel(const char* folder, EInitVerbosity silenceOu
     
     fgetpos(stdout,&pos);
     fd = SC_DUP(SC_FILENO(stdout));
-    freopen(STRANGECALC_NULL_DEVICE,"w", stdout);
+    if( !freopen(STRANGECALC_NULL_DEVICE,"w", stdout) )
+      cerr << "WARNING in TStrangeModel::SetStrangeModel: could not redirect the standard output, so the initialisation messages are not silenced" << endl;
 
     cout.rdbuf( devNull.rdbuf() );
   }
