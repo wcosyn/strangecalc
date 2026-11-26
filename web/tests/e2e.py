@@ -117,6 +117,10 @@ with sync_playwright() as p:
     # the digit that distinguishes the two conventions is highlighted
     hl = page.eval_on_selector_all("#normOptions .hl", "els => els.map(e => [e.textContent, getComputedStyle(e).color, getComputedStyle(e.parentElement).color])")
     check(len(hl) == 1 and hl[0][0] == "2" and hl[0][1] != hl[0][2], f"the 2 of convention 1 is highlighted (colour {hl[0][1] if hl else '?'} against {hl[0][2] if hl else '?'})")
+    note = page.inner_text("#electroNote")
+    check("dσU = dσT + ε dσL" in note and "not the plain sum" in note and "virtual photon" in note, "the electroproduction note explains dσ_U = dσ_T + ε dσ_L")
+    norm_text = page.inner_text("#normOptions")
+    check("√2 smaller" in norm_text and "√2 larger" in norm_text, "the convention text says which way the printed interference cross section moves")
     # the energy help gives the definitions as invariants and follows the reaction
     helpe = page.inner_text("#var-energy .help")
     check("ν = P·q/M" in helpe and "(s − M² + Q²)/(2M)" in helpe and "(s − M² − Q²)/(2√s)" in helpe, f"electroproduction energy help: '{helpe[:90]}...'")

@@ -61,7 +61,7 @@ test("nothing scanned", () => {
 test("csv", () => eq(SC.toCSV({ columns: ["a", "b"], rows: [[1, null], [2, 3]] }), "a,b\n1,\n2,3\n"));
 test("labels", () => {
   eq(SC.label("totcs", "Omega"), "σ (μb)"); eq(SC.label("diffcs", "t"), "dσ/dt (μb/GeV²)");
-  eq(SC.label("diff_tl_epol", "Omega"), "dσ<sub>LT′</sub>/dΩ (μb/sr)"); eq(SC.label("diff_l", "t"), "dσ<sub>L</sub>/dt (μb/GeV²)");
+  eq(SC.label("diff_tl_epol", "Omega"), "dσ<sub>LT′</sub>/dΩ (μb/sr)"); eq(SC.label("diff_l", "t"), "dσ<sub>L</sub>/dt (μb/GeV²)"); eq(SC.label("diff_t+l", "Omega"), "dσ<sub>U</sub>/dΩ (μb/sr)");
   eq(SC.label("nope", "Omega"), "nope");
 });
 test("every observable of the API is offered by the page", () => {

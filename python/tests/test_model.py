@@ -121,3 +121,36 @@ def test_electroproduction_has_no_total_or_plain_differential_cross_section(obse
     assert observable not in sc.model.OBSERVABLES["electro"]
     with pytest.raises(ValueError, match="unknown electro observable"):
         m.observable(observable, w=1.8, costhkcm=0.3, qsquared=0.5)
+
+
+def _electro(norm=0):
+    return sc.Model("rpr-2011", 1, reaction="electro", elec_norm=norm)
+
+
+def test_electro_unseparated_cross_section_is_sigma_T_plus_epsilon_sigma_L():
+    """diff_t+l (dsigma_U) is the phi-averaged unpolarized cross section sigma_T + eps*sigma_L, not the plain sum T + L."""
+    m = _electro()
+    pt = dict(w=1.8, costhkcm=0.3, qsquared=0.5)
+    T, L = m.observable("diff_t", **pt), m.observable("diff_l", **pt)
+    for eps in (0.0, 0.3, 0.6, 1.0):
+        assert m.observable("diff_t+l", epsilon=eps, **pt) == pytest.approx(T + eps * L, rel=1e-12)
+    assert m.observable("diff_t+l", epsilon=0.6, **pt) != pytest.approx(T + L, rel=1e-3)     # only equal at eps = 1
+
+
+def test_electro_convention_1_prints_the_interference_cross_sections_sqrt2_smaller():
+    """Convention 0 puts sqrt(eps(1+eps)) in front of sigma_LT, convention 1 the usual sqrt(2 eps(1+eps)): the printed sigma_LT is smaller by
+    sqrt(2) in convention 1. sigma_L, sigma_T and sigma_TT do not depend on the convention."""
+    c0, c1 = _electro(0), _electro(1)
+    pt = dict(w=1.8, costhkcm=0.3, qsquared=0.5)
+    for obs in ("diff_tl_unpol", "diff_tl_epol"):
+        kw = dict(epsilon=0.6) if obs.endswith("epol") else {}
+        assert c0.observable(obs, **pt, **kw) / c1.observable(obs, **pt, **kw) == pytest.approx(2 ** 0.5, rel=1e-9)
+    for obs in ("diff_l", "diff_t", "diff_tt_unpol"):
+        assert c0.observable(obs, **pt) == c1.observable(obs, **pt)
+
+
+def test_electro_transverse_cross_section_tends_to_the_photoproduction_cross_section():
+    """No flux or kinematic factor is attached to the components: sigma_T(Q2 -> 0) is the real-photon cross section."""
+    e = _electro().observable("diff_t", w=1.8, costhkcm=0.3, qsquared=1e-5)
+    p = sc.Model("rpr-2011", 1).observable("diffcs", w=1.8, costhkcm=0.3)
+    assert e == pytest.approx(p, rel=1e-4)
