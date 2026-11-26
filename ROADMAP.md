@@ -174,7 +174,8 @@ A physics sanity check on top of the numerical regression tests: the regression 
       they quote it
 - [x] Execute the notebook in CI (the `python` job runs it with `nbconvert` and uploads the HTML as an artifact), so it cannot rot
 - [ ] Publish the rendered HTML on GitHub Pages
-- [ ] Cross-check inside the notebook that the Python curves equal the CLI results for a few points
+- [x] Cross-check inside the notebook that the Python curves equal the CLI results for a few points (section 5: three cases,
+      photo, background-only with polarizations, electroproduction; agreement about 2e-5, the limit of the engine's five printed digits)
 
 ## Phase 3: A safe web calculator
 
