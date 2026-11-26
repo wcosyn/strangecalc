@@ -1,0 +1,27 @@
+# strangecalc compute API (FastAPI) on the Python package. The CLI image (Dockerfile) stays FROM scratch.
+#
+#   docker build -f Dockerfile.api -t strangecalc-api .
+#   docker run --rm -p 8000:8000 strangecalc-api
+#   curl localhost:8000/models
+#
+# Environment: STRANGECALC_TIMEOUT (s), STRANGECALC_WORKERS, STRANGECALC_RATE (requests/min/client),
+# STRANGECALC_ORIGINS (comma-separated CORS origins, default *), STRANGECALC_TRUST_PROXY (use X-Forwarded-For).
+
+FROM python:3.12-slim-bookworm AS build
+RUN apt-get update && apt-get install -y --no-install-recommends cmake ninja-build g++ libgsl-dev \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+COPY CMakeLists.txt pyproject.toml ./
+COPY strangecalc-wrapper strangecalc-wrapper
+COPY website/strangecalc-site website/strangecalc-site
+COPY python python
+RUN pip wheel --no-deps -w /wheels .
+
+FROM python:3.12-slim-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends libgsl27 && rm -rf /var/lib/apt/lists/*
+COPY --from=build /wheels/*.whl /tmp/
+COPY api /app
+RUN pip install --no-cache-dir /tmp/strangecalc-*.whl /app && rm -rf /tmp/*.whl
+USER 10001:10001
+EXPOSE 8000
+CMD ["sh", "-c", "uvicorn strangecalc_api.app:app --host 0.0.0.0 --port ${PORT:-8000}"]

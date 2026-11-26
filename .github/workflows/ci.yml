@@ -122,3 +122,27 @@ jobs:
         with:
           name: validation-report
           path: validation-report/validation.html
+
+  api:
+    name: Compute API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install GSL
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgsl-dev ninja-build
+      - name: Install the package and the API
+        run: pip install . ./api"[test]"
+      - name: Tests
+        run: |
+          cd "$RUNNER_TEMP"
+          python -m pytest "$GITHUB_WORKSPACE/api/tests" -q -p no:cacheprovider --rootdir "$GITHUB_WORKSPACE/api"
+      - name: Build the API image and call it
+        run: |
+          docker build -f Dockerfile.api -t strangecalc-api .
+          docker run -d --name api -p 8000:8000 strangecalc-api
+          for i in $(seq 30); do curl -sf localhost:8000/health && break || sleep 1; done
+          curl -sf -X POST localhost:8000/calculate -H 'content-type: application/json' \
+            -d '{"model":"rpr-2011","iso":1,"observables":["totcs"],"energy":{"name":"wlab","value":{"min":1,"max":2,"steps":3}}}'

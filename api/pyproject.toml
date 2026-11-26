@@ -1,0 +1,15 @@
+[project]
+name = "strangecalc-api"
+version = "0.1.0"
+description = "HTTP compute API for the strangecalc web calculator"
+requires-python = ">=3.10"
+dependencies = ["strangecalc", "fastapi>=0.110", "pydantic>=2.5", "uvicorn[standard]>=0.27"]
+
+[project.optional-dependencies]
+test = ["pytest>=7", "httpx>=0.26"]
+
+[tool.setuptools]
+packages = ["strangecalc_api"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

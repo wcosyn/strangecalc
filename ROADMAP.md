@@ -110,7 +110,7 @@ layer on the ROOT-free core and do all plotting with matplotlib (Plotly in the b
 - [x] Bundle `share/` in the wheel (models and the text datasets, not the ROOT files); `STRANGECALC_DATA` defaults to the packaged copy
 - [x] pytest suite (`python/tests`, 133 tests) that replays `reference/manifest.tsv` through the Python API and compares with the same
       tolerances as the CTest cases, so Python, CLI and the original binary are all pinned to one another
-- [ ] Wheels for Linux, macOS and Windows with `cibuildwheel` (static GSL), tested in CI; publish later (phase 5)
+- [x] Wheels with `cibuildwheel` for Linux (x86-64, arm64) and macOS (Intel, Apple silicon), CPython 3.10 to 3.14, GSL bundled by auditwheel/delocate, the pytest suite run against each wheel (`.github/workflows/wheels.yml`). **Windows is not covered**: the sources use `unistd.h`. Publish later (phase 5)
 
 ### Experimental data in Python
 
@@ -150,12 +150,17 @@ A physics sanity check on top of the numerical regression tests: the regression 
 
 Split the site into a **static front-end** and a **tiny compute API**:
 
-- [ ] **API:** a small service (FastAPI) built on the Phase 2 Python package, in its own image (`python:slim` plus
-      the wheel; the scratch image stays the CLI). It:
-  - validates every parameter against a whitelist and numeric ranges (models, iso channels, observables,
-    kinematic variables)
+- [x] **API:** `api/` (FastAPI) on the Phase 2 Python package, with its own image (`Dockerfile.api`, `python:slim`
+      plus the wheel; the scratch image stays the CLI). `GET /models`, `GET /health`, `POST /calculate` (JSON, or
+      CSV with `?format=csv`). It:
+  - validates every parameter against a whitelist and numeric ranges (pydantic schema + model catalogue)
   - never builds a shell command; it calls the library directly
-  - enforces limits on the number of points, a timeout and rate limiting, and returns JSON (and CSV)
+  - runs each calculation in a worker process, because the library keeps global state and calls `exit()` on some
+    errors: a hung calculation is killed after a timeout (504), a crash gives a clean 400
+  - limits: 5000 grid points and 12 observables per request, a timeout (`STRANGECALC_TIMEOUT`), and a per-client
+    rate limit held in memory (`STRANGECALC_RATE`). Behind a proxy that is per instance only, so put a real limit
+    in front of a public deployment
+  - 20 tests in `api/tests`, a `api` CI job that also builds the image and calls it
 - [ ] **Front-end:** port the existing form (`index.html`, `HTMLfunctions.js`) and host it on **GitHub Pages**:
   - [ ] plot results in the browser (Plotly) instead of only a `<pre>` table
   - [ ] CSV download
