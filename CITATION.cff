@@ -1,0 +1,33 @@
+# DRAFT. The author list and the licence still have to be confirmed with the authors (ROADMAP.md, phase 5); the licence is
+# deliberately not stated here yet. The papers are given by journal reference in the message because their titles are not
+# recorded in this repository.
+cff-version: 1.2.0
+title: "strangecalc: the Ghent RPR and VR models for kaon and pion photo- and electroproduction"
+message: >-
+  If you use this software, please cite the paper(s) of the model you used.
+  RPR-2011: Phys. Rev. C 86, 015212 (2012), arXiv:1205.2195.
+  RPR-2007: Phys. Rev. C 73, 045207 (2006), arXiv:nucl-th/0510056, and Phys. Rev. C 75, 045204 (2007), arXiv:nucl-th/0612085.
+  VR-2014: Phys. Rev. C 89, 025203 (2014), arXiv:1310.7715, and Phys. Rev. C 89, 065202 (2014), arXiv:1404.4156.
+  Asymmetry and amplitude conventions: Phys. Rev. C 87, 055205 (2013), arXiv:1303.2936.
+type: software
+version: 10.3.0
+authors:
+  - given-names: Tamara
+    family-names: Corthals
+  - given-names: Lesley
+    family-names: De Cruz
+  - given-names: Dave
+    family-names: Ireland
+  - given-names: Stijn
+    family-names: Janssen
+  - given-names: Pieter
+    family-names: Vancraeyveld
+  - given-names: Tom
+    family-names: Vrancx
+  - given-names: J.
+    family-names: Ryckebusch
+keywords:
+  - kaon photoproduction
+  - kaon electroproduction
+  - pion photoproduction
+  - Regge-plus-resonance
