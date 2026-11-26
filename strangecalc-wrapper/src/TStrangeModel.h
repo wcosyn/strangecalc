@@ -64,6 +64,7 @@ class TStrangeModel : public TNamed
 
   // Methods
 #ifndef STRANGECALC_NO_ROOT
+  // UNMAINTAINED: ROOT-only plotting, kept for the ROOT build. Use strangecalc.plot (matplotlib) for new work.
   TGraph* MakeGraph(const TKinematics&, const TCalcInfo*, const TString& xvariable, double xunit= 1.0, double yunit= 1.0); // user owns TGraph*
   TGraph* MakeGraph(const TDataset&, const TString& xvariable, double xunit= 1.0, double yunit= 1.0); // user owns TGraph*
   virtual double  ChiSquared(const TString& isospins, const TString& datasets ="", const short polarizationWeight=1) const;
