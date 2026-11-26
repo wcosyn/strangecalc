@@ -15,7 +15,7 @@ Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-26.
 | 2. Python interface, matplotlib plotting, validation notebook | **in progress**: module, data readers, plotting and a first notebook are merged; wheels, thread-safety and more notebook figures are open |
 | 3. Safe web calculator | planned |
 | 4. WebAssembly, no backend (optional) | much cheaper now, see below |
-| 5. Opening it up (license, DOI, packages) | planned |
+| 5. Opening it up (license, DOI, packages) | planned; see also the repository layout section |
 
 Code state: phases 0 and 1 and the first part of phase 2 are on `main` (merged from the stacked branches
 `phase1-modern-build` → `spike-no-root` → `rootless-core` → `python-interface` in pull request #1). All 11 CI jobs
@@ -210,6 +210,29 @@ to host, but it limits which kinematics users can ask for, so it's less attracti
       plotting replaces it
 - [ ] If the `ssftrac.ugent.be` svn repository was backed up at UGent, restore the history with `git svn` /
       `svn2git` (nice to have, not essential)
+
+## Repository layout: a minimal public repo and a full one (planned, not started)
+
+The public release should hold only the calculator; the fitting machinery lives in a separate full version.
+
+- **`strangecalc` (public, primary):** ROOT-free core, CLI, Python package, compute API, web front-end, wheels, the 107
+  reference cases, models and text data. Releases, PyPI, the Docker images and GitHub Pages all belong here.
+- **`strangecalc-full` (separate repository, not a GitHub fork):** a downstream of `strangecalc` that adds a `fitting/`
+  directory (ROOT layer, `ChiSquared`, fitting, `strangecalc-viewer`, the `.root` data builders and aggregates, ROOT CI,
+  `Dockerfile.root`). Its `main` is the public `main` plus `fitting/`; it follows with `git merge upstream/main`, which
+  should not conflict because `fitting/` is disjoint. Development and contributions happen only in `strangecalc`.
+- Rejected: long-lived branches in one repository (the two content sets diverge, users land on the wrong default) and a
+  GitHub fork (a fork of a public repository cannot be private, and it implies contributing back).
+
+Steps:
+
+- [ ] Refactor in this repository: move everything ROOT-only out of `strangecalc-wrapper/src` into `fitting/`, enabled
+      by a CMake option that the full repository turns on; the ROOT-free and ROOT CI jobs keep both layouts honest
+- [ ] Decide what goes where in detail (the `.root` aggregates and their builders, `strangecalc-viewer`, `Dockerfile.root`,
+      `initial_plan.txt`, the legacy `website/` PHP, `legacy-deploy`)
+- [ ] Create the public repository from this one (only the history of the shipped paths if the history should be trimmed),
+      after the phase 5 licence and authors steps
+- [ ] Create `strangecalc-full` with `strangecalc` as its `upstream` remote and move the ROOT CI there
 
 ## Open questions for you
 
