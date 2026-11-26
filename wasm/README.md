@@ -25,16 +25,18 @@ the failure); serve it next to the files of `build-web.sh` with `python3 -m http
 - **Speed:** WebAssembly is about 1.25x to 1.5x slower than native: 20.3 s against 16.2 s for a 12,000-point photoproduction
   request (3 observables), 2.6 s against 1.7 s for a 5,000-point electroproduction one. The API limit is 5,000 points.
 - **Size to download:** `.wasm` 851 kB (225 kB gzipped), JS loader 84 kB (about 20 kB gzipped), models plus the data files
-  below 780 kB (111 kB gzipped; the models alone are 20 kB gzipped). Roughly 350 kB in total, less with lazy loading.
+  345 kB (23 kB gzipped). Roughly 270 kB gzipped in total.
 - **`exit()` is contained.** The library calls `exit(1)` on bad input. In the browser that ends only that module instance,
   with the message on stderr, and a fresh instance works afterwards. The design is one instance per request, in a web worker
   (terminating the worker also gives a timeout for free).
 
 ## Surprises and open points
 
-- A calculation opens a few files of the **experimental data folder** (`data/electro/...`, `data/photo/iso.3/diff.clas.03`:
-  21 small files over the 107 reference cases) even for photoproduction. The spike packs `electro/` and `photo/iso.3` whole.
-  Find out why the calculator reads them (probably the kinematics of the data points) and either avoid it or load them lazily.
+- Initialising a model **loads the experimental datasets it was fitted to** (to build the chi-squared data structure), even
+  for a plain calculation. Skipping this is not an option: it changes some results (channel 3, by 0.2 %), presumably through
+  numerical state left by the chi-squared evaluation, so the browser build ships the files. `list-data-files.py` finds them
+  for every model channel: **21 files, 35 kB** (23 kB compressed together with the models), listed in `data-files.txt`
+  (all models) and `data-files.json` (per model channel, for lazy loading if the list ever grows).
 - The program prints text tables; the front-end would parse them into the same `{columns, rows}` structure as the API, or
   a thin embind function (like `python/src/_core.cpp`) could return arrays directly.
 - Timings inside headless Chrome were not measured (virtual time); instantiation looked like milliseconds.
@@ -44,6 +46,5 @@ the failure); serve it next to the files of `build-web.sh` with `python3 -m http
 1. A worker wrapper: one instance per request, chunked requests for progress and cancelling, errors mapped like the API's.
 2. Replace the `fetch` in `web/app.js` by the worker (the form and plots stay); reimplement the API's validation in `calc.js`.
 3. Decide how the table is parsed, or write the embind entry point.
-4. Lazy loading of the data files, or removing the need for them.
 5. CI: build GSL and the module in the emsdk container, run the 107 cases under Node and a browser smoke test, publish with Pages.
 6. Keep the compute API as an optional alternative (HTTP access for non-Python users), or retire it.

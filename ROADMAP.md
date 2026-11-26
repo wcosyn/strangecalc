@@ -198,7 +198,9 @@ library `exit()` ends only that instance, so one instance per request in a web w
 
 - [x] Spike: build the ROOT-free core with Emscripten (GSL for WebAssembly), embed the model files in the virtual file
       system, run the reference cases (`wasm/`)
-- [ ] Understand why a calculation opens experimental-data files (`data/electro/...`) and avoid it or load them lazily
+- [x] Understand why a calculation opens experimental-data files: model initialisation loads the datasets the model was
+      fitted to, and skipping that changes some results (0.2 % in channel 3). The browser build ships the 21 files (35 kB)
+      all models need, found by `wasm/list-data-files.py`
 - [ ] Return arrays from a thin embind entry point (like the Python module), or parse the printed table
 - [ ] Worker wrapper: one instance per request, chunking for progress and cancelling, errors like the API's
 - [ ] Drive the same front-end as phase 3 from the worker, so the backend becomes optional (the API can stay as an

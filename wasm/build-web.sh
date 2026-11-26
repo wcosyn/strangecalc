@@ -2,13 +2,14 @@
 # Browser build of strangeCalculator: an ES-module-less factory (createStrangeCalc) that runs in a page or worker.
 # The model files are packed into strangeCalculator.data and mounted at /share/models.
 set -euo pipefail
-# models, plus the experimental-data files the kinematics code opens during a calculation: the 107 reference cases touch
-# 21 small files, all in data/electro and data/photo/iso.3. Those folders are packed whole (about 100 kB compressed).
-# TODO for the real build: load them lazily per channel, and find out why a calculation reads data files at all.
+# models, plus the 21 experimental-data files (35 kB) that initialising any model opens (wasm/list-data-files.py lists
+# them; the library loads the datasets a model was fitted to, and leaving them out changes some results by about 1e-3)
 rm -rf /work/web-share && mkdir -p /work/web-share/data
 cp -r /src/strangecalc-wrapper/share/models /work/web-share/models
-cp -r /src/strangecalc-wrapper/share/data/electro /work/web-share/data/
-mkdir -p /work/web-share/data/photo && cp -r /src/strangecalc-wrapper/share/data/photo/iso.3 /work/web-share/data/photo/
+while IFS= read -r f; do
+  mkdir -p "/work/web-share/data/$(dirname "$f")"
+  cp "/src/strangecalc-wrapper/share/data/$f" "/work/web-share/data/$f"
+done < /src/wasm/data-files.txt
 find /work/web-share -name '*.root' -delete
 LINK="-sMODULARIZE=1 -sEXPORT_NAME=createStrangeCalc -sENVIRONMENT=web,worker -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=8388608 \
  -sEXIT_RUNTIME=1 -sINVOKE_RUN=0 -sEXPORTED_RUNTIME_METHODS=callMain,ENV,FS --preload-file /work/web-share/models@/share/models --preload-file /work/web-share/data@/share/data"
