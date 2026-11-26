@@ -39,18 +39,23 @@
       <label><input type="radio" name="angDiff" value="Omega" checked> dΩ<sub>cm</sub></label>
       <label><input type="radio" name="angDiff" value="t"> dt</label>
     </div>
-    <div id="normOptions" class="choices" hidden>
-      Normalization of the LT cross sections:
-      <label><input type="radio" name="elecNorm" value="0" checked> √(ε(1±ε)) dσ<sub>LT</sub></label>
-      <label><input type="radio" name="elecNorm" value="1"> √(2ε(1±ε)) dσ<sub>LT</sub></label>
+    <div id="normOptions" class="stack" hidden>
+      <div>Convention for the longitudinal and the interference cross sections (the same factors apply to the primed LT′):</div>
+      <label><input type="radio" name="elecNorm" value="0" checked> <b>0</b>: ε dσ<sub>L</sub> and √(ε(1±ε)) dσ<sub>LT</sub></label>
+      <label><input type="radio" name="elecNorm" value="1"> <b>1</b>: ε dσ<sub>L</sub> and √(<b>2</b>ε(1±ε)) dσ<sub>LT</sub> &nbsp;(interference term √2 larger than in 0)</label>
     </div>
   </fieldset>
 
   <fieldset>
     <legend>Kinematics</legend>
+    <p class="note">Each block below is <b>one physical quantity</b>. The radio buttons inside a block are alternative ways to
+      express that same quantity, so they never conflict: pick one. For each quantity choose <b>Fixed</b> (one value) or
+      <b>Range</b> (a scan, evenly spaced, at most 5000 points in total). If you scan several quantities, the first block that is
+      scanned is the x axis and the others give one curve per value.</p>
     <div id="vars"></div>
-    <p class="note">Fixed: one value. Range: evenly spaced points, at most 5000 in total. Points outside the physical
-      region are left out of the plot. If two variables are scanned, the second one gives one curve per value.</p>
+    <p id="summary" class="summary" aria-live="polite"></p>
+    <p class="note">Points outside the physical region (below the reaction threshold, or outside the allowed range of t or u at that
+      energy) are left out of the plots.</p>
   </fieldset>
 
   <div class="actions">
@@ -67,6 +72,7 @@
     <button type="button" id="toggleTable">Show table</button>
   </div>
   <div id="tableWrap" hidden></div>
+  <p id="dimensionless" class="note" hidden>Asymmetries, polarizations and the normalized amplitudes are dimensionless.</p>
 </section>
 </main>
 
