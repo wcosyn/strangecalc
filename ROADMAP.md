@@ -161,11 +161,13 @@ Split the site into a **static front-end** and a **tiny compute API**:
     rate limit held in memory (`STRANGECALC_RATE`). Behind a proxy that is per instance only, so put a real limit
     in front of a public deployment
   - 20 tests in `api/tests`, a `api` CI job that also builds the image and calls it
-- [ ] **Front-end:** port the existing form (`index.html`, `HTMLfunctions.js`) and host it on **GitHub Pages**:
-  - [ ] plot results in the browser (Plotly) instead of only a `<pre>` table
-  - [ ] CSV download
-  - [ ] cite the papers for each model
-- [ ] Deploy both automatically from GitHub Actions
+- [x] **Front-end:** `web/`, a static page (plain JS, Plotly) replacing the old form; see `web/README.md`
+  - [x] plot results in the browser (Plotly): one plot per observable, one curve per value of a second scanned variable
+  - [x] CSV download, and a table
+  - [x] cite the papers for each model (links from the old page, plus the asymmetry conventions paper)
+  - not carried over: list domains, synchronized lists, step size (range = number of steps only)
+- [ ] Deploy both automatically from GitHub Actions: `.github/workflows/pages.yml` publishes `web/` (needs the
+      repository variable `STRANGECALC_API_URL` and Pages enabled); the API still needs a host and a deploy step
 - [ ] Retire the old PHP: keep it in `website/` only as history, never deploy it
 
 Hosting options for the API container, easiest first:

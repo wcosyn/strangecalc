@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StrangeCalc</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>StrangeCalc</h1>
+  <p>Kaon and pion photo- and electroproduction from the RPR and VR models.</p>
+</header>
+
+<main>
+<form id="form" autocomplete="off">
+  <fieldset>
+    <legend>Reaction</legend>
+    <label>Type
+      <select id="reaction"><option value="photo">Photoproduction</option><option value="electro">Electroproduction</option></select>
+    </label>
+    <div id="iso" class="choices"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Model</legend>
+    <div id="models" class="choices"></div>
+    <label><input type="checkbox" id="pureBackground"> No resonance contributions</label>
+    <p id="refs" class="note"></p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Observables</legend>
+    <div id="observables"></div>
+    <p class="note" id="asymNote">Conventions for the asymmetries and amplitudes:
+      <a id="asymRef" target="_blank" rel="noopener"></a>.</p>
+    <div id="diffOptions" class="choices" hidden>
+      Angular differential:
+      <label><input type="radio" name="angDiff" value="Omega" checked> dΩ<sub>cm</sub></label>
+      <label><input type="radio" name="angDiff" value="t"> dt</label>
+    </div>
+    <div id="normOptions" class="choices" hidden>
+      Normalization of the LT cross sections:
+      <label><input type="radio" name="elecNorm" value="0" checked> √(ε(1±ε)) dσ<sub>LT</sub></label>
+      <label><input type="radio" name="elecNorm" value="1"> √(2ε(1±ε)) dσ<sub>LT</sub></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Kinematics</legend>
+    <div id="vars"></div>
+    <p class="note">Fixed: one value. Range: evenly spaced points, at most 5000 in total. Points outside the physical
+      region are left out of the plot. If two variables are scanned, the second one gives one curve per value.</p>
+  </fieldset>
+
+  <div class="actions">
+    <button type="submit" id="go">Calculate</button>
+    <span id="status" role="status"></span>
+  </div>
+</form>
+
+<section id="results" hidden>
+  <div id="plots"></div>
+  <div class="actions">
+    <button type="button" id="csv">Download CSV</button>
+    <button type="button" id="toggleTable">Show table</button>
+  </div>
+  <div id="tableWrap" hidden></div>
+</section>
+</main>
+
+<footer>
+  <p>Results come from the compute API; the models are described in the papers cited above.
+     Source and documentation on GitHub.</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.0/plotly.min.js"></script>
+<script src="config.js"></script>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
