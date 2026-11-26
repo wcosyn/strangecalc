@@ -14,7 +14,7 @@ Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-26.
 | 1. Modern build, tests, CI, container | **done**, except publishing the image |
 | 2. Python interface, matplotlib plotting, validation notebook | **in progress**: module, data readers, plotting and a first notebook are merged; wheels, thread-safety and more notebook figures are open |
 | 3. Safe web calculator | planned |
-| 4. WebAssembly, no backend (optional) | much cheaper now, see below |
+| 4. WebAssembly, no backend (optional) | spike done: works, 107/107 reference cases; see below |
 | 5. Opening it up (license, DOI, packages) | planned; see also the repository layout section |
 
 Code state: phases 0 and 1 and the first part of phase 2 are on `main` (merged from the stacked branches
@@ -191,17 +191,22 @@ anyone to patch.
 ## Phase 4 (optional): Fully static, no backend
 
 Run the model **in the browser** through WebAssembly (Emscripten), so the whole site lives on GitHub Pages and
-nothing needs hosting. The blocker the roadmap used to list, the dependency on ROOT, is gone: the calculator now
-needs only GSL and the standard library, and builds as a 4 MB static binary.
+nothing needs hosting. **A time-boxed spike (see [wasm/](wasm/README.md)) shows it works and is easy:** GSL and the
+calculator compile to WebAssembly with no source changes, all 107 reference cases pass under Node, a reference case
+reproduces in headless Chrome, it is 1.25 to 1.5 times slower than native, and the download is about 350 kB. A forced
+library `exit()` ends only that instance, so one instance per request in a web worker is safe.
 
-- [ ] Build the ROOT-free core with Emscripten (GSL for WebAssembly), embed the model and data files in the
-      virtual file system
-- [ ] Replace `exit()`-style error handling with return codes or exceptions on the WASM path
-- [ ] Run it in a web worker and drive the same front-end as phase 3, so the backend becomes optional
-- [ ] Compare against the CLI on the reference cases, as for the other builds
+- [x] Spike: build the ROOT-free core with Emscripten (GSL for WebAssembly), embed the model files in the virtual file
+      system, run the reference cases (`wasm/`)
+- [ ] Understand why a calculation opens experimental-data files (`data/electro/...`) and avoid it or load them lazily
+- [ ] Return arrays from a thin embind entry point (like the Python module), or parse the printed table
+- [ ] Worker wrapper: one instance per request, chunking for progress and cancelling, errors like the API's
+- [ ] Drive the same front-end as phase 3 from the worker, so the backend becomes optional (the API can stay as an
+      alternative for non-Python scripts)
+- [ ] CI: build in the emsdk container, compare against the reference cases (Node) plus a browser smoke test, publish
 
-A cheaper alternative is **precomputed grids** served as static JSON with interpolation in the browser. That is easy
-to host, but it limits which kinematics users can ask for, so it's less attractive than live calculation.
+Estimate for the rest: 2 to 4 days. A cheaper alternative, **precomputed grids** served as static JSON with interpolation
+in the browser, is easy to host but limits which kinematics users can ask for, so it is less attractive.
 
 ## Phase 5: Opening it up
 
