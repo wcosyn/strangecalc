@@ -48,5 +48,6 @@ manylinux-aarch64-image = "manylinux_2_28"
 before-all = "yum install -y gsl-devel || dnf install -y gsl-devel"
 
 [tool.cibuildwheel.macos]
+# the Homebrew GSL bottle targets macOS 14, so the wheels do too
 before-all = "brew install gsl"
-environment = { MACOSX_DEPLOYMENT_TARGET = "13.0" }
+environment = { MACOSX_DEPLOYMENT_TARGET = "14.0" }
