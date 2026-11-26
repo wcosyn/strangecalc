@@ -32,14 +32,59 @@
   <fieldset>
     <legend>Observables</legend>
     <div id="observables"></div>
-    <p class="note" id="electroNote" hidden>These are cross sections of the <b>virtual photon</b> in the hadronic centre-of-mass frame
-      (μb/sr; no flux factor of the virtual photon is included: for Q² → 0, dσ<sub>T</sub> is the photoproduction cross section). The full
-      cross section depends on ε and on the azimuthal angle φ between the lepton and the hadron plane:
-      dσ(φ) = dσ<sub>T</sub> + ε dσ<sub>L</sub> + √(2ε(1+ε)) dσ<sub>LT</sub> cos φ + ε dσ<sub>TT</sub> cos 2φ + h √(2ε(1−ε)) dσ<sub>LT′</sub> sin φ
-      (h = beam helicity). Averaged over φ the interference terms vanish and what is left is
-      <b>dσ<sub>U</sub> = dσ<sub>T</sub> + ε dσ<sub>L</sub></b>, the unpolarized, φ-averaged cross section: it is <i>not</i> the plain sum
-      dσ<sub>T</sub> + dσ<sub>L</sub> (that is only the case for ε = 1). dσ<sub>L</sub> and dσ<sub>T</sub> do not depend on ε.
-      There is no total cross section: it would need dσ<sub>U</sub> integrated over the kaon angle, which the library does not implement.</p>
+    <div class="note" id="electroNote" hidden>
+      <p><b>What is plotted.</b> Cross sections of the <b>virtual photon</b> in the hadronic centre-of-mass frame (μb/sr), as functions of W,
+        Q² and the kaon angle. <b>None of them contains ε</b>: dσ<sub>L</sub>, dσ<sub>T</sub>, dσ<sub>TT</sub>, dσ<sub>LT</sub>, dσ<sub>LT′</sub> and
+        dσ<sub>TT′</sub> are cross sections of the response functions and do not depend on ε. ε only appears when they are combined into the
+        measurable cross section, with the prefactors of the formula below. The one combination offered is
+        <b>dσ<sub>U</sub> = dσ<sub>T</sub> + ε dσ<sub>L</sub></b>, the unpolarized, φ-averaged cross section (<i>not</i> the plain sum
+        dσ<sub>T</sub> + dσ<sub>L</sub>: that is only reached at ε = 1). There is no total cross section: it would be dσ<sub>U</sub> integrated
+        over the kaon angle, which the library does not implement.</p>
+      <details>
+        <summary>Cross-section formula and the normalization convention</summary>
+        <p>With the azimuthal angle φ between the lepton plane and the hadron plane and the beam helicity h:</p>
+        <p class="formula">dσ(φ) = dσ<sub>T</sub> + ε dσ<sub>L</sub> + √(2ε(1+ε)) dσ<sub>LT</sub> cos φ + ε dσ<sub>TT</sub> cos 2φ
+          + h √(2ε(1−ε)) dσ<sub>LT′</sub> sin φ</p>
+        <p>Averaged over φ the three interference terms vanish, which leaves dσ<sub>U</sub>. dσ<sub>TT′</sub> does not appear in the cross section;
+          it enters the polarization of the recoiling baryon for a polarized beam (below). <b>Convention 1</b> is this standard form.
+          <b>Convention 0</b> writes the same cross section with √(ε(1+ε)) in front of dσ<sub>LT</sub>, so the printed dσ<sub>LT</sub> is √2 larger:
+          dσ<sub>LT</sub><sup>(0)</sup> = √2 dσ<sub>LT</sub><sup>(1)</sup>, and likewise for dσ<sub>LT′</sub>. dσ<sub>L</sub>, dσ<sub>T</sub> and dσ<sub>TT</sub> are the same in both.</p>
+      </details>
+      <details>
+        <summary>Flux: from these cross sections to the electron cross section</summary>
+        <p>The measured electron cross section is the virtual-photon cross section times the flux of virtual photons Γ<sub>v</sub>:</p>
+        <p class="formula">d<sup>5</sup>σ / (dE<sub>e</sub>′ dΩ<sub>e</sub> dΩ<sub>K</sub>*) = Γ<sub>v</sub> · dσ(φ)/dΩ<sub>K</sub>*,
+          &nbsp; Γ<sub>v</sub> = α/(2π²) · (E<sub>e</sub>′/E<sub>e</sub>) · K/Q² · 1/(1−ε),
+          &nbsp; ε = 1/(1 + 2|q|²/Q² · tan²(θ<sub>e</sub>/2))</p>
+        <p>The library follows <b>Hand's convention</b>, K = (W² − M²)/(2M), the <i>equivalent photon energy</i>: the energy a real photon would need
+          to produce the same W (in the code: <code>equivphotonenergy = (s − M²)/(2M)</code>). It does not depend on Q², which is why dσ<sub>T</sub>
+          tends to the photoproduction cross section when Q² → 0. M is the target nucleon mass. Another convention only changes K, for instance
+          K′ = |q|<sub>lab</sub> = √(ν² + Q²) with ν = (W² − M² + Q²)/(2M) (Gilman's); since Γ<sub>v</sub> ∝ K and the product Γ<sub>v</sub> dσ is what is measured,
+          the cross sections convert as dσ<sup>(K′)</sup> = dσ<sup>(Hand)</sup> · K/K′. The flux factor is not applied to the plotted values.</p>
+      </details>
+      <details>
+        <summary>Recoil polarizations: formulas</summary>
+        <p>As implemented in the library (after Carman's tables). R are the response functions (the ones whose cross sections are plotted), θ is the
+          kaon angle in the cm frame. The superscript is the direction of the recoil
+          spin in the hadron frame (z′ along the meson momentum, y′ normal to the hadron plane); <sup>s</sup>R and <sup>c</sup>R are the sin φ and cos φ parts. x″y″z″ is the frame of the
+          electron plane.</p>
+        <p><b>The denominator σ<sub>0</sub></b> is the <b>unpolarized, φ-averaged cross section</b>, the same for every polarization:</p>
+        <p class="formula">σ<sub>0</sub> = R<sub>T</sub><sup>00</sup> + ε R<sub>L</sub><sup>00</sup> = dσ<sub>T</sub> + ε dσ<sub>L</sub> = dσ<sub>U</sub></p>
+        <p>R<sup>00</sup> are the response functions without any polarization (superscript 00: no recoil spin observed), i.e. the ones plotted as dσ<sub>T</sub> and
+          dσ<sub>L</sub>, so σ<sub>0</sub> is the observable dσ<sub>U</sub> (the constant spin-averaging normalization it carries is also in every numerator and cancels).
+          In the numerators the same response functions appear with the recoil spin projected on a direction (superscripts y′0, x′0, z′0). A polarization is therefore the
+          polarization-dependent part divided by the spin-averaged cross section, which is why it is dimensionless. <b>Every one of them depends on ε</b>,
+          through σ<sub>0</sub> in the denominator and through the weights √(ε(1±ε)) and √(1−ε²).</p>
+        <p><b>Unpolarized beam</b> (induced polarization):</p>
+        <p class="formula">P<sup>0</sup><sub>n</sub> = (R<sub>T</sub><sup>y′0</sup> + ε R<sub>L</sub><sup>y′0</sup>) / σ<sub>0</sub> &nbsp;&nbsp; (along y′)<br>
+          P<sup>0</sup><sub>y″</sub> = ½ √(ε(1+ε)) · (<sup>s</sup>R<sub>TL</sub><sup>x′0</sup> cos θ + <sup>c</sup>R<sub>TL</sub><sup>y′0</sup> + <sup>s</sup>R<sub>TL</sub><sup>z′0</sup> sin θ) / σ<sub>0</sub></p>
+        <p><b>Polarized beam</b> (helicity +1; transferred polarization, the TT′ and LT′ parts):</p>
+        <p class="formula">P′<sub>l</sub> = −√(1−ε²) R<sub>TT′</sub><sup>z′0</sup> / σ<sub>0</sub> &nbsp;&nbsp; (along the meson momentum)<br>
+          P′<sub>t</sub> = −√(1−ε²) R<sub>TT′</sub><sup>x′0</sup> / σ<sub>0</sub><br>
+          P′<sub>z″</sub> = √(1−ε²) · (−R<sub>TT′</sub><sup>x′0</sup> sin θ + R<sub>TT′</sub><sup>z′0</sup> cos θ) / σ<sub>0</sub><br>
+          P′<sub>x″</sub> = ½ √(ε(1−ε)) · (<sup>c</sup>R<sub>TL′</sub><sup>x′0</sup> cos θ − <sup>s</sup>R<sub>TL′</sub><sup>y′0</sup> + <sup>c</sup>R<sub>TL′</sub><sup>z′0</sup> sin θ) / σ<sub>0</sub></p>
+      </details>
+    </div>
     <p class="note" id="asymNote">Conventions for the asymmetries and amplitudes:
       <a id="asymRef" target="_blank" rel="noopener"></a>.</p>
     <div id="diffOptions" class="choices" hidden>
