@@ -67,6 +67,10 @@ See [reference/](reference/README.md).
 - [x] **Container:** 13 MB `FROM scratch` static image (`Dockerfile`); the ROOT variant is `Dockerfile.root` (~4 GB)
 - [x] Found and fixed along the way: stale `tests/*_ok` files (regenerated from the original library),
       `pionHighE_test` that never compiled (left out), an uninitialized return value in the kaon-capture code
+- [x] **Fixed a second portability bug that the arm64 job exposed.** On ARM Linux plain `char` is unsigned, so
+      `line_count()` in `fitting.cpp` (`char c; while ((c = getc(f)) != EOF)`) never ended: the library tests that
+      read experimental data hung. It was found by reproducing the hang on x86 with `-funsigned-char` and
+      interrupting the process under gdb. A permanent `unsigned char` CI job keeps it fixed, and every ctest run now has a 300 s timeout.
 - [x] **Fixed a latent floating-point bug that CI exposed.** The ROOT-free CI jobs failed on 10 `rpr-2007` iso-3
       photoproduction cases (up to a factor two at high energy) while everything passed locally. Cause: the
       compiler on the GitHub runners generated fused multiply-add code (`vmovsd`/FMA), which changes rounding;

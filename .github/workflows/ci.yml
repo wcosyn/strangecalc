@@ -53,6 +53,10 @@ jobs:
           - name: x86-64-v3 (FMA)
             runner: ubuntu-latest
             flags: "-DCMAKE_CXX_FLAGS=-march=x86-64-v3"
+          # plain char is unsigned on ARM: "char c = getc(f); c != EOF" never ends there. Catch it on x86 too.
+          - name: unsigned char
+            runner: ubuntu-latest
+            flags: "-DCMAKE_CXX_FLAGS=-funsigned-char"
           # arm64 compilers fuse multiply-adds by default (relevant for Python wheels on Apple silicon and Linux arm)
           - name: arm64
             runner: ubuntu-24.04-arm
@@ -93,7 +97,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.9", "3.12", "3.14"]
+        python: ["3.10", "3.12", "3.14"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

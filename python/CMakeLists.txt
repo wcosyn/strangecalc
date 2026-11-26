@@ -2,7 +2,7 @@
 if(STRANGECALC_WITH_ROOT)
   message(FATAL_ERROR "The Python module needs -DSTRANGECALC_WITH_ROOT=OFF")
 endif()
-find_package(Python 3.9 REQUIRED COMPONENTS Interpreter Development.Module)
+find_package(Python 3.10 REQUIRED COMPONENTS Interpreter Development.Module)
 find_package(pybind11 CONFIG REQUIRED)
 
 set(SITE ${CMAKE_SOURCE_DIR}/website/strangecalc-site)
