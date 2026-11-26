@@ -136,15 +136,18 @@ else()
 endif()
 
 # ---- command line programs ----------------------------------------------------------------
-add_executable(strangecalc src/strangecalc.cpp)
-target_link_libraries(strangecalc PRIVATE Strangecalc)
+# The target must not differ from the library target "Strangecalc" only by case (Windows and macOS file systems
+# are case-insensitive, and Visual Studio then sees a project depending on itself); the program keeps its name.
+add_executable(strangecalc_cli src/strangecalc.cpp)
+set_target_properties(strangecalc_cli PROPERTIES OUTPUT_NAME strangecalc)
+target_link_libraries(strangecalc_cli PRIVATE Strangecalc)
 
 configure_file(strangeweb/strangeweb.cpp.in "${CMAKE_CURRENT_BINARY_DIR}/generated/strangeweb.cpp" @ONLY)
 add_executable(strangeweb "${CMAKE_CURRENT_BINARY_DIR}/generated/strangeweb.cpp")
 target_link_libraries(strangeweb PRIVATE Strangecalc)
 
 # ---- install ------------------------------------------------------------------------------
-install(TARGETS Strangecalc strangecalc strangeweb
+install(TARGETS Strangecalc strangecalc_cli strangeweb
   EXPORT StrangecalcTargets
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}

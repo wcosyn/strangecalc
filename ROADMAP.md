@@ -4,7 +4,7 @@ Goal: a maintained, buildable code base, a Python interface with modern plotting
 the RPR and VR models that is cheap and safe to host. Ideally it runs from GitHub with as little server
 administration as possible.
 
-Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-25.
+Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-26.
 
 ## Where we are
 
@@ -15,7 +15,7 @@ Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-25.
 | 2. Python interface, matplotlib plotting, validation notebook | **in progress**: module, data readers, plotting and a first notebook are merged; wheels, thread-safety and more notebook figures are open |
 | 3. Safe web calculator | planned |
 | 4. WebAssembly, no backend (optional) | much cheaper now, see below |
-| 5. Opening it up (license, DOI, packages) | planned |
+| 5. Opening it up (license, DOI, packages) | planned; see also the repository layout section |
 
 Code state: phases 0 and 1 and the first part of phase 2 are on `main` (merged from the stacked branches
 `phase1-modern-build` → `spike-no-root` → `rootless-core` → `python-interface` in pull request #1). All 11 CI jobs
@@ -83,6 +83,13 @@ See [reference/](reference/README.md).
       x87 extended precision and at `-O0` (all agree with the reference once fixed)
 - [x] CI guards against this class of bug: ROOT-free builds with `-march=x86-64-v3` (FMA) and on arm64 (which
       fuses multiply-adds by default), next to dynamic and static
+- [x] **Two more bugs found by the wheel builds.** (1) `fitting.cpp` read the 3-character nicknames of the `varinfo` file
+      (`N11`) into `char tmpnickname[3]`, a one-byte overflow that happened to be harmless on Linux but made the first model
+      load fail on macOS ("No matching coupl.iso.# and varinfo files"). (2) The CLI target `strangecalc` and the library
+      target `Strangecalc` differed only by case, which Visual Studio reads as a project depending on itself (renamed to
+      `strangecalc_cli`, same program name). Windows also needed the variable-length arrays and the stdout redirect made
+      portable. A sanitizer CI job would likely find more of this kind (a local ASan run of the whole test suite was too
+      slow to finish)
 - [x] Merge the branches to `main` (pull request #1)
 - [ ] Publish the image to `ghcr.io` from CI
 - [ ] Silence or fix the remaining compiler warnings (mostly unchecked `fscanf`/`fgets` results)
@@ -106,22 +113,22 @@ layer on the ROOT-free core and do all plotting with matplotlib (Plotly in the b
       pure-background and normalization options of the old calculator, returning arrays or pandas DataFrames
 - [x] Validate inputs (models, channels, observables, kinematic variables) in Python and raise `ValueError` instead of reaching `exit(1)`
       (the C++ code calls `error_exit`, which would kill the interpreter, so every call is checked first; the same whitelist can serve the web API)
-- [ ] Check thread-safety (the library has global and static state). For now the GIL is never released, so calls are serialised; document it, and decide whether multiprocessing is the supported way to parallelise
+- [x] Thread-safety: the library has global and static state, so the GIL is never released and calls are serialised; `multiprocessing` is the supported way to parallelise (documented in `python/README.md`)
 - [x] Bundle `share/` in the wheel (models and the text datasets, not the ROOT files); `STRANGECALC_DATA` defaults to the packaged copy
 - [x] pytest suite (`python/tests`, 133 tests) that replays `reference/manifest.tsv` through the Python API and compares with the same
       tolerances as the CTest cases, so Python, CLI and the original binary are all pinned to one another
-- [ ] Wheels for Linux, macOS and Windows with `cibuildwheel` (static GSL), tested in CI; publish later (phase 5)
+- [x] Wheels with `cibuildwheel` for Linux (x86-64, arm64), macOS (Intel verified in CI; Apple silicon is wired up but the runner is not available to a private repository, so unverified) and Windows (x86-64, MSVC, GSL from vcpkg, DLLs bundled by delvewheel), CPython 3.10 to 3.14, the pytest suite run against each wheel (`.github/workflows/wheels.yml`). Linux builds use manylinux_2_28 (GSL 2.x). macOS wheels need macOS 14 or newer (the Homebrew GSL bottle's target). Publish later (phase 5)
 
 ### Experimental data in Python
 
 - [x] Reader for the experimental datasets (`strangecalc.data`: `catalogue(iso)`, `load(iso, id)`, `Dataset.to_frame()`). It calls the library's own C importers, the same ones `TDataset` used, so the numbers are exactly what the fits saw, and no ROOT or `uproot` is needed. All 8 channels with data load (the original menu's dataset 129 of channels 1 and 2 selects no file and is skipped)
-- [ ] Attach the paper reference (journal, arXiv id) from each file's header to the `Dataset`; today it carries the catalogue description and the file name
+- [x] Attach the paper reference to the `Dataset` (`Dataset.reference`, best effort: the headers have no common format, so 101 of 155 datasets yield an arXiv id or journal citation; the rest still need it added by hand with the authors)
 - [x] Per-dataset χ² of the model against the data (`Dataset.predict(model)`, `Dataset.chi2(model)`). It is a plain χ² on the published errors; the C++ `ChiSquared` (ROOT layer, with its polarization weighting) is not reproduced yet
 
 ### Plotting
 
 - [x] `strangecalc.plot` helpers on matplotlib: `curve` (model) and `data` (points with error bars) on the same axes
-- [ ] Citation in the legend and LaTeX labels for every observable (only cross sections are labelled so far)
+- [x] Citation in the legend (`plot.data(..., cite=True)`) and LaTeX labels for every observable
 - [ ] Retire ROOT plotting from the public interface: keep `MakeGraph`/`strangeViewer` only in the ROOT build,
       unmaintained, and decide whether to archive `strangecalc-viewer` (phase 5)
 
@@ -150,17 +157,24 @@ A physics sanity check on top of the numerical regression tests: the regression 
 
 Split the site into a **static front-end** and a **tiny compute API**:
 
-- [ ] **API:** a small service (FastAPI) built on the Phase 2 Python package, in its own image (`python:slim` plus
-      the wheel; the scratch image stays the CLI). It:
-  - validates every parameter against a whitelist and numeric ranges (models, iso channels, observables,
-    kinematic variables)
+- [x] **API:** `api/` (FastAPI) on the Phase 2 Python package, with its own image (`Dockerfile.api`, `python:slim`
+      plus the wheel; the scratch image stays the CLI). `GET /models`, `GET /health`, `POST /calculate` (JSON, or
+      CSV with `?format=csv`). It:
+  - validates every parameter against a whitelist and numeric ranges (pydantic schema + model catalogue)
   - never builds a shell command; it calls the library directly
-  - enforces limits on the number of points, a timeout and rate limiting, and returns JSON (and CSV)
-- [ ] **Front-end:** port the existing form (`index.html`, `HTMLfunctions.js`) and host it on **GitHub Pages**:
-  - [ ] plot results in the browser (Plotly) instead of only a `<pre>` table
-  - [ ] CSV download
-  - [ ] cite the papers for each model
-- [ ] Deploy both automatically from GitHub Actions
+  - runs each calculation in a worker process, because the library keeps global state and calls `exit()` on some
+    errors: a hung calculation is killed after a timeout (504), a crash gives a clean 400
+  - limits: 5000 grid points and 12 observables per request, a timeout (`STRANGECALC_TIMEOUT`), and a per-client
+    rate limit held in memory (`STRANGECALC_RATE`). Behind a proxy that is per instance only, so put a real limit
+    in front of a public deployment
+  - 20 tests in `api/tests`, a `api` CI job that also builds the image and calls it
+- [x] **Front-end:** `web/`, a static page (plain JS, Plotly) replacing the old form; see `web/README.md`
+  - [x] plot results in the browser (Plotly): one plot per observable, one curve per value of a second scanned variable
+  - [x] CSV download, and a table
+  - [x] cite the papers for each model (links from the old page, plus the asymmetry conventions paper)
+  - not carried over: list domains, synchronized lists, step size (range = number of steps only)
+- [ ] Deploy both automatically from GitHub Actions: `.github/workflows/pages.yml` publishes `web/` (needs the
+      repository variable `STRANGECALC_API_URL` and Pages enabled); the API still needs a host and a deploy step
 - [ ] Retire the old PHP: keep it in `website/` only as history, never deploy it
 
 Hosting options for the API container, easiest first:
@@ -203,6 +217,29 @@ to host, but it limits which kinematics users can ask for, so it's less attracti
       plotting replaces it
 - [ ] If the `ssftrac.ugent.be` svn repository was backed up at UGent, restore the history with `git svn` /
       `svn2git` (nice to have, not essential)
+
+## Repository layout: a minimal public repo and a full one (planned, not started)
+
+The public release should hold only the calculator; the fitting machinery lives in a separate full version.
+
+- **`strangecalc` (public, primary):** ROOT-free core, CLI, Python package, compute API, web front-end, wheels, the 107
+  reference cases, models and text data. Releases, PyPI, the Docker images and GitHub Pages all belong here.
+- **`strangecalc-full` (separate repository, not a GitHub fork):** a downstream of `strangecalc` that adds a `fitting/`
+  directory (ROOT layer, `ChiSquared`, fitting, `strangecalc-viewer`, the `.root` data builders and aggregates, ROOT CI,
+  `Dockerfile.root`). Its `main` is the public `main` plus `fitting/`; it follows with `git merge upstream/main`, which
+  should not conflict because `fitting/` is disjoint. Development and contributions happen only in `strangecalc`.
+- Rejected: long-lived branches in one repository (the two content sets diverge, users land on the wrong default) and a
+  GitHub fork (a fork of a public repository cannot be private, and it implies contributing back).
+
+Steps:
+
+- [ ] Refactor in this repository: move everything ROOT-only out of `strangecalc-wrapper/src` into `fitting/`, enabled
+      by a CMake option that the full repository turns on; the ROOT-free and ROOT CI jobs keep both layouts honest
+- [ ] Decide what goes where in detail (the `.root` aggregates and their builders, `strangecalc-viewer`, `Dockerfile.root`,
+      `initial_plan.txt`, the legacy `website/` PHP, `legacy-deploy`)
+- [ ] Create the public repository from this one (only the history of the shipped paths if the history should be trimmed),
+      after the phase 5 licence and authors steps
+- [ ] Create `strangecalc-full` with `strangecalc` as its `upstream` remote and move the ROOT CI there
 
 ## Open questions for you
 

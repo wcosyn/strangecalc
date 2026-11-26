@@ -1,4 +1,5 @@
-import matplotlib
+import pytest
+matplotlib = pytest.importorskip("matplotlib")
 matplotlib.use("Agg")
 import numpy as np
 
@@ -12,3 +13,16 @@ def test_curve_and_data(tmp_path):
     plot.data(sc.data.load(1, 102), "wlab", ax=ax)
     ax.figure.savefig(tmp_path / "totcs.png")
     assert (tmp_path / "totcs.png").stat().st_size > 1000
+
+
+def test_every_observable_has_a_label():
+    for obs in sc.model.OBSERVABLES["photo"] + sc.model.OBSERVABLES["electro"]:
+        assert plot._ylabel(obs, "Omega")
+    assert plot._ylabel("S", "Omega") == r"$\Sigma$"
+    assert "dt" in plot._ylabel("diff_l", "t")
+
+
+def test_citation_in_legend():
+    ds = sc.data.load(1, 102)
+    ax = plot.data(ds, "wlab", cite=True)
+    assert "Phys. Lett. B 445" in ax.get_legend_handles_labels()[1][0]

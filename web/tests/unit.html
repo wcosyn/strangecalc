@@ -1,0 +1,79 @@
+<!DOCTYPE html><meta charset="utf-8"><title>unit tests</title>
+<body><pre id="out"></pre>
+<script src="../calc.js"></script>
+<script>
+const SC = window.StrangeCalc, results = [];
+function test(name, fn) { try { fn(); results.push("PASS " + name); } catch (e) { results.push("FAIL " + name + ": " + e.message); } }
+function eq(a, b) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(JSON.stringify(a) + " != " + JSON.stringify(b)); }
+function throws(fn, re) { try { fn(); } catch (e) { if (!re.test(e.message)) throw new Error("wrong message: " + e.message); return; } throw new Error("did not throw"); }
+
+const base = () => ({ reaction: "photo", iso: 1, model: "rpr-2011", pureBackground: false, observables: ["totcs"],
+  angDiff: "Omega", elecNorm: "0",
+  energy: { name: "wlab", mode: "range", min: "1", max: "2", steps: "5" },
+  angle: { name: "costhkcm", mode: "fixed", value: "0" }, q2: { mode: "fixed", value: "0.5" },
+  lepton: { name: "epsilon", value: "0.5" } });
+
+test("totcs request has no angle", () => {
+  const r = SC.buildRequest(base());
+  eq(r.angle, undefined); eq(r.energy, { name: "wlab", value: { min: 1, max: 2, steps: 5 } }); eq(r.iso, 1);
+});
+test("differential request carries the angle", () => {
+  const f = base(); f.observables = ["diffcs"];
+  eq(SC.buildRequest(f).angle, { name: "costhkcm", value: 0 });
+});
+test("range with one step collapses to a fixed value", () => {
+  const f = base(); f.energy.steps = "1"; eq(SC.buildRequest(f).energy.value, 1);
+});
+test("electro request has Q2 and the lepton variable only when needed", () => {
+  const f = base(); f.reaction = "electro"; f.observables = ["diffcs"];
+  let r = SC.buildRequest(f); eq(r.qsquared, 0.5); eq(r.epsilon, undefined);
+  f.observables = ["diff_tl_epol"]; r = SC.buildRequest(f); eq(r.epsilon, 0.5);
+  f.lepton = { name: "beam_energy", value: "5.5" }; r = SC.buildRequest(f); eq([r.beam_energy, r.epsilon], [5.5, undefined]);
+});
+test("bad input gives readable errors", () => {
+  let f = base(); f.observables = []; throws(() => SC.buildRequest(f), /at least one/);
+  f = base(); f.energy.min = ""; throws(() => SC.buildRequest(f), /initial value/);
+  f = base(); f.energy.max = "0.5"; throws(() => SC.buildRequest(f), /must not be smaller/);
+  f = base(); f.energy.steps = "2.5"; throws(() => SC.buildRequest(f), /number of steps/);
+  f = base(); f.energy = { name: "w", mode: "fixed", value: "abc" }; throws(() => SC.buildRequest(f), /Invalid value/);
+});
+test("gridSize", () => {
+  const f = base(); f.observables = ["diffcs"]; f.angle = { name: "t", mode: "range", min: "-1", max: "0", steps: "10" };
+  eq(SC.gridSize(SC.buildRequest(f)), 50);
+});
+const result = { columns: ["wlab", "costhkcm", "qsquared", "diffcs"],
+  rows: [[1, -1, 0, null], [1, 1, 0, 2], [2, -1, 0, 3], [2, 1, 0, 4]] };
+const req = { observables: ["diffcs"], energy: { name: "wlab" }, angle: { name: "costhkcm" } };
+test("panels split by the second scanned variable, null kept as a gap", () => {
+  const p = SC.panels(result, req);
+  eq(p.xcol, "wlab"); eq(p.panels.length, 1); eq(p.panels[0].series.length, 2);
+  eq(p.panels[0].series[0], { name: "costhkcm=-1", x: [1, 2], y: [null, 3] });
+});
+test("only one scanned variable gives a single unnamed series", () => {
+  const r = { columns: ["wlab", "qsquared", "totcs"], rows: [[1, 0, 5], [2, 0, 6]] };
+  const p = SC.panels(r, { observables: ["totcs"], energy: { name: "wlab" } });
+  eq(p.panels[0].series, [{ name: "", x: [1, 2], y: [5, 6] }]);
+});
+test("nothing scanned", () => {
+  const r = { columns: ["wlab", "qsquared", "totcs"], rows: [[1, 0, 5]] };
+  eq(SC.panels(r, { observables: ["totcs"], energy: { name: "wlab" } }).xcol, null);
+});
+test("csv", () => eq(SC.toCSV({ columns: ["a", "b"], rows: [[1, null], [2, 3]] }), "a,b\n1,\n2,3\n"));
+test("labels", () => {
+  eq(SC.label("totcs", "Omega"), "σ (μb)"); eq(SC.label("diffcs", "t"), "dσ/dt (μb/GeV²)");
+  eq(SC.label("diff_tl_epol", "Omega"), "dσ<sub>LT′</sub>/dΩ"); eq(SC.label("nope", "Omega"), "nope");
+});
+test("every observable of the API is offered by the page", () => {
+  // names the API accepts (python/strangecalc/model.py)
+  const photo = ["totcs","diffcs","S","T","P","E","F","G","H","C_x","C_z","O_x","O_z","C_xp","C_zp","O_xp","O_zp",
+    "T_x","T_z","L_x","L_z","T_xp","T_zp","L_xp","L_zp"];
+  const have = new Set(SC.OBSERVABLES.photo.flatMap(([, i]) => i.map(([n]) => n)));
+  photo.forEach((n) => { if (!have.has(n)) throw new Error("missing " + n); });
+});
+test("error messages", () => {
+  eq(SC.errorMessage(429, null).includes("Too many"), true);
+  eq(SC.errorMessage(422, { detail: "unknown model 'x'" }), "unknown model 'x'");
+  eq(SC.errorMessage(422, { detail: [{ loc: ["body", "energy", "value"], msg: "bad" }] }), "energy.value: bad");
+});
+document.getElementById("out").textContent = results.join("\n") + "\nSUMMARY " + results.filter((r) => r.startsWith("FAIL")).length + " failed of " + results.length;
+</script>
