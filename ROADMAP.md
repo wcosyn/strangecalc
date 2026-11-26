@@ -265,7 +265,10 @@ wrong move shows up), then `fit_driver.cpp`, `simanneal.cpp`, `strangecalc.cpp` 
 
 Steps (each its own pull request, verified with the ROOT-free and the ROOT builds):
 
-- [ ] 1. Split `fitting.cpp` into `observables.cpp`, `dataset_import.cpp`, `chisquared.cpp` and `fit_driver.cpp`; no code changes
+- [x] 1. Split `fitting.cpp` into `observables.cpp` (3,280 lines), `dataset_import.cpp` (5,690), `chisquared.cpp` (883) and
+      `fit_driver.cpp` (688); no code changes (every non-blank line of the original is in exactly one new file; the only
+      additions are the private header `fitting_internal.h` with the shared struct and one declaration). 123/123 tests with and
+      without ROOT, 136 Python tests
 - [ ] 2. Move the fit driver (`fit_driver.cpp`, `simanneal.cpp`, `strangecalc.cpp`) and the ROOT layer (`TDataset`, `TGridded`,
       `TAveragedObservable`, `TMultiModel`, dictionary, `.root` files and builders, `strangecalc-viewer`, `Dockerfile.root`)
       into `fitting/`, enabled by a CMake option (the ROOT-free library no longer compiles them)

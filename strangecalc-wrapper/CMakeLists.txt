@@ -64,7 +64,7 @@ set(STRANGECALC_SOURCES
   TMatrixElement.cpp TMatrixElementOld.cpp TMatrixElementCGLN.cpp
   TCalculateCGLNCoeff.cpp TCalculateCGLNMatrix.cpp TCalculateConsistentCoeff.cpp
   TCurrent.cpp TCalculateDiagram.cpp TensorRank2.cpp TensorRank3.cpp TensorRank4.cpp
-  TCGLNDiagnostic.cpp BetaIncomplete.cpp numtoa.cpp fitting.cpp io_specific.cpp
+  TCGLNDiagnostic.cpp BetaIncomplete.cpp numtoa.cpp observables.cpp dataset_import.cpp chisquared.cpp fit_driver.cpp io_specific.cpp
   strange_func.cpp simanneal.cpp calcMatrixElement.cpp
   FormFactorParametrization.cpp FormFactorSpecification.cpp TStrangeCalc.cc
   TKinematics.cpp TStrangeModel.cpp TCalcInfo.cpp TMultiModel.cpp)
