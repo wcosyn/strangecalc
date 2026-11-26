@@ -95,6 +95,16 @@ See [reference/](reference/README.md).
       real bug, a stack buffer overflow in the Regge-phase reader of the VR-2014 setup (`char phases[3]` for strings like
       `0,1`), fixed; nothing else in the paths the tests exercise (0 valgrind errors, 0 ASan/UBSan reports). The recipe is
       `tools/run-sanitizers.sh` and a `sanitizers` CI job. Not covered: code no test runs (kaon capture, the ROOT layer)
+- [x] **Bounded the fixed-size string buffers** (about 700 `strcpy`/`strcat` calls and 198 `scanf` reads). Three layers, each
+      measured rather than assumed: (1) every `%s` of a checked read now has a width derived from its destination array (the
+      100-byte `dump` buffer overflowed on any 100-character token; ten shipped data files contain a 142-dash line that the
+      importers happen never to read into it), and all 155 datasets load byte-identically before and after; (2) the folders that
+      enter from outside (`STRANGECALC_DATA`, a model file, a stored ROOT model) are limited to 2048 characters with a clear
+      error (`bounded_path.h`), which makes the 63 `strcpy(filename, folder); strcat(...)` chains provably fit (worst case 525
+      appended bytes); (3) the kinematics format string, which went into a 100-byte heap buffer unchecked, is checked. The other
+      copies are literals into fields that fit (all 67 `observable[15]` and 28 `nickname[4]` literals checked). Tests: a unit test
+      of the limits (`wrapper/BoundedPath`) and a Python test for the format string. Not converted: the `strcpy`/`strcat` chains
+      themselves (safe by the folder limit, noted in `bounded_path.h`)
 - [x] Merge the branches to `main` (pull request #1)
 - [ ] Publish the image to `ghcr.io` from CI
 - [x] The 339 unchecked `fscanf`/`fgets` results now go through `checked_io.h` (`SC_FSCANF`, `SC_FGETS`): the return value is

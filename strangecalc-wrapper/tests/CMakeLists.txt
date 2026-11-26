@@ -1,6 +1,6 @@
 # Test programs (formerly tests/setup_files/Makefile.am check_PROGRAMS)
 set(SETUP ${CMAKE_CURRENT_SOURCE_DIR}/setup_files)
-set(TEST_PROGRAMS Lagrangian_test CGLN_test GaugeInvariance_test Speed_test CCBoundaries Observable_test)
+set(TEST_PROGRAMS Lagrangian_test CGLN_test GaugeInvariance_test Speed_test CCBoundaries Observable_test BoundedPath_test)
 # these two test ROOT file I/O of the models
 if(STRANGECALC_WITH_ROOT)
   list(APPEND TEST_PROGRAMS TStrangeModel_test CreateTStrangeModel)
@@ -11,6 +11,10 @@ foreach(prog ${TEST_PROGRAMS})
 endforeach()
 add_executable(testTStrangeCalc setup_files/testTStrangeCalc.cc)
 target_link_libraries(testTStrangeCalc PRIVATE Strangecalc)
+
+# unit test of the folder limits (exit code 0 = pass)
+add_test(NAME wrapper/BoundedPath COMMAND BoundedPath_test)
+set_tests_properties(wrapper/BoundedPath PROPERTIES LABELS "wrapper")
 
 # pionHighE_test.cpp is NOT built: it calls nucleonEMFF() and pionFF(), which exist nowhere in the
 # library (also not in the original server sources), so it could never compile.

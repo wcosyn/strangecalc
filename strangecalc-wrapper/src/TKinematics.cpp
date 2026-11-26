@@ -671,6 +671,11 @@ void TKinematics::ReadFormatString(const TString format)
   fVar.resize( fNVars );
 
   // Put format string in member and in temporary *char.
+  if(format.Length() >= 100)
+    {
+      std::cerr << "ERROR in TKinematics::ReadFormatString: the format string is too long (the limit is 99 characters).\n";
+      exit(1);
+    }
   std::strcpy(fFormat,format);
   
   // Loop over all tokens

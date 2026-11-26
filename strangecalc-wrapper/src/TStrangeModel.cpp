@@ -19,6 +19,7 @@
  *
  */
 
+#include "bounded_path.h"
 #ifdef _WIN32
 #include <io.h>
 #define SC_DUP _dup
@@ -936,6 +937,8 @@ void TStrangeModel::Streamer(TBuffer& R__b, Observable& obs, Version_t R__v)
     R__b.ReadFastArray( obs.inFolder, MAX_LOCATION_STRING );
     R__b.ReadFastArray( obs.outFolder, MAX_LOCATION_STRING );
     R__b.ReadFastArray( obs.dataFolder, MAX_LOCATION_STRING );
+    if(!folder_ok(obs.inFolder) || !folder_ok(obs.outFolder) || !folder_ok(obs.dataFolder))
+      error_exit("A folder in the stored model is too long or not terminated.\n");
     if(R__v>=3)
       R__b.ReadFastArray( obs.modelType, MAX_LOCATION_STRING );
   } else {
@@ -1516,7 +1519,8 @@ double TStrangeModel::ChiSquared(const TString& isospins, const TString& dataset
   // To be able to do this, we need to declare the C-struct Observable
   // defined in Structures.h
   Observable observ = {0};
-  std::strcpy(observ.dataFolder,TDataset::GetDataFolder());
+  if(!store_folder(observ.dataFolder, TDataset::GetDataFolder()))
+    error_exit("The data folder is too long (the limit is 2048 characters).\n");
   short dummy;
 
   // Parse the list of isospin channels

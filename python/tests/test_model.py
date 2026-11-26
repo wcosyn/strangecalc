@@ -85,3 +85,14 @@ def test_bad_model():
         sc.Model("rpr-2011", 2)
     with pytest.raises(ValueError):
         sc.Model("rpr-2011", 7)
+
+
+def test_overlong_kinematics_format_is_refused_not_overflowed():
+    """TKinematics keeps the format string in a 100-byte buffer: a longer one must give a clean error exit, not a heap overflow."""
+    import subprocess, sys
+    code = ("import numpy as np, strangecalc as sc; from strangecalc import _core;"
+            "m = sc.model.Model('rpr-2011', 1)._core; a = np.array([1500.0]);"
+            "m.calculate('wlab:costhkcm:qsquared' + ':x' * 60, a, a, a, 'totcs', False, True, 0, a * np.nan, a * np.nan)")
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 1, (r.returncode, r.stderr[-300:])          # exit(1), not a crash (negative) and not success
+    assert "format string is too long" in r.stderr

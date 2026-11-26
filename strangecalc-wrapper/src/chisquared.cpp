@@ -83,7 +83,7 @@ int get_variable_info(Varinfo varinfo[], Class particles[],
   SC_FGETS(line, BUFFER_SIZE, ifp);
 
   // Read the class label
-  SC_FSCANF(ifp, "%s", classlabel);
+  SC_FSCANF(ifp, "%6s", classlabel);
 
   /* Scroll the varinfo file until all info is stored */
   while(strcmp(classlabel, "cutoff"))
@@ -108,7 +108,7 @@ int get_variable_info(Varinfo varinfo[], Class particles[],
 		  
 		for(k = 0; k < nr_par; k++)
 		  {
-		    SC_FSCANF(ifp, "%s", ans);
+		    SC_FSCANF(ifp, "%3s", ans);
 		    // fixed parameter
 		    if(!strcmp(ans, "x"))
 		      varinfo[i].partic[j][k].var = 0;
@@ -152,7 +152,7 @@ int get_variable_info(Varinfo varinfo[], Class particles[],
       else
 	error_exit("No matching \"coupl.iso.#\" and \"varinfo\" files!\n");
 
-      SC_FSCANF(ifp, "%s", classlabel);
+      SC_FSCANF(ifp, "%6s", classlabel);
     }
 
   /* 
@@ -167,10 +167,10 @@ int get_variable_info(Varinfo varinfo[], Class particles[],
 
       // dump "cutoff" (only second time)
       if(k != 0)
-	SC_FSCANF(ifp, "%s", dump);
+	SC_FSCANF(ifp, "%99s", dump);
       
       // dump "born:" or "res:"
-      SC_FSCANF(ifp, "%s%s", dump, ans);
+      SC_FSCANF(ifp, "%99s%3s", dump, ans);
   	  
 
       // fixed parameter
