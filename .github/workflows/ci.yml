@@ -206,3 +206,18 @@ jobs:
         with:
           name: strangecalc-wasm
           path: wasm/work/build-web/wasm/strangecalc.*
+
+  sanitizers:
+    name: Sanitizers (ASan + UBSan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build tools
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends libgsl-dev ninja-build
+          pip install pybind11 numpy pytest
+      - name: Python test suite (all models, all dataset importers, the 107 reference cases) under AddressSanitizer and UBSan
+        run: tools/run-sanitizers.sh

@@ -249,7 +249,7 @@ int import_baseclass_particles(Class particles[], Observable* observ,
 	{
 	  int Nclasses = 6;
 	  short phase1, phase2, Nphases;
-	  char phases[3];
+	  char phases[4];   // up to "x,y" and the terminator
 	  
 	  int classindex[] = 
 	    {1,   // t-channel Born exchange
@@ -270,7 +270,7 @@ int import_baseclass_particles(Class particles[], Observable* observ,
 			 "constant (0)",
 			 "rotating (1)",
 			 "non-degenerate (2)");
-		  fscanf(ifp2,"%s",phases);
+		  fscanf(ifp2,"%3s",phases);
 		  fprintf(ofp,"%s\n",phases);
 		  
 		  Nphases = (phases[1] == ',' ? 2 : 1);

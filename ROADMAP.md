@@ -90,6 +90,11 @@ See [reference/](reference/README.md).
       `strangecalc_cli`, same program name). Windows also needed the variable-length arrays and the stdout redirect made
       portable. A sanitizer CI job would likely find more of this kind (a local ASan run of the whole test suite was too
       slow to finish)
+- [x] **A sanitizer pass found a third buffer overflow.** The Python test suite (all model channels, the importers of all 155
+      datasets, the 107 reference cases) under AddressSanitizer and UBSan, and the 107 reference cases under valgrind: one
+      real bug, a stack buffer overflow in the Regge-phase reader of the VR-2014 setup (`char phases[3]` for strings like
+      `0,1`), fixed; nothing else in the paths the tests exercise (0 valgrind errors, 0 ASan/UBSan reports). The recipe is
+      `tools/run-sanitizers.sh` and a `sanitizers` CI job. Not covered: code no test runs (kaon capture, the ROOT layer)
 - [x] Merge the branches to `main` (pull request #1)
 - [ ] Publish the image to `ghcr.io` from CI
 - [ ] Silence or fix the remaining compiler warnings (mostly unchecked `fscanf`/`fgets` results)
