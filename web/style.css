@@ -41,3 +41,7 @@ footer { padding-bottom: 32px; font-size: .85rem; }
 .stack label { display: block; margin: 4px 0; }
 .stack input { margin-right: 6px; }
 .hl { color: var(--err); font-weight: 700; }
+.formula { margin: .35rem 0 .35rem 1rem; font-family: ui-serif, Georgia, "Times New Roman", serif; }
+details.note, #electroNote details { margin: .5rem 0; }
+#electroNote summary { cursor: pointer; font-weight: 600; color: var(--fg); }
+#electroNote code { font-size: .85em; }

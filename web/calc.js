@@ -91,8 +91,9 @@
 
   const DIFFERENTIAL = new Set(["diffcs", "diff_l", "diff_t", "diff_t+l", "diff_tl_unpol", "diff_tt_unpol",
     "diff_tl_epol", "diff_tt_epol"]);
-  const NEEDS_LEPTON = new Set(["diff_t+l", "diff_tl_epol", "diff_tt_epol", "induced_pol_y", "induced_pol_n",
-    "transf_pol_x", "transf_pol_z", "transf_pol_l", "transf_pol_t"]);
+  // The observables that depend on epsilon: dsigma_U = sigma_T + eps sigma_L and the six recoil polarizations (their weights contain
+  // eps). sigma_L, sigma_T, sigma_LT, sigma_TT, sigma_LT' and sigma_TT' do not (python/tests/test_model.py checks both lists).
+  const NEEDS_LEPTON = new Set(["diff_t+l", "induced_pol_y", "induced_pol_n", "transf_pol_x", "transf_pol_z", "transf_pol_l", "transf_pol_t"]);
   const NORMALIZED = new Set(["diff_tl_unpol", "diff_tl_epol"]);
 
   function label(observable, angDiff) {

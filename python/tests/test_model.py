@@ -154,3 +154,55 @@ def test_electro_transverse_cross_section_tends_to_the_photoproduction_cross_sec
     e = _electro().observable("diff_t", w=1.8, costhkcm=0.3, qsquared=1e-5)
     p = sc.Model("rpr-2011", 1).observable("diffcs", w=1.8, costhkcm=0.3)
     assert e == pytest.approx(p, rel=1e-4)
+
+
+# ---- what depends on epsilon in electroproduction (documented on the web page; the structure below is what the library computes) ----
+_EPS_FREE = ["diff_l", "diff_t", "diff_tl_unpol", "diff_tt_unpol", "diff_tl_epol", "diff_tt_epol"]
+_EPS_DEPENDENT = ["diff_t+l", "induced_pol_y", "induced_pol_n", "transf_pol_x", "transf_pol_z", "transf_pol_l", "transf_pol_t"]
+
+
+def test_the_catalogue_lists_exactly_these_electroproduction_observables():
+    assert sorted(_EPS_FREE + _EPS_DEPENDENT) == sorted(sc.model.OBSERVABLES["electro"])
+
+
+@pytest.mark.parametrize("observable", _EPS_FREE)
+def test_the_cross_sections_do_not_contain_epsilon(observable):
+    """sigma_L, sigma_T, sigma_LT, sigma_TT, sigma_LT' and sigma_TT' are response-function cross sections: no epsilon factor."""
+    m = _electro()
+    pt = dict(w=1.8, costhkcm=0.3, qsquared=0.5)
+    base = m.observable(observable, **pt)
+    for eps in (0.1, 0.6, 0.95):
+        assert m.observable(observable, epsilon=eps, **pt) == base
+    assert m.observable(observable, beam_energy=5.5, **pt) == base
+
+
+@pytest.mark.parametrize("model,iso", [("rpr-2011", 1), ("VR-2014", 8)])
+def test_the_recoil_polarizations_have_the_documented_epsilon_structure(model, iso):
+    """P * sigma_U divided by its weight must not depend on epsilon (the weights are shown on the page), and P_n * sigma_U is linear in eps."""
+    import numpy as np
+    m = sc.Model(model, iso, reaction="electro")
+    pt = dict(w=1.8, costhkcm=0.3, qsquared=0.5)
+    eps = np.array([0.15, 0.4, 0.7, 0.95])
+    U = np.array([m.observable("diff_t+l", epsilon=e, **pt) for e in eps])
+    P = lambda o: np.array([m.observable(o, epsilon=e, **pt) for e in eps])
+    weights = {"transf_pol_l": np.sqrt(1 - eps ** 2), "transf_pol_t": np.sqrt(1 - eps ** 2), "transf_pol_z": np.sqrt(1 - eps ** 2),
+               "transf_pol_x": np.sqrt(eps * (1 - eps)), "induced_pol_y": np.sqrt(eps * (1 + eps))}
+    for obs, w in weights.items():
+        v = P(obs) * U / w
+        assert np.ptp(v) <= 1e-12 * np.abs(v).max(), (obs, v)
+    line = P("induced_pol_n") * U
+    fit = np.polyval(np.polyfit(eps, line, 1), eps)
+    assert np.abs(fit - line).max() <= 1e-12 * np.abs(line).max()
+
+
+def test_epsilon_from_the_beam_energy_is_the_standard_formula():
+    """epsilon = 1/(1 + 2|q|^2/Q^2 tan^2(theta_e/2)) = (1 - y - Q^2/4E^2)/(1 - y + y^2/2 + Q^2/4E^2), y = nu/E, as given on the page."""
+    M, W, Q2 = 0.938272, 1.8, 0.5
+    m = _electro()
+    pt = dict(w=W, costhkcm=0.3, qsquared=Q2)
+    T, L = m.observable("diff_t", **pt), m.observable("diff_l", **pt)
+    nu = (W * W - M * M + Q2) / (2 * M)
+    for E in (2.0, 3.0, 5.5, 11.0):
+        eps_lib = (m.observable("diff_t+l", beam_energy=E, **pt) - T) / L
+        y = nu / E
+        assert eps_lib == pytest.approx((1 - y - Q2 / (4 * E * E)) / (1 - y + y * y / 2 + Q2 / (4 * E * E)), rel=1e-9)

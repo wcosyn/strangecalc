@@ -27,8 +27,9 @@ test("range with one step collapses to a fixed value", () => {
 test("electro request has Q2 and the lepton variable only when needed", () => {
   const f = base(); f.reaction = "electro"; f.observables = ["diffcs"];
   let r = SC.buildRequest(f); eq(r.qsquared, 0.5); eq(r.epsilon, undefined);
-  f.observables = ["diff_tl_epol"]; r = SC.buildRequest(f); eq(r.epsilon, 0.5);
-  f.lepton = { name: "beam_energy", value: "5.5" }; r = SC.buildRequest(f); eq([r.beam_energy, r.epsilon], [5.5, undefined]);
+  f.observables = ["induced_pol_y"]; r = SC.buildRequest(f); eq(r.epsilon, 0.5);
+  f.observables = ["diff_tl_epol", "diff_tt_epol", "diff_l"]; r = SC.buildRequest(f); eq(r.epsilon, undefined);   // they do not depend on epsilon
+  f.observables = ["induced_pol_y"]; f.lepton = { name: "beam_energy", value: "5.5" }; r = SC.buildRequest(f); eq([r.beam_energy, r.epsilon], [5.5, undefined]);
 });
 test("bad input gives readable errors", () => {
   let f = base(); f.observables = []; throws(() => SC.buildRequest(f), /at least one/);
@@ -102,6 +103,9 @@ test("the energy help gives the definitions as invariants, per reaction", () => 
   for (const part of ["virtual", "ν = P·q/M", "(s − M² + Q²)/(2M)", "(s − M² − Q²)/(2√s)", "Q² = −q²", "E<sub>γ*,lab</sub>", "E<sub>γ*,cm</sub>"])
     if (!electro.includes(part)) throw new Error("electro help lacks " + part);
   if (photo === electro) throw new Error("the help does not depend on the reaction");
+});
+test("only the observables that depend on epsilon ask for the lepton kinematics", () => {
+  eq([...SC.NEEDS_LEPTON].sort(), ["diff_t+l", "induced_pol_n", "induced_pol_y", "transf_pol_l", "transf_pol_t", "transf_pol_x", "transf_pol_z"]);
 });
 test("htmlToText", () => { eq(SC.htmlToText("E<sub>γ,lab</sub> (GeV)"), "E_γ,lab (GeV)"); eq(SC.htmlToText("dσ<sub>L</sub>/dΩ (μb/sr)"), "dσ_L/dΩ (μb/sr)"); });
 test("column titles carry units; photoproduction hides the constant Q2 column", () => {

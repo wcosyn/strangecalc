@@ -206,6 +206,10 @@ Split the site into a **static front-end** and a **tiny compute API**:
   - [x] CSV download, and a table
   - [x] cite the papers for each model (links from the old page, plus the asymmetry conventions paper)
   - not carried over: list domains, synchronized lists, step size (range = number of steps only)
+  - the electroproduction explanations (what is plotted: **no plotted cross section contains ε**; the formula and the normalization
+    convention; the flux, which is Hand's, K = (W² − M²)/2M, read from the code; the formulas of the six recoil polarizations and
+    ε from the beam energy) are on the page, and the lepton kinematics are asked for only by the observables that depend on ε
+    (dσ_U and the polarizations; the page had wrongly asked for the primed interference cross sections too); 12 tests pin the facts
   - electroproduction offers the 13 observables of the old site; the first version wrongly listed `totcs` and `diffcs`, which the
     library does not implement (it exits), so switching reaction and pressing Calculate failed. Fixed in the catalogue, the page
     (a valid default is selected when the reaction changes) and the error message (the library's reason, not "exit(1)")

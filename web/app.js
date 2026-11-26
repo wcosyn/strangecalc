@@ -267,8 +267,9 @@
     "Q² = −q² of the virtual photon (≥ 0).");
   makeVar("lepton", "Lepton kinematics",
     { epsilon: ["ε", ""], beam_energy: ["E<sub>e,lab</sub>", "GeV"] }, { name: "epsilon", mode: "fixed", value: 0.5 }, true,
-    "Needed only by the observables that depend on the electron: dσ<sub>U</sub> = dσ<sub>T</sub> + ε dσ<sub>L</sub>, the primed interference cross sections and the " +
-    "recoil polarizations. ε (the virtual photon's longitudinal-transverse polarization ratio) and the beam energy are two ways to give it: pick one.");
+    "Needed only by the observables that depend on ε: dσ<sub>U</sub> = dσ<sub>T</sub> + ε dσ<sub>L</sub> and the recoil polarizations (formulas under the observables). " +
+    "None of the other cross sections depends on it. ε (the longitudinal-transverse polarization ratio of the virtual photon) and the beam energy E are two ways to give it: " +
+    "ε = 1/(1 + 2|q|²/Q² · tan²(θ<sub>e</sub>/2)), with cos θ<sub>e</sub> = 1 − Q²/(2EE′), E′ = E − ν and |q|² = ν² + Q² (ν = (W² − M² + Q²)/(2M)). Pick one.");
   $("asymRef").textContent = SC.ASYMMETRY_REF[0];
   $("asymRef").href = SC.ASYMMETRY_REF[1];
   $("reaction").addEventListener("change", () => { buildIso(); buildObservables(); renderNames("energy"); updateSummary(); });

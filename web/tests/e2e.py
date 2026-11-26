@@ -121,6 +121,21 @@ with sync_playwright() as p:
     check("dσU = dσT + ε dσL" in note and "not the plain sum" in note and "virtual photon" in note, "the electroproduction note explains dσ_U = dσ_T + ε dσ_L")
     norm_text = page.inner_text("#normOptions")
     check("√2 smaller" in norm_text and "√2 larger" in norm_text, "the convention text says which way the printed interference cross section moves")
+    # the lepton block is only offered for observables that depend on epsilon
+    page.uncheck('#observables input[value="diff_t+l"]') if page.is_checked('#observables input[value="diff_t+l"]') else None
+    page.check('#observables input[value="diff_tl_epol"]')
+    check(page.locator("#var-lepton").is_hidden(), "no lepton kinematics asked for the primed interference cross section")
+    page.check('#observables input[value="induced_pol_y"]')
+    check(page.locator("#var-lepton").is_visible(), "lepton kinematics asked for a recoil polarization")
+    page.uncheck('#observables input[value="induced_pol_y"]'); page.uncheck('#observables input[value="diff_tl_epol"]'); page.check('#observables input[value="diff_t+l"]')
+    # the formulas are on the page (collapsed until opened)
+    check(page.locator("#electroNote details").count() == 3, "three explanations: formula and convention, flux, polarizations")
+    for summary, needles in (("Flux", ["Hand", "(W² − M²)/(2M)", "equivalent photon energy", "K/K′"]),
+                             ("Recoil polarizations", ["√(1−ε²)", "√(ε(1+ε))", "Every one of them depends on ε"]),
+                             ("Cross-section formula", ["√(2ε(1+ε))", "cos 2φ", "Convention 1"])):
+        page.locator("#electroNote summary", has_text=summary).click()
+        text = page.inner_text("#electroNote")
+        check(all(n in text for n in needles), f"'{summary}' explanation shows {needles[:2]}...")
     # the energy help gives the definitions as invariants and follows the reaction
     helpe = page.inner_text("#var-energy .help")
     check("ν = P·q/M" in helpe and "(s − M² + Q²)/(2M)" in helpe and "(s − M² − Q²)/(2√s)" in helpe, f"electroproduction energy help: '{helpe[:90]}...'")
