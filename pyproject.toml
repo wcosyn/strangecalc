@@ -37,7 +37,7 @@ skip = "*-musllinux_* *-win32 *_i686"
 test-extras = ["test"]
 before-test = "pip install --only-binary=:all: matplotlib || true"
 # test the installed wheel, not the checkout
-test-command = "python -m pytest {project}/python/tests -q -p no:cacheprovider --rootdir {project}"
+test-command = "python -m pytest {project}/python/tests -v -p no:cacheprovider --rootdir {project}"
 build-verbosity = 1
 
 [tool.cibuildwheel.linux]
@@ -51,3 +51,10 @@ before-all = "yum install -y gsl-devel || dnf install -y gsl-devel"
 # the Homebrew GSL bottle targets macOS 14, so the wheels do too
 before-all = "brew install gsl"
 environment = { MACOSX_DEPLOYMENT_TARGET = "14.0" }
+
+[tool.cibuildwheel.windows]
+# GSL from vcpkg (preinstalled on the GitHub runners); delvewheel bundles the DLLs into the wheel
+before-all = "vcpkg install gsl:x64-windows"
+environment = { CMAKE_TOOLCHAIN_FILE = "C:/vcpkg/scripts/buildsystems/vcpkg.cmake", VCPKG_TARGET_TRIPLET = "x64-windows" }
+before-build = "pip install delvewheel"
+repair-wheel-command = "delvewheel repair -w {dest_dir} {wheel} --add-path C:/vcpkg/installed/x64-windows/bin"

@@ -19,7 +19,9 @@
  *
  */
 
+#ifndef _WIN32
 #include <unistd.h>
+#endif
 #include <iostream>
 using std::cout; using std::cerr; using std::endl;
 #include <fstream>

@@ -13,7 +13,24 @@
 #include <string>
 
 #include <fcntl.h>
+#ifdef _WIN32
+#include <io.h>
+#include <stdio.h>
+#define SC_DUP _dup
+#define SC_DUP2 _dup2
+#define SC_CLOSE _close
+#define SC_OPEN _open
+#define SC_NULL_DEVICE "NUL"
+#define SC_STDOUT_FILENO 1
+#else
 #include <unistd.h>
+#define SC_DUP dup
+#define SC_DUP2 dup2
+#define SC_CLOSE close
+#define SC_OPEN open
+#define SC_NULL_DEVICE "/dev/null"
+#define SC_STDOUT_FILENO STDOUT_FILENO
+#endif
 #include <cstdio>
 #include <cstring>
 #include <vector>
@@ -34,13 +51,13 @@ class StdoutSilencer {
 public:
   StdoutSilencer() {
     std::fflush(stdout);
-    saved_ = dup(STDOUT_FILENO);
-    int null = open("/dev/null", O_WRONLY);
-    if (null >= 0) { dup2(null, STDOUT_FILENO); close(null); }
+    saved_ = SC_DUP(SC_STDOUT_FILENO);
+    int null = SC_OPEN(SC_NULL_DEVICE, O_WRONLY);
+    if (null >= 0) { SC_DUP2(null, SC_STDOUT_FILENO); SC_CLOSE(null); }
   }
   ~StdoutSilencer() {
     std::fflush(stdout);
-    if (saved_ >= 0) { dup2(saved_, STDOUT_FILENO); close(saved_); }
+    if (saved_ >= 0) { SC_DUP2(saved_, SC_STDOUT_FILENO); SC_CLOSE(saved_); }
   }
 private:
   int saved_;
