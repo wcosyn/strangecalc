@@ -60,6 +60,9 @@ Python, wheels (Linux, macOS, Windows), API, web and WebAssembly jobs; if CI can
   blank line must not add a record.
 - WebAssembly floating point is strict IEEE with musl's libm: expect about 1e-12 relative differences from native in observables
   with cancellations; the physics reference tolerance is 1e-3.
+- The library prints some errors on **stdout** before `exit(1)`. While a model loads, stdout is captured (`strangecalc-wrapper/src/stdout_capture.h`, used by
+  `TStrangeModel::SetStrangeModel` and the core) and replayed to stderr on `exit()`, never discarded; in WebAssembly the worker collects stdout
+  and `libraryError` (`web/compute.js`) picks the message. A bare `exit(1)` without a message is a bug.
 - The file readers are fuzzed (`tools/fuzz-readers.py`, ideally with the sanitizer build): a truncated or damaged data or model file must give
   an `ERROR:` message, never a hang or a crash. Loops that read "until a terminator" need an end-of-file exit (`checked_io.h` guards the
   wrapped `fscanf`/`fgets` calls; C++ stream loops need their own), and every write into `datapoints[]` goes through `SC_DP()`.

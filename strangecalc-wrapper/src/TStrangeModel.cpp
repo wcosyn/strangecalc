@@ -20,6 +20,8 @@
  */
 
 #include "bounded_path.h"
+#include "stdout_capture.h"
+#include <memory>
 #ifdef _WIN32
 #include <io.h>
 #define SC_DUP _dup
@@ -169,24 +171,11 @@ void TStrangeModel::SetStrangeModel(const char* folder, EInitVerbosity silenceOu
   // are never silenced.
   delete fCalc;
   
-  // Redirect C-style and C++-style standard output when needed
-  fpos_t pos;
-  int fd;
-  std::streambuf *coutBuffer = cout.rdbuf();
-  static std::ofstream devNull( STRANGECALC_NULL_DEVICE ); // Will never be closed
-
-  if( silenceOutput==kSilent ) {
-    
-    fflush(stdout);
-    cout.flush();
-    
-    fgetpos(stdout,&pos);
-    fd = SC_DUP(SC_FILENO(stdout));
-    if( !freopen(STRANGECALC_NULL_DEVICE,"w", stdout) )
-      cerr << "WARNING in TStrangeModel::SetStrangeModel: could not redirect the standard output, so the initialisation messages are not silenced" << endl;
-
-    cout.rdbuf( devNull.rdbuf() );
-  }
+  // Keep the initialisation output quiet when asked to, but not lost: the library reports many errors on stdout and then calls exit(1),
+  // and stdout_capture.h replays what was captured to stderr if that happens while the capture is active.
+  std::unique_ptr<strangecalc::StdoutCapture> quiet;
+  if( silenceOutput==kSilent )
+    quiet.reset(new strangecalc::StdoutCapture);
   
   // Create TStrangeCalc object
   fCalc = new TStrangeCalc(stdout,folder,TDataset::GetDataFolder());
@@ -194,16 +183,7 @@ void TStrangeModel::SetStrangeModel(const char* folder, EInitVerbosity silenceOu
   // Initialize the model
   InitialiseStrangeModel();
 
-  // Restore C-style and C++-style standard output when needed
-  if( silenceOutput==kSilent ) {
-
-    SC_DUP2(fd, SC_FILENO(stdout));
-    SC_CLOSE(fd);
-    clearerr(stdout);
-    fsetpos(stdout,&pos);
-
-    cout.rdbuf( coutBuffer );
-  }  
+  // Leaving the scope restores stdout (the captured text is dropped)
 }
 
 //_____________________________________________________________________

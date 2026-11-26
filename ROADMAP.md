@@ -122,8 +122,9 @@ See [reference/](reference/README.md).
       (1003 sites) and initialised buffers; the form-factor reader (a C++ stream loop) got its own guard. The model-file readers had
       55 sanitizer reports in 525 mutants (an unvalidated class label used as an array index in three places, particle count checked
       after the write, an isospin-channel count, a `char[5]` copy, the form-factor table index and parameter count); all fixed. Final
-      sanitizer runs: 775 dataset mutants and 525 model mutants without a hang, crash or sanitizer report. Open: 3 model-file mutants
-      still exit silently, because the core discards the library's stdout messages while it initialises a model (follow-up)
+      sanitizer runs: 775 dataset mutants and 525 model mutants without a hang, crash or sanitizer report. The 3 model-file mutants that
+      exited silently are fixed: stdout is captured while a model loads (`stdout_capture.h`) and replayed to stderr on `exit()`; the web worker
+      also reads stdout (`libraryError` in `compute.js`); the fuzzer counts a bare `exit(1)` as a finding (945 model mutants: none)
 - [x] Merge the branches to `main` (pull request #1)
 - [ ] Publish the image to `ghcr.io` from CI
 - [x] The 339 unchecked `fscanf`/`fgets` results now go through `checked_io.h` (`SC_FSCANF`, `SC_FGETS`): the return value is

@@ -62,3 +62,23 @@ def test_a_damaged_data_file_is_refused_cleanly(name, how, tmp_path, catalogue):
         assert r.returncode == 1, (name, how, r.returncode, r.stderr[-300:])
         assert any(k in r.stderr for k in ("ERROR", "Error", "RuntimeError", "ValueError")), r.stderr[-300:]
 
+
+
+def test_an_error_the_library_prints_on_stdout_is_not_lost(tmp_path):
+    """The library reports some errors on stdout and then calls exit(1); while the model loads, stdout is silenced.
+    The silenced text must be replayed to stderr on exit, not discarded (it used to be a process that dies without a word)."""
+    subprocess.run(["cp", "-rs", str(SHARE) + "/.", str(tmp_path)], check=True)
+    target = tmp_path / "models/rpr-2011/iso1+4/init/numinput/formfactors.proton"
+    original = target.resolve().read_text()
+    target.unlink()
+    target.write_text("".join(original.splitlines(True)[:3]) + "X\n")
+    r = subprocess.run([sys.executable, "-c", "import strangecalc as sc; sc.Model('rpr-2011', 1, reaction='electro')"],
+                       capture_output=True, text=True, timeout=60, env={**os.environ, "STRANGECALC_DATA": str(tmp_path)})
+    assert r.returncode == 1
+    assert "No info about EM form factor" in r.stderr, r.stderr[-300:]
+
+
+def test_loading_a_model_prints_nothing_on_stdout():
+    r = subprocess.run([sys.executable, "-c", "import strangecalc as sc; sc.Model('rpr-2011', 1)"], capture_output=True, text=True,
+                       timeout=120)
+    assert r.returncode == 0 and r.stdout == "" and "Storing" not in r.stderr, (r.stdout[-200:], r.stderr[-200:])
