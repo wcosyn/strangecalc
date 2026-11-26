@@ -131,7 +131,7 @@ with sync_playwright() as p:
     # the formulas are on the page (collapsed until opened)
     check(page.locator("#electroNote details").count() == 3, "three explanations: formula and convention, flux, polarizations")
     for summary, needles in (("Flux", ["Hand", "(W² − M²)/(2M)", "equivalent photon energy", "K/K′"]),
-                             ("Recoil polarizations", ["√(1−ε²)", "√(ε(1+ε))", "Every one of them depends on ε"]),
+                             ("Recoil polarizations", ["√(1−ε²)", "√(ε(1+ε))", "Every one of them depends on ε", "σ0 = RT00 + ε RL00 = dσT + ε dσL = dσU", "The denominator σ0"]),
                              ("Cross-section formula", ["√(2ε(1+ε))", "cos 2φ", "Convention 1"])):
         page.locator("#electroNote summary", has_text=summary).click()
         text = page.inner_text("#electroNote")

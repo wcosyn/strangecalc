@@ -65,9 +65,16 @@
       <details>
         <summary>Recoil polarizations: formulas</summary>
         <p>As implemented in the library (after Carman's tables). R are the response functions (the ones whose cross sections are plotted), θ is the
-          kaon angle in the cm frame, and σ<sub>0</sub> = R<sub>T</sub><sup>00</sup> + ε R<sub>L</sub><sup>00</sup> = dσ<sub>U</sub>. The superscript is the direction of the recoil
+          kaon angle in the cm frame. The superscript is the direction of the recoil
           spin in the hadron frame (z′ along the meson momentum, y′ normal to the hadron plane); <sup>s</sup>R and <sup>c</sup>R are the sin φ and cos φ parts. x″y″z″ is the frame of the
-          electron plane. <b>Every one of them depends on ε</b>, through σ<sub>0</sub> in the denominator and through the weights √(ε(1±ε)) and √(1−ε²).</p>
+          electron plane.</p>
+        <p><b>The denominator σ<sub>0</sub></b> is the <b>unpolarized, φ-averaged cross section</b>, the same for every polarization:</p>
+        <p class="formula">σ<sub>0</sub> = R<sub>T</sub><sup>00</sup> + ε R<sub>L</sub><sup>00</sup> = dσ<sub>T</sub> + ε dσ<sub>L</sub> = dσ<sub>U</sub></p>
+        <p>R<sup>00</sup> are the response functions without any polarization (superscript 00: no recoil spin observed), i.e. the ones plotted as dσ<sub>T</sub> and
+          dσ<sub>L</sub>, so σ<sub>0</sub> is the observable dσ<sub>U</sub> (the constant spin-averaging normalization it carries is also in every numerator and cancels).
+          In the numerators the same response functions appear with the recoil spin projected on a direction (superscripts y′0, x′0, z′0). A polarization is therefore the
+          polarization-dependent part divided by the spin-averaged cross section, which is why it is dimensionless. <b>Every one of them depends on ε</b>,
+          through σ<sub>0</sub> in the denominator and through the weights √(ε(1±ε)) and √(1−ε²).</p>
         <p><b>Unpolarized beam</b> (induced polarization):</p>
         <p class="formula">P<sup>0</sup><sub>n</sub> = (R<sub>T</sub><sup>y′0</sup> + ε R<sub>L</sub><sup>y′0</sup>) / σ<sub>0</sub> &nbsp;&nbsp; (along y′)<br>
           P<sup>0</sup><sub>y″</sub> = ½ √(ε(1+ε)) · (<sup>s</sup>R<sub>TL</sub><sup>x′0</sup> cos θ + <sup>c</sup>R<sub>TL</sub><sup>y′0</sup> + <sup>s</sup>R<sub>TL</sub><sup>z′0</sup> sin θ) / σ<sub>0</sub></p>
