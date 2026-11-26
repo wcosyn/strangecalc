@@ -244,15 +244,36 @@ The public release should hold only the calculator; the fitting machinery lives 
 - Rejected: long-lived branches in one repository (the two content sets diverge, users land on the wrong default) and a
   GitHub fork (a fork of a public repository cannot be private, and it implies contributing back).
 
-Steps:
+### What the inventory found (2026-11-26)
 
-- [ ] Refactor in this repository: move everything ROOT-only out of `strangecalc-wrapper/src` into `fitting/`, enabled
-      by a CMake option that the full repository turns on; the ROOT-free and ROOT CI jobs keep both layouts honest
-- [ ] Decide what goes where in detail (the `.root` aggregates and their builders, `strangecalc-viewer`, `Dockerfile.root`,
-      `initial_plan.txt`, the legacy `website/` PHP, `legacy-deploy`)
-- [ ] Create the public repository from this one (only the history of the shipped paths if the history should be trimmed),
-      after the phase 5 licence and authors steps
-- [ ] Create `strangecalc-full` with `strangecalc` as its `upstream` remote and move the ROOT CI there
+The first plan assumed the ROOT-only files could simply move into `fitting/`. They can, but most of the "fitting machinery"
+is not in them: it sits inside files the calculator compiles and needs. Facts, measured:
+
+- ROOT-only layer, easy to move: `TDataset`, `TGridded`, `TAveragedObservable` (+ `TMultiModel`, which only `TGridded` uses),
+  the rootcling dictionary, the `.root` data aggregates and their builders, `strangecalc-viewer`, `Dockerfile.root`, ROOT CI.
+- `strangecalc-wrapper/src/fitting.cpp` (10,411 lines) mixes four things: dataset importers `import_exp_*` and
+  `getdatastructure` (~5,500 lines; Python's `data` module uses them, and **model initialisation loads the fitted datasets,
+  which cannot be skipped without changing some results by about 0.2 %**), the observable computation `calculate_photo/
+  electro/kaoncap_observable` (~3,100 lines: calculator core in a file with the wrong name), chi-squared and parameter
+  bookkeeping (~900 lines, called during model setup), and the actual fit driver `fittingprocess`/`insertvertex` (~1,300).
+- `simanneal.cpp` (1,074 lines) is referenced from the fit driver in `fitting.cpp`, not from the calculator, but it is compiled
+  and linked into the ROOT-free library today. `src/strangecalc.cpp` (the `strangecalc_cli` program) is the interactive fit driver.
+
+So a clean minimal repository needs one extra, purely mechanical step before moving anything: split `fitting.cpp` by
+function into `observables.cpp`, `dataset_import.cpp`, `chisquared.cpp` and `fit_driver.cpp` (tests pin every output, so a
+wrong move shows up), then `fit_driver.cpp`, `simanneal.cpp`, `strangecalc.cpp` and the ROOT layer can go to `fitting/`.
+
+Steps (each its own pull request, verified with the ROOT-free and the ROOT builds):
+
+- [ ] 1. Split `fitting.cpp` into `observables.cpp`, `dataset_import.cpp`, `chisquared.cpp` and `fit_driver.cpp`; no code changes
+- [ ] 2. Move the fit driver (`fit_driver.cpp`, `simanneal.cpp`, `strangecalc.cpp`) and the ROOT layer (`TDataset`, `TGridded`,
+      `TAveragedObservable`, `TMultiModel`, dictionary, `.root` files and builders, `strangecalc-viewer`, `Dockerfile.root`)
+      into `fitting/`, enabled by a CMake option (the ROOT-free library no longer compiles them)
+- [ ] 3. Decide the rest in detail (`initial_plan.txt`, the legacy `website/` PHP, `legacy-deploy`, `reference/run_reference.sh`
+      and its tools, which need the 2014 disk image)
+- [ ] 4. Create the public repository from this one after the phase 5 licence and authors steps (only the history of the shipped
+      paths if the history should be trimmed)
+- [ ] 5. Create `strangecalc-full` with `strangecalc` as its `upstream` remote and move the ROOT CI there
 
 ## Open questions for you
 
