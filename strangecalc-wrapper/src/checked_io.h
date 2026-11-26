@@ -32,11 +32,28 @@ inline bool io_report_enabled() {
   return on;
 }
 
+// Loop guard. The legacy readers loop "until the terminator" or "until the keyword", and a truncated file never contains it: the read then
+// fails at end of file again and again and the loop never ends (or appends data points until it overruns an array). A real file needs a few
+// reads at end of file at most (a trailing blank line); more than this many in a row means the file is truncated or malformed.
+constexpr long kMaxConsecutiveEofReads = 1000;
+
+inline void note_read(std::FILE* fp, bool at_eof, const char* file, int line) {
+  static std::FILE* stream = nullptr;
+  static long run = 0;
+  if (!at_eof) { run = 0; return; }
+  if (fp != stream) { stream = fp; run = 0; }
+  if (++run > kMaxConsecutiveEofReads) {
+    std::fprintf(stderr, "\nERROR: unexpected end of file (read in %s:%d): the data or model file is truncated or malformed.\n", file, line);
+    std::exit(1);
+  }
+}
+
 inline int checked_fscanf(const char* file, int line, int expected, std::FILE* fp, const char* fmt, ...) {
   va_list ap;
   va_start(ap, fmt);
   const int got = std::vfscanf(fp, fmt, ap);
   va_end(ap);
+  note_read(fp, got == EOF, file, line);
   if (got != expected && io_report_enabled())
     std::fprintf(stderr, "STRANGECALC_IO: %s:%d: fscanf converted %d of %d items (format \"%s\")\n", file, line, got, expected, fmt);
   return got;
@@ -44,6 +61,7 @@ inline int checked_fscanf(const char* file, int line, int expected, std::FILE* f
 
 inline char* checked_fgets(const char* file, int line, char* buf, int n, std::FILE* fp) {
   char* r = std::fgets(buf, n, fp);
+  note_read(fp, r == nullptr, file, line);
   if (!r && io_report_enabled()) std::fprintf(stderr, "STRANGECALC_IO: %s:%d: fgets read nothing (end of file)\n", file, line);
   return r;
 }

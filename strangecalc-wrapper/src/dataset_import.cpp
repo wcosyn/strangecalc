@@ -38,6 +38,16 @@
 #include "FormFactorSpecification.h"
 #include <gsl/gsl_integration.h>
 
+// Every write into the datapoints array goes through this check. A truncated or oversized file used to be able to append points
+// without limit and overrun the array of DATAMAX entries.
+static inline int checked_data_index(long i)
+{
+  if(i < 0 || i >= DATAMAX)
+    error_exit("The data file contains more data points than the program can hold (a truncated or malformed file?).\n");
+  return (int) i;
+}
+#define SC_DP(i) checked_data_index(i)
+
 using std::cerr;
 using std::string;
 using std::ifstream;
@@ -443,7 +453,7 @@ int import_exp_diff_saphir_98_1_2(Data datapoints[], int* datacount,
 
   int i, lncount, startpoint;
   double emin, emax, staterror, syserror;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -480,27 +490,27 @@ int import_exp_diff_saphir_98_1_2(Data datapoints[], int* datacount,
 
   for(i = startpoint; i < lncount + startpoint; i++)
     {
-      datapoints[i].photo.iso = iso;
+      datapoints[SC_DP(i)].photo.iso = iso;
 
-      strcpy(datapoints[i].photo.observable, "diffcs");
-      datapoints[i].photo.ds_dt = 0;
-      datapoints[i].photo.ds_du = 0;
-      datapoints[i].photo.tch = 0;
-      datapoints[i].photo_prod = 1;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i)].photo.observable, "diffcs");
+      datapoints[SC_DP(i)].photo.ds_dt = 0;
+      datapoints[SC_DP(i)].photo.ds_du = 0;
+      datapoints[SC_DP(i)].photo.tch = 0;
+      datapoints[SC_DP(i)].photo_prod = 1;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
       
 
       SC_FSCANF(ifp, "%lf%99s%lf", &emin, dump, &emax);
             
-      datapoints[i].photo.emin = 1000 * emin;
-      datapoints[i].photo.emax = 1000 * emax;
+      datapoints[SC_DP(i)].photo.emin = 1000 * emin;
+      datapoints[SC_DP(i)].photo.emax = 1000 * emax;
       
-      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.cos);
-      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.ampli);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].photo.cos);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].photo.ampli);
       SC_FSCANF(ifp, "%99s%lf%99s%lf", dump, &staterror, dump, &syserror);
       
-      datapoints[i].photo.error = sqrt(pow(staterror,2) + pow(syserror,2));
+      datapoints[SC_DP(i)].photo.error = sqrt(pow(staterror,2) + pow(syserror,2));
       
       (*datacount)++;
       
@@ -520,7 +530,7 @@ int import_exp_diff_saphir_99_3(Data datapoints[], int* datacount, char* file,Ob
 {
   int i, lncount, startpoint;
   double emin, emax, cosmin, cosmax;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING];
   FILE* ifp;
   long pos;
 
@@ -567,32 +577,32 @@ int import_exp_diff_saphir_99_3(Data datapoints[], int* datacount, char* file,Ob
   /* loop over lines */
   for(i = startpoint; i < lncount + startpoint; i++)
     {
-      datapoints[i].photo.iso = 3;
+      datapoints[SC_DP(i)].photo.iso = 3;
 
-      strcpy(datapoints[i].photo.observable, "diffcs");
-      datapoints[i].photo.ds_dt = 0;
-      datapoints[i].photo.ds_du = 0;
-      datapoints[i].photo.tch = 0;
-      datapoints[i].photo_prod = 1;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i)].photo.observable, "diffcs");
+      datapoints[SC_DP(i)].photo.ds_dt = 0;
+      datapoints[SC_DP(i)].photo.ds_du = 0;
+      datapoints[SC_DP(i)].photo.tch = 0;
+      datapoints[SC_DP(i)].photo_prod = 1;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
 
       /* read energies, angles, observable value and errors */
 
       SC_FSCANF(ifp, "%lf%99s%lf", &emin, dump, &emax);
       
-      datapoints[i].photo.emin = 1000 * emin;
-      datapoints[i].photo.emax = 1000 * emax;
+      datapoints[SC_DP(i)].photo.emin = 1000 * emin;
+      datapoints[SC_DP(i)].photo.emax = 1000 * emax;
       
       SC_FSCANF(ifp, "%lf%99s%lf", &cosmin, dump, &cosmax);
       
       /* Maybe, there can be an averaging procedure over the bin
 	 in the cosines. It's not done here !! */
       
-      datapoints[i].photo.cos = (cosmax + cosmin) / 2.;
+      datapoints[SC_DP(i)].photo.cos = (cosmax + cosmin) / 2.;
       
-      SC_FSCANF(ifp, "%lf%lf", &datapoints[i].photo.ampli, 
-	     &datapoints[i].photo.error);
+      SC_FSCANF(ifp, "%lf%lf", &datapoints[SC_DP(i)].photo.ampli, 
+	     &datapoints[SC_DP(i)].photo.error);
 
       /* increase index of next-to-be-filled component by 1 */
       (*datacount)++;
@@ -612,7 +622,7 @@ int import_exp_diff_saphir_05_3(Data datapoints[], int* datacount, char* file,Ob
 {
   int i, lncount, startpoint;
   double emin, emax, cosmin, cosmax;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING];
   FILE* ifp;
   long pos;
 
@@ -658,32 +668,32 @@ int import_exp_diff_saphir_05_3(Data datapoints[], int* datacount, char* file,Ob
   /* loop over lines */
   for(i = startpoint; i < lncount + startpoint; i++)
     {
-      datapoints[i].photo.iso = 3;
+      datapoints[SC_DP(i)].photo.iso = 3;
 
-      strcpy(datapoints[i].photo.observable, "diffcs");
-      datapoints[i].photo.ds_dt = 0;
-      datapoints[i].photo.ds_du = 0;
-      datapoints[i].photo.tch = 0;
-      datapoints[i].photo_prod = 1;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i)].photo.observable, "diffcs");
+      datapoints[SC_DP(i)].photo.ds_dt = 0;
+      datapoints[SC_DP(i)].photo.ds_du = 0;
+      datapoints[SC_DP(i)].photo.tch = 0;
+      datapoints[SC_DP(i)].photo_prod = 1;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
 
       /* read energies, angles, observable value and errors */
 
       SC_FSCANF(ifp, "%lf%99s%lf", &emin, dump, &emax);
       
-      datapoints[i].photo.emin = 1000 * emin;
-      datapoints[i].photo.emax = 1000 * emax;
+      datapoints[SC_DP(i)].photo.emin = 1000 * emin;
+      datapoints[SC_DP(i)].photo.emax = 1000 * emax;
       
       SC_FSCANF(ifp, "%lf%99s%lf", &cosmin, dump, &cosmax);
       
       /* Maybe, there can be an averaging procedure over the bin
 	 in the cosines. It's not done here !! */
       
-      datapoints[i].photo.cos = (cosmax + cosmin) / 2.;
+      datapoints[SC_DP(i)].photo.cos = (cosmax + cosmin) / 2.;
       
-      SC_FSCANF(ifp, "%lf%lf", &datapoints[i].photo.ampli, 
-	     &datapoints[i].photo.error);
+      SC_FSCANF(ifp, "%lf%lf", &datapoints[SC_DP(i)].photo.ampli, 
+	     &datapoints[SC_DP(i)].photo.error);
 
       /* increase index of next-to-be-filled component by 1 */
       (*datacount)++;  
@@ -705,7 +715,7 @@ int import_exp_tot_saphir_98_1_2(Data datapoints[], int*  datacount,
 {
   int i, lncount, startpoint;
   double emin, emax, staterror, syserror;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -743,26 +753,26 @@ int import_exp_tot_saphir_98_1_2(Data datapoints[], int*  datacount,
 
   for(i = startpoint; i < lncount + startpoint; i++)
     {
-      datapoints[i].photo.iso = iso;
+      datapoints[SC_DP(i)].photo.iso = iso;
 
-      strcpy(datapoints[i].photo.observable, "totcs");
-      datapoints[i].photo.ds_dt = 0;
-      datapoints[i].photo.ds_du = 0;
-      datapoints[i].photo.tch = 0;
-      datapoints[i].photo_prod = 1;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i)].photo.observable, "totcs");
+      datapoints[SC_DP(i)].photo.ds_dt = 0;
+      datapoints[SC_DP(i)].photo.ds_du = 0;
+      datapoints[SC_DP(i)].photo.tch = 0;
+      datapoints[SC_DP(i)].photo_prod = 1;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
      
 
       SC_FSCANF(ifp, "%lf%99s%lf", &emin, dump, &emax);
 	    
-      datapoints[i].photo.emin = 1000 * emin;
-      datapoints[i].photo.emax = 1000 * emax;
+      datapoints[SC_DP(i)].photo.emin = 1000 * emin;
+      datapoints[SC_DP(i)].photo.emax = 1000 * emax;
 		
-      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.ampli);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].photo.ampli);
       SC_FSCANF(ifp, "%99s%lf%99s%lf", dump, &staterror, dump, &syserror);
 		
-      datapoints[i].photo.error = sqrt(pow(staterror,2) + pow(syserror,2));
+      datapoints[SC_DP(i)].photo.error = sqrt(pow(staterror,2) + pow(syserror,2));
 	
 		
       (*datacount)++;
@@ -782,7 +792,7 @@ int import_exp_tot_saphir_99_3(Data datapoints[], int* datacount,
 {
   int i, lncount, startpoint;
   double emin, emax;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING];
   FILE* ifp;
   long pos;
 
@@ -814,23 +824,23 @@ int import_exp_tot_saphir_99_3(Data datapoints[], int* datacount,
 
   for(i = startpoint; i < lncount + startpoint; i++)
     {
-      datapoints[i].photo.iso = 3;
+      datapoints[SC_DP(i)].photo.iso = 3;
 
-      strcpy(datapoints[i].photo.observable, "totcs");
-      datapoints[i].photo.ds_dt = 0;
-      datapoints[i].photo.ds_du = 0;
-      datapoints[i].photo.tch = 0;
-      datapoints[i].photo_prod = 1;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i)].photo.observable, "totcs");
+      datapoints[SC_DP(i)].photo.ds_dt = 0;
+      datapoints[SC_DP(i)].photo.ds_du = 0;
+      datapoints[SC_DP(i)].photo.tch = 0;
+      datapoints[SC_DP(i)].photo_prod = 1;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
      
       SC_FSCANF(ifp, "%lf%99s%lf", &emin, dump, &emax);
 	    
-      datapoints[i].photo.emin = 1000 * emin;
-      datapoints[i].photo.emax = 1000 * emax;
+      datapoints[SC_DP(i)].photo.emin = 1000 * emin;
+      datapoints[SC_DP(i)].photo.emax = 1000 * emax;
 	    
-      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.ampli);
-      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.error);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].photo.ampli);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].photo.error);
       
       (*datacount)++;
 	    
@@ -850,7 +860,7 @@ int import_exp_rec_saphir_98_1_2(Data datapoints[], int* datacount,
 {
   int i, lncount, startpoint;
   double emin, emax;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -889,24 +899,24 @@ int import_exp_rec_saphir_98_1_2(Data datapoints[], int* datacount,
 
   for(i = startpoint; i < lncount + startpoint; i++)
     {      
-      datapoints[i].photo.iso = iso;
+      datapoints[SC_DP(i)].photo.iso = iso;
 
-      strcpy(datapoints[i].photo.observable, "P");
-      datapoints[i].photo.ds_dt = 0;
-      datapoints[i].photo.ds_du = 0;
-      datapoints[i].photo.tch = 0;
-      datapoints[i].photo_prod = 1;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i)].photo.observable, "P");
+      datapoints[SC_DP(i)].photo.ds_dt = 0;
+      datapoints[SC_DP(i)].photo.ds_du = 0;
+      datapoints[SC_DP(i)].photo.tch = 0;
+      datapoints[SC_DP(i)].photo_prod = 1;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
 
       SC_FSCANF(ifp, "%lf%99s%lf", &emin, dump, &emax);
 
-      datapoints[i].photo.emin = 1000 * emin;
-      datapoints[i].photo.emax = 1000 * emax;
+      datapoints[SC_DP(i)].photo.emin = 1000 * emin;
+      datapoints[SC_DP(i)].photo.emax = 1000 * emax;
       
-      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.cos);
-      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.ampli);
-      SC_FSCANF(ifp, "%99s%lf", dump, &datapoints[i].photo.error);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].photo.cos);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].photo.ampli);
+      SC_FSCANF(ifp, "%99s%lf", dump, &datapoints[SC_DP(i)].photo.error);
 
       (*datacount)++;      
     }
@@ -927,7 +937,7 @@ int import_exp_rec_saphir_99_3(Data datapoints[], int* datacount,
 {
   int i, lncount, startpoint;
   double emin, emax, cosmin, cosmax;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING];
   FILE* ifp;
   long pos;
 
@@ -959,30 +969,30 @@ int import_exp_rec_saphir_99_3(Data datapoints[], int* datacount,
 
   for(i = startpoint; i < lncount + startpoint; i++)
     {
-      datapoints[i].photo.iso = 3;
+      datapoints[SC_DP(i)].photo.iso = 3;
 
-      strcpy(datapoints[i].photo.observable, "P");
-      datapoints[i].photo.ds_dt = 0;
-      datapoints[i].photo.ds_du = 0;
-      datapoints[i].photo.tch = 0;
-      datapoints[i].photo_prod = 1;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i)].photo.observable, "P");
+      datapoints[SC_DP(i)].photo.ds_dt = 0;
+      datapoints[SC_DP(i)].photo.ds_du = 0;
+      datapoints[SC_DP(i)].photo.tch = 0;
+      datapoints[SC_DP(i)].photo_prod = 1;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
       
       SC_FSCANF(ifp, "%lf%99s%lf", &emin, dump, &emax);
 	      
-      datapoints[i].photo.emin = 1000 * emin;
-      datapoints[i].photo.emax = 1000 * emax;
+      datapoints[SC_DP(i)].photo.emin = 1000 * emin;
+      datapoints[SC_DP(i)].photo.emax = 1000 * emax;
       
       SC_FSCANF(ifp, "%lf%99s%lf", &cosmin, dump, &cosmax);
       
       /* Maybe, there can be an averaging procedure over the bin
 	 in the cosines. It's not done here !! */
       
-      datapoints[i].photo.cos = (cosmax + cosmin) / 2.;
+      datapoints[SC_DP(i)].photo.cos = (cosmax + cosmin) / 2.;
       
-      SC_FSCANF(ifp, "%lf%lf", &datapoints[i].photo.ampli, 
-	     &datapoints[i].photo.error);
+      SC_FSCANF(ifp, "%lf%lf", &datapoints[SC_DP(i)].photo.ampli, 
+	     &datapoints[SC_DP(i)].photo.error);
       
       (*datacount)++;
       
@@ -1003,7 +1013,7 @@ int import_exp_rec_saphir_05_3(Data datapoints[], int* datacount,
 {
   int i, lncount, startpoint;
   double emin, emax, cosmin, cosmax;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING];
   FILE* ifp;
   FILE* ofp;
   long pos;
@@ -1032,30 +1042,30 @@ int import_exp_rec_saphir_05_3(Data datapoints[], int* datacount,
 
   for(i = startpoint; i < lncount + startpoint; i++)
     {
-      datapoints[i].photo.iso = 3;
+      datapoints[SC_DP(i)].photo.iso = 3;
 
-      strcpy(datapoints[i].photo.observable, "P");
-      datapoints[i].photo.ds_dt = 0;
-      datapoints[i].photo.ds_du = 0;
-      datapoints[i].photo.tch = 0;
-      datapoints[i].photo_prod = 1;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i)].photo.observable, "P");
+      datapoints[SC_DP(i)].photo.ds_dt = 0;
+      datapoints[SC_DP(i)].photo.ds_du = 0;
+      datapoints[SC_DP(i)].photo.tch = 0;
+      datapoints[SC_DP(i)].photo_prod = 1;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
       
       SC_FSCANF(ifp, "%lf%99s%lf", &emin, dump, &emax);
 	      
-      datapoints[i].photo.emin = 1000 * emin;
-      datapoints[i].photo.emax = 1000 * emax;
+      datapoints[SC_DP(i)].photo.emin = 1000 * emin;
+      datapoints[SC_DP(i)].photo.emax = 1000 * emax;
       
       SC_FSCANF(ifp, "%lf%99s%lf", &cosmin, dump, &cosmax);
       
       /* Maybe, there can be an averaging procedure over the bin
 	 in the cosines. It's not done here !! */
       
-      datapoints[i].photo.cos = (cosmax + cosmin) / 2.;
+      datapoints[SC_DP(i)].photo.cos = (cosmax + cosmin) / 2.;
       
-      SC_FSCANF(ifp, "%lf%lf", &datapoints[i].photo.ampli, 
-	     &datapoints[i].photo.error);
+      SC_FSCANF(ifp, "%lf%lf", &datapoints[SC_DP(i)].photo.ampli, 
+	     &datapoints[SC_DP(i)].photo.error);
       
       (*datacount)++;
     }
@@ -1076,7 +1086,7 @@ int import_exp_diff_clas_cmu_03_1_2(Data datapoints[], int* datacount,
 {
   int i, lncount, startpoint;
   double emin, emax;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -1133,15 +1143,15 @@ int import_exp_diff_clas_cmu_03_1_2(Data datapoints[], int* datacount,
   /* loop over lines */
   for(i = startpoint; i < lncount + startpoint; i++)
     {
-      datapoints[i].photo.iso = iso;
+      datapoints[SC_DP(i)].photo.iso = iso;
 
-      strcpy(datapoints[i].photo.observable, "diffcs");
-      datapoints[i].photo.ds_dt = 0;
-      datapoints[i].photo.ds_du = 0;
-      datapoints[i].photo.tch = 0;
-      datapoints[i].photo_prod = 1;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i)].photo.observable, "diffcs");
+      datapoints[SC_DP(i)].photo.ds_dt = 0;
+      datapoints[SC_DP(i)].photo.ds_du = 0;
+      datapoints[SC_DP(i)].photo.tch = 0;
+      datapoints[SC_DP(i)].photo_prod = 1;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
      
 
       /* read energies, angles, observable value and errors */
@@ -1149,23 +1159,23 @@ int import_exp_diff_clas_cmu_03_1_2(Data datapoints[], int* datacount,
       if(SC_FSCANF(ifp, "%lf%99s%lf", &emin, dump, &emax) == EOF)
 	break;   // the loop is sized by counting newlines; a trailing blank line is not a record
             
-      datapoints[i].photo.emin = 1000 * emin;
-      datapoints[i].photo.emax = 1000 * emax;
+      datapoints[SC_DP(i)].photo.emin = 1000 * emin;
+      datapoints[SC_DP(i)].photo.emax = 1000 * emax;
       
       SC_FSCANF(ifp, "%99s%99s%99s", dump, dump, dump);
       
-      SC_FSCANF(ifp, "%99s%lf%99s", dump, &datapoints[i].photo.cos, dump);
-      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.ampli);
+      SC_FSCANF(ifp, "%99s%lf%99s", dump, &datapoints[SC_DP(i)].photo.cos, dump);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].photo.ampli);
       // The error combines both statistical and systematic errors.
-      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.error);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].photo.error);
 
-      datapoints[i].photo.ampli /= 2*PI;
-      datapoints[i].photo.error /= 2*PI;
+      datapoints[SC_DP(i)].photo.ampli /= 2*PI;
+      datapoints[SC_DP(i)].photo.error /= 2*PI;
 
 
       /* a cross-section equal to zero is not a real datapoint and should 
        * not be stored */ 
-      if(datapoints[i].photo.ampli > 0.0)
+      if(datapoints[SC_DP(i)].photo.ampli > 0.0)
 	/* increase index of next-to-be-filled component by 1 */
 	(*datacount)++;
       else
@@ -1199,7 +1209,7 @@ int import_exp_rec_clas_cmu_03_1_2(Data datapoints[], int* datacount,
 {
   int i, lncount, startpoint;
   double W, cost;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
   short cos_bins, W_bins;
@@ -1266,33 +1276,33 @@ int import_exp_rec_clas_cmu_03_1_2(Data datapoints[], int* datacount,
 
     for(i = startpoint; i < lncount + startpoint; i++)
       {
-	datapoints[i].photo.iso = iso;
+	datapoints[SC_DP(i)].photo.iso = iso;
 
-	strcpy(datapoints[i].photo.observable, "P");
-	datapoints[i].photo.ds_dt = 0;
-	datapoints[i].photo.ds_du = 0;
-	datapoints[i].photo.tch = 0;
-	datapoints[i].photo_prod = 1;
-	datapoints[i].electro_prod = 0;
-	datapoints[i].kaoncapture = 0;
+	strcpy(datapoints[SC_DP(i)].photo.observable, "P");
+	datapoints[SC_DP(i)].photo.ds_dt = 0;
+	datapoints[SC_DP(i)].photo.ds_du = 0;
+	datapoints[SC_DP(i)].photo.tch = 0;
+	datapoints[SC_DP(i)].photo_prod = 1;
+	datapoints[SC_DP(i)].electro_prod = 0;
+	datapoints[SC_DP(i)].kaoncapture = 0;
 
 
 	/* Read datapoints */
 	
 	SC_FSCANF(ifp, "%99s%lf", dump, &W);
 	
-	datapoints[i].photo.emin = (W*W*1e6 - mp*mp)/(2.0*mp);
-	datapoints[i].photo.emax = datapoints[i].photo.emin;
+	datapoints[SC_DP(i)].photo.emin = (W*W*1e6 - mp*mp)/(2.0*mp);
+	datapoints[SC_DP(i)].photo.emax = datapoints[SC_DP(i)].photo.emin;
 	
 	SC_FSCANF(ifp, "%lf%99s%99s", &cost, dump, dump);
 	
 	/* Maybe, there can be an averaging procedure over the bin
 	   in the cosines. It's not done here !! */
 	
-	datapoints[i].photo.cos = cost;
+	datapoints[SC_DP(i)].photo.cos = cost;
 	
-	SC_FSCANF(ifp, "%lf%lf", &datapoints[i].photo.ampli, 
-	       &datapoints[i].photo.error);
+	SC_FSCANF(ifp, "%lf%lf", &datapoints[SC_DP(i)].photo.ampli, 
+	       &datapoints[SC_DP(i)].photo.error);
 	/* error is statistical + systematical (sctually, 
 	 * it should only be statistical...) */
 	
@@ -1319,31 +1329,31 @@ int import_exp_rec_clas_cmu_03_1_2(Data datapoints[], int* datacount,
     
     for(i = startpoint; i < lncount + startpoint; i++)
       {
-	datapoints[i].photo.iso = iso;
+	datapoints[SC_DP(i)].photo.iso = iso;
 
-	strcpy(datapoints[i].photo.observable, "P");
-	datapoints[i].photo.ds_dt = 0;
-	datapoints[i].photo.ds_du = 0;
-	datapoints[i].photo.tch = 0;
-	datapoints[i].photo_prod = 1;
-	datapoints[i].electro_prod = 0;
-	datapoints[i].kaoncapture = 0;
+	strcpy(datapoints[SC_DP(i)].photo.observable, "P");
+	datapoints[SC_DP(i)].photo.ds_dt = 0;
+	datapoints[SC_DP(i)].photo.ds_du = 0;
+	datapoints[SC_DP(i)].photo.tch = 0;
+	datapoints[SC_DP(i)].photo_prod = 1;
+	datapoints[SC_DP(i)].electro_prod = 0;
+	datapoints[SC_DP(i)].kaoncapture = 0;
 
 	
 	SC_FSCANF(ifp, "%99s%lf", dump, &W);
 	
-	datapoints[i].photo.emin = (W*W*1e6 - mp*mp)/(2.0*mp);
-	datapoints[i].photo.emax = datapoints[i].photo.emin;
+	datapoints[SC_DP(i)].photo.emin = (W*W*1e6 - mp*mp)/(2.0*mp);
+	datapoints[SC_DP(i)].photo.emax = datapoints[SC_DP(i)].photo.emin;
 	
 	SC_FSCANF(ifp, "%99s%99s%lf", dump, dump, &cost);
 	
 	/* Maybe, there can be an averaging procedure over the bin
 	   in the W's. It's not done here !! */
 	
-	datapoints[i].photo.cos = cost;
+	datapoints[SC_DP(i)].photo.cos = cost;
 	
-	SC_FSCANF(ifp, "%lf%lf", &datapoints[i].photo.ampli, 
-	       &datapoints[i].photo.error);
+	SC_FSCANF(ifp, "%lf%lf", &datapoints[SC_DP(i)].photo.ampli, 
+	       &datapoints[SC_DP(i)].photo.error);
 	
 	(*datacount)++;
 	
@@ -1365,7 +1375,7 @@ int import_exp_diff_clas_05_1_2(Data datapoints[], int* datacount,
 {
   int i, l, startpoint;
   double costheta, E_lab, W, diff, err;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   FILE* ofp;
 
@@ -1408,10 +1418,10 @@ int import_exp_diff_clas_05_1_2(Data datapoints[], int* datacount,
 
       if (diff > 0.0)
 	{
-	  datapoints[i].photo.iso = iso;
+	  datapoints[SC_DP(i)].photo.iso = iso;
 	  
 	  /* in file: dsigma/dcostheta instead of dsigma/domega */
-	  datapoints[i].photo.ampli = diff/(2.*PI);
+	  datapoints[SC_DP(i)].photo.ampli = diff/(2.*PI);
 	  /* error is statistical !!! (as it should be - see mail 
 	   * R. Schumacher) */
 	   
@@ -1441,19 +1451,19 @@ int import_exp_diff_clas_05_1_2(Data datapoints[], int* datacount,
 	  if(E_lab > 1.75 && costheta >=0.9)
 		err_sys  = diff/(2.*PI)*0.11;		
 	  double err_stat =  err/(2.*PI);
-	  datapoints[i].photo.error = sqrt(err_stat*err_stat+err_sys*err_sys);
+	  datapoints[SC_DP(i)].photo.error = sqrt(err_stat*err_stat+err_sys*err_sys);
 
-	  strcpy(datapoints[i].photo.observable, "diffcs");
-	  datapoints[i].photo.ds_dt = 0;
-	  datapoints[i].photo.ds_du = 0;
-	  datapoints[i].photo.tch = 0;
-	  datapoints[i].photo_prod = 1;
-	  datapoints[i].electro_prod = 0;
-	  datapoints[i].kaoncapture = 0;
+	  strcpy(datapoints[SC_DP(i)].photo.observable, "diffcs");
+	  datapoints[SC_DP(i)].photo.ds_dt = 0;
+	  datapoints[SC_DP(i)].photo.ds_du = 0;
+	  datapoints[SC_DP(i)].photo.tch = 0;
+	  datapoints[SC_DP(i)].photo_prod = 1;
+	  datapoints[SC_DP(i)].electro_prod = 0;
+	  datapoints[SC_DP(i)].kaoncapture = 0;
 	  
-	  datapoints[i].photo.emin = 1000 * E_lab;
-	  datapoints[i].photo.emax = datapoints[i].photo.emin; /* no range in energy */
-	  datapoints[i].photo.cos = costheta;
+	  datapoints[SC_DP(i)].photo.emin = 1000 * E_lab;
+	  datapoints[SC_DP(i)].photo.emax = datapoints[SC_DP(i)].photo.emin; /* no range in energy */
+	  datapoints[SC_DP(i)].photo.cos = costheta;
 
 	  if (!strcmp(file, "diff.clas.05"))
 	    {    
@@ -1506,7 +1516,7 @@ int import_exp_cxz_clas_07_1_2(Data datapoints[], int* datacount, char* file, in
   int i, lncount, startpoint;
   double costheta=0.0, E_lab=0.0, W=0.0,
     c_x=0.0, c_z=0.0, err_x=0.0, err_z=0.0;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -1577,19 +1587,19 @@ int import_exp_cxz_clas_07_1_2(Data datapoints[], int* datacount, char* file, in
 	}
 				
 	  // Store C_x
-	  datapoints[*datacount].photo.iso = iso;
-	  datapoints[*datacount].photo.ampli = c_x;
-	  datapoints[*datacount].photo.error = sqrt(err_x*err_x + sys_err*sys_err);
-	  strcpy(datapoints[*datacount].photo.observable, "C_x");
-	  datapoints[*datacount].photo.ds_dt = 0;
-	  datapoints[*datacount].photo.ds_du = 0;
-	  datapoints[*datacount].photo.tch = 0;
-	  datapoints[*datacount].photo_prod = 1;
-	  datapoints[*datacount].electro_prod = 0;
-	  datapoints[*datacount].kaoncapture = 0;
-	  datapoints[*datacount].photo.emin = 1000 * E_lab;
-	  datapoints[*datacount].photo.emax = datapoints[*datacount].photo.emin; /* no range in energy */
-	  datapoints[*datacount].photo.cos = costheta;
+	  datapoints[SC_DP(*datacount)].photo.iso = iso;
+	  datapoints[SC_DP(*datacount)].photo.ampli = c_x;
+	  datapoints[SC_DP(*datacount)].photo.error = sqrt(err_x*err_x + sys_err*sys_err);
+	  strcpy(datapoints[SC_DP(*datacount)].photo.observable, "C_x");
+	  datapoints[SC_DP(*datacount)].photo.ds_dt = 0;
+	  datapoints[SC_DP(*datacount)].photo.ds_du = 0;
+	  datapoints[SC_DP(*datacount)].photo.tch = 0;
+	  datapoints[SC_DP(*datacount)].photo_prod = 1;
+	  datapoints[SC_DP(*datacount)].electro_prod = 0;
+	  datapoints[SC_DP(*datacount)].kaoncapture = 0;
+	  datapoints[SC_DP(*datacount)].photo.emin = 1000 * E_lab;
+	  datapoints[SC_DP(*datacount)].photo.emax = datapoints[SC_DP(*datacount)].photo.emin; /* no range in energy */
+	  datapoints[SC_DP(*datacount)].photo.cos = costheta;
 
 	  // Increase datacount
 	  if (!strcmp(file, "cxz_clas"))
@@ -1604,19 +1614,19 @@ int import_exp_cxz_clas_07_1_2(Data datapoints[], int* datacount, char* file, in
 	  }
 
 	  // Store C_z
-	  datapoints[*datacount].photo.iso = iso;
-	  datapoints[*datacount].photo.ampli = c_z; 
-	  datapoints[*datacount].photo.error = sqrt(err_z*err_z + sys_err*sys_err);
-	  strcpy(datapoints[*datacount].photo.observable, "C_z");
-	  datapoints[*datacount].photo.ds_dt = 0;
-	  datapoints[*datacount].photo.ds_du = 0;
-	  datapoints[*datacount].photo.tch = 0;
-	  datapoints[*datacount].photo_prod = 1;
-	  datapoints[*datacount].electro_prod = 0;
-	  datapoints[*datacount].kaoncapture = 0;
-	  datapoints[*datacount].photo.emin = 1000 * E_lab;
-	  datapoints[*datacount].photo.emax = datapoints[*datacount].photo.emin; /* no range in energy */
-	  datapoints[*datacount].photo.cos = costheta;
+	  datapoints[SC_DP(*datacount)].photo.iso = iso;
+	  datapoints[SC_DP(*datacount)].photo.ampli = c_z; 
+	  datapoints[SC_DP(*datacount)].photo.error = sqrt(err_z*err_z + sys_err*sys_err);
+	  strcpy(datapoints[SC_DP(*datacount)].photo.observable, "C_z");
+	  datapoints[SC_DP(*datacount)].photo.ds_dt = 0;
+	  datapoints[SC_DP(*datacount)].photo.ds_du = 0;
+	  datapoints[SC_DP(*datacount)].photo.tch = 0;
+	  datapoints[SC_DP(*datacount)].photo_prod = 1;
+	  datapoints[SC_DP(*datacount)].electro_prod = 0;
+	  datapoints[SC_DP(*datacount)].kaoncapture = 0;
+	  datapoints[SC_DP(*datacount)].photo.emin = 1000 * E_lab;
+	  datapoints[SC_DP(*datacount)].photo.emax = datapoints[SC_DP(*datacount)].photo.emin; /* no range in energy */
+	  datapoints[SC_DP(*datacount)].photo.cos = costheta;
 
 	  // Increase datacount
 	  if (!strcmp(file, "cxz_clas"))
@@ -1647,7 +1657,7 @@ int import_exp_pho_spring8_03_1_2(Data datapoints[], int* datacount,
   int i, lncount, startpoint;
   double emin, emax;
   double stat, syst;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -1684,24 +1694,24 @@ int import_exp_pho_spring8_03_1_2(Data datapoints[], int* datacount,
 
   for(i = startpoint; i < lncount + startpoint; i++)
     {      
-      datapoints[i].photo.iso = iso;
+      datapoints[SC_DP(i)].photo.iso = iso;
 
-      strcpy(datapoints[i].photo.observable, "S");
-      datapoints[i].photo.ds_dt = 0;
-      datapoints[i].photo.ds_du = 0;
-      datapoints[i].photo.tch = 0;
-      datapoints[i].photo_prod = 1;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i)].photo.observable, "S");
+      datapoints[SC_DP(i)].photo.ds_dt = 0;
+      datapoints[SC_DP(i)].photo.ds_du = 0;
+      datapoints[SC_DP(i)].photo.tch = 0;
+      datapoints[SC_DP(i)].photo_prod = 1;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
 
       SC_FSCANF(ifp, "%lf%lf%99s", &emin, &emax, dump);
 
-      datapoints[i].photo.emin = 1000 * emin;
-      datapoints[i].photo.emax = 1000 * emax;
+      datapoints[SC_DP(i)].photo.emin = 1000 * emin;
+      datapoints[SC_DP(i)].photo.emax = 1000 * emax;
       
-      SC_FSCANF(ifp, "%99s%99s%lf", dump, dump, &datapoints[i].photo.cos);
-      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.ampli);
-      SC_FSCANF(ifp, "%lf%lf%lf", &syst, &stat, &datapoints[i].photo.error);
+      SC_FSCANF(ifp, "%99s%99s%lf", dump, dump, &datapoints[SC_DP(i)].photo.cos);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].photo.ampli);
+      SC_FSCANF(ifp, "%lf%lf%lf", &syst, &stat, &datapoints[SC_DP(i)].photo.error);
       /* statistical + systematical error is taken... (should normally
       * only be statistical one) (but the difference is small, stat
       * error is only 0.01 (0.015) for L/S production */
@@ -1727,7 +1737,7 @@ int import_exp_diff_spring8_04_1_2(Data datapoints[], int* datacount,
 {
   int i, lncount, startpoint;
   double emean;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
   double cos1, err1, cs1;
@@ -1775,31 +1785,31 @@ int import_exp_diff_spring8_04_1_2(Data datapoints[], int* datacount,
 
   for(i = startpoint; i < lncount + startpoint; i = i+3)
     {      
-      datapoints[i].photo.iso = iso;
+      datapoints[SC_DP(i)].photo.iso = iso;
 
-      strcpy(datapoints[i].photo.observable, "diffcs");
-      datapoints[i].photo.ds_dt = 0;
-      datapoints[i].photo.ds_du = 0;
-      datapoints[i].photo.tch = 0;
-      datapoints[i].photo_prod = 1;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i)].photo.observable, "diffcs");
+      datapoints[SC_DP(i)].photo.ds_dt = 0;
+      datapoints[SC_DP(i)].photo.ds_du = 0;
+      datapoints[SC_DP(i)].photo.tch = 0;
+      datapoints[SC_DP(i)].photo_prod = 1;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
 
-      strcpy(datapoints[i+1].photo.observable, "diffcs");
-      datapoints[i+1].photo.ds_dt = 0;
-      datapoints[i+1].photo.ds_du = 0;
-      datapoints[i+1].photo.tch = 0;
-      datapoints[i+1].photo_prod = 1;
-      datapoints[i+1].electro_prod = 0;
-      datapoints[i+1].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i+1)].photo.observable, "diffcs");
+      datapoints[SC_DP(i+1)].photo.ds_dt = 0;
+      datapoints[SC_DP(i+1)].photo.ds_du = 0;
+      datapoints[SC_DP(i+1)].photo.tch = 0;
+      datapoints[SC_DP(i+1)].photo_prod = 1;
+      datapoints[SC_DP(i+1)].electro_prod = 0;
+      datapoints[SC_DP(i+1)].kaoncapture = 0;
 
-      strcpy(datapoints[i+2].photo.observable, "diffcs");
-      datapoints[i+2].photo.ds_dt = 0;
-      datapoints[i+2].photo.ds_du = 0;
-      datapoints[i+2].photo.tch = 0;
-      datapoints[i+2].photo_prod = 1;
-      datapoints[i+2].electro_prod = 0;
-      datapoints[i+2].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i+2)].photo.observable, "diffcs");
+      datapoints[SC_DP(i+2)].photo.ds_dt = 0;
+      datapoints[SC_DP(i+2)].photo.ds_du = 0;
+      datapoints[SC_DP(i+2)].photo.tch = 0;
+      datapoints[SC_DP(i+2)].photo_prod = 1;
+      datapoints[SC_DP(i+2)].electro_prod = 0;
+      datapoints[SC_DP(i+2)].kaoncapture = 0;
 
       SC_FSCANF(ifp, "%lf%lf%lf%lf%lf%lf%lf%lf%lf%lf", &emean,
 	     &cos1, &cs1, &err1,
@@ -1807,29 +1817,29 @@ int import_exp_diff_spring8_04_1_2(Data datapoints[], int* datacount,
 	     &cos3, &cs3, &err3);
       /* errors are statistical only (as they should be) */
 
-      datapoints[i].photo.emin = 1000 * (emean - 0.025);
-      datapoints[i].photo.emax = 1000 * (emean + 0.025);
-      datapoints[i].photo.ampli = cs1/(2.*PI);
+      datapoints[SC_DP(i)].photo.emin = 1000 * (emean - 0.025);
+      datapoints[SC_DP(i)].photo.emax = 1000 * (emean + 0.025);
+      datapoints[SC_DP(i)].photo.ampli = cs1/(2.*PI);
       double sys_err=cs1/(2.*PI)*0.07;
       double err=err1/(2.*PI);
-      datapoints[i].photo.error = sqrt(err*err+sys_err*sys_err);
-      datapoints[i].photo.cos = cos1;
+      datapoints[SC_DP(i)].photo.error = sqrt(err*err+sys_err*sys_err);
+      datapoints[SC_DP(i)].photo.cos = cos1;
       
-      datapoints[i+1].photo.emin = 1000 * (emean - 0.025);
-      datapoints[i+1].photo.emax = 1000 * (emean + 0.025);
-      datapoints[i+1].photo.ampli = cs2/(2.*PI);
+      datapoints[SC_DP(i+1)].photo.emin = 1000 * (emean - 0.025);
+      datapoints[SC_DP(i+1)].photo.emax = 1000 * (emean + 0.025);
+      datapoints[SC_DP(i+1)].photo.ampli = cs2/(2.*PI);
       sys_err=cs2/(2.*PI)*0.07;
       err=err2/(2.*PI);
-      datapoints[i+1].photo.error = sqrt(err*err+sys_err*sys_err);
-      datapoints[i+1].photo.cos = cos2;
+      datapoints[SC_DP(i+1)].photo.error = sqrt(err*err+sys_err*sys_err);
+      datapoints[SC_DP(i+1)].photo.cos = cos2;
       
-      datapoints[i+2].photo.emin = 1000 * (emean - 0.025);
-      datapoints[i+2].photo.emax = 1000 * (emean + 0.025);
-      datapoints[i+2].photo.ampli = cs3/(2.*PI);
+      datapoints[SC_DP(i+2)].photo.emin = 1000 * (emean - 0.025);
+      datapoints[SC_DP(i+2)].photo.emax = 1000 * (emean + 0.025);
+      datapoints[SC_DP(i+2)].photo.ampli = cs3/(2.*PI);
       sys_err=cs3/(2.*PI)*0.07;
       err=err3/(2.*PI);
-      datapoints[i+2].photo.error = sqrt(err*err+sys_err*sys_err);
-      datapoints[i+2].photo.cos = cos3;
+      datapoints[SC_DP(i+2)].photo.error = sqrt(err*err+sys_err*sys_err);
+      datapoints[SC_DP(i+2)].photo.cos = cos3;
       
       (*datacount) += 3;      
     }
@@ -1848,7 +1858,7 @@ int import_exp_pho_graal_06_1_2(Data datapoints[], int* datacount,
 {
   int i, lncount, startpoint;
   double wlab_gev; 
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
 
   startpoint = *datacount;
@@ -1886,24 +1896,24 @@ int import_exp_pho_graal_06_1_2(Data datapoints[], int* datacount,
 
   for(i = startpoint; i < lncount + startpoint; i++)
     {      
-      datapoints[i].photo.iso = iso;
+      datapoints[SC_DP(i)].photo.iso = iso;
 
-      strcpy(datapoints[i].photo.observable, "S");
-      datapoints[i].photo.ds_dt = 0;
-      datapoints[i].photo.ds_du = 0;
-      datapoints[i].photo.tch = 0;
-      datapoints[i].photo_prod = 1;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i)].photo.observable, "S");
+      datapoints[SC_DP(i)].photo.ds_dt = 0;
+      datapoints[SC_DP(i)].photo.ds_du = 0;
+      datapoints[SC_DP(i)].photo.tch = 0;
+      datapoints[SC_DP(i)].photo_prod = 1;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
 
       SC_FSCANF(ifp, "%lf%99s", &wlab_gev, dump);
 
-      datapoints[i].photo.emin = 1000 * wlab_gev;
-      datapoints[i].photo.emax = datapoints[i].photo.emin; /* because no energy-bin */
+      datapoints[SC_DP(i)].photo.emin = 1000 * wlab_gev;
+      datapoints[SC_DP(i)].photo.emax = datapoints[SC_DP(i)].photo.emin; /* because no energy-bin */
       
-      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.cos);
-      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.ampli);
-      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.error);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].photo.cos);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].photo.ampli);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].photo.error);
       /* statistical + systematical error is taken...*/
 
       (*datacount)++;      
@@ -1920,7 +1930,7 @@ int import_exp_rec_graal_06_1_2(Data datapoints[], int* datacount,
 {
   int i, lncount, startpoint;
   double wlab_gev; 
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
 
   startpoint = *datacount;
@@ -1958,24 +1968,24 @@ int import_exp_rec_graal_06_1_2(Data datapoints[], int* datacount,
 
   for(i = startpoint; i < lncount + startpoint; i++)
     {      
-      datapoints[i].photo.iso = iso;
+      datapoints[SC_DP(i)].photo.iso = iso;
 
-      strcpy(datapoints[i].photo.observable, "P");
-      datapoints[i].photo.ds_dt = 0;
-      datapoints[i].photo.ds_du = 0;
-      datapoints[i].photo.tch = 0;
-      datapoints[i].photo_prod = 1;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i)].photo.observable, "P");
+      datapoints[SC_DP(i)].photo.ds_dt = 0;
+      datapoints[SC_DP(i)].photo.ds_du = 0;
+      datapoints[SC_DP(i)].photo.tch = 0;
+      datapoints[SC_DP(i)].photo_prod = 1;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
 
       SC_FSCANF(ifp, "%lf%99s", &wlab_gev, dump);
 
-      datapoints[i].photo.emin = 1000 * wlab_gev;
-      datapoints[i].photo.emax = datapoints[i].photo.emin; /* because no energy-bin */
+      datapoints[SC_DP(i)].photo.emin = 1000 * wlab_gev;
+      datapoints[SC_DP(i)].photo.emax = datapoints[SC_DP(i)].photo.emin; /* because no energy-bin */
       
-      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.cos);
-      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.ampli);
-      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.error);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].photo.cos);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].photo.ampli);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].photo.error);
       /* statistical + systematical error is taken...*/
 
       (*datacount)++;      
@@ -1996,7 +2006,7 @@ int import_exp_rec_saphir_03_1_2(Data datapoints[], int* datacount,
   int i, k, l, startpoint;
   double w_min, w_max;
   double cos_min, cos_max, nolines;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
 
 
@@ -2043,24 +2053,24 @@ int import_exp_rec_saphir_03_1_2(Data datapoints[], int* datacount,
 
   for(l = 0; l < nolines ; l++)
     {
-      datapoints[i].photo.iso = iso;
+      datapoints[SC_DP(i)].photo.iso = iso;
 
       SC_FSCANF(ifp, "%lf%99s%lf", &w_min, dump, &w_max);
-      datapoints[i].photo.emin = 1000*w_min;
-      datapoints[i].photo.emax = 1000*w_max;
+      datapoints[SC_DP(i)].photo.emin = 1000*w_min;
+      datapoints[SC_DP(i)].photo.emax = 1000*w_max;
 
       SC_FSCANF(ifp, "%lf%lf%lf%lf", &cos_min, &cos_max, 
-	     &datapoints[i].photo.ampli, 
-	     &datapoints[i].photo.error);
-      datapoints[i].photo.cos = (cos_max + cos_min) / 2.0;
+	     &datapoints[SC_DP(i)].photo.ampli, 
+	     &datapoints[SC_DP(i)].photo.error);
+      datapoints[SC_DP(i)].photo.cos = (cos_max + cos_min) / 2.0;
 
-      strcpy(datapoints[i].photo.observable, "P");
-      datapoints[i].photo.ds_dt = 0;
-      datapoints[i].photo.ds_du = 0;
-      datapoints[i].photo.tch = 0;
-      datapoints[i].photo_prod = 1;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i)].photo.observable, "P");
+      datapoints[SC_DP(i)].photo.ds_dt = 0;
+      datapoints[SC_DP(i)].photo.ds_du = 0;
+      datapoints[SC_DP(i)].photo.tch = 0;
+      datapoints[SC_DP(i)].photo_prod = 1;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
 
       /* error is statistical (I think...) */
       
@@ -2083,7 +2093,7 @@ int import_exp_diff_saphir_03_1_2(Data datapoints[], int* datacount,
   int i, j, k, l, nr_e_bins, startpoint;
   double e_range[5];
   double cos_min, cos_max;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
 
 
@@ -2123,24 +2133,24 @@ int import_exp_diff_saphir_03_1_2(Data datapoints[], int* datacount,
 	  SC_FSCANF(ifp, "%lf%lf", &cos_min, &cos_max);
 	  for(k = 0; k < nr_e_bins; k++)
 	    {
-	      datapoints[i].photo.iso = iso;
+	      datapoints[SC_DP(i)].photo.iso = iso;
 
-	      SC_FSCANF(ifp, "%lf%lf", &datapoints[i].photo.ampli, 
-		     &datapoints[i].photo.error);
+	      SC_FSCANF(ifp, "%lf%lf", &datapoints[SC_DP(i)].photo.ampli, 
+		     &datapoints[SC_DP(i)].photo.error);
 	      SC_FSCANF(ifp, "%99s", dump);
 	      /* while( (c = getc(ifp)) != ')'); */
 
-	      strcpy(datapoints[i].photo.observable, "diffcs");
-	      datapoints[i].photo.ds_dt = 0;
-	      datapoints[i].photo.ds_du = 0;
-	      datapoints[i].photo.tch = 0;
-	      datapoints[i].photo_prod = 1;
-	      datapoints[i].electro_prod = 0;
-	      datapoints[i].kaoncapture = 0;
+	      strcpy(datapoints[SC_DP(i)].photo.observable, "diffcs");
+	      datapoints[SC_DP(i)].photo.ds_dt = 0;
+	      datapoints[SC_DP(i)].photo.ds_du = 0;
+	      datapoints[SC_DP(i)].photo.tch = 0;
+	      datapoints[SC_DP(i)].photo_prod = 1;
+	      datapoints[SC_DP(i)].electro_prod = 0;
+	      datapoints[SC_DP(i)].kaoncapture = 0;
 
-	      datapoints[i].photo.emin = 1000 * e_range[k];
-	      datapoints[i].photo.emax = 1000 * e_range[k+1];
-	      datapoints[i].photo.cos = (cos_max + cos_min) / 2.0;
+	      datapoints[SC_DP(i)].photo.emin = 1000 * e_range[k];
+	      datapoints[SC_DP(i)].photo.emax = 1000 * e_range[k+1];
+	      datapoints[SC_DP(i)].photo.cos = (cos_max + cos_min) / 2.0;
 
 	      if (!strcmp(file, "diff.saphir.03"))
 		{
@@ -2151,7 +2161,7 @@ int import_exp_diff_saphir_03_1_2(Data datapoints[], int* datacount,
 		}
 	      else if (!strcmp(file, "diff.saphir.fwang.03"))
 		{
-		  if(datapoints[i].photo.cos > 0.0)
+		  if(datapoints[SC_DP(i)].photo.cos > 0.0)
 		    {
 		      (*datacount)++;
 		      i++;
@@ -2174,7 +2184,7 @@ int import_exp_tar_bonn_78_1(Data datapoints[], int*  datacount, char *file,Obse
 {
   int i, lncount, startpoint;
   double emin, emax;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING];
   FILE* ifp;
   long pos;
 
@@ -2206,24 +2216,24 @@ int import_exp_tar_bonn_78_1(Data datapoints[], int*  datacount, char *file,Obse
 
   for(i = startpoint; i < lncount + startpoint; i++)
     {
-      datapoints[i].photo.iso = 1;
+      datapoints[SC_DP(i)].photo.iso = 1;
 
-      strcpy(datapoints[i].photo.observable, "T");
-      datapoints[i].photo.ds_dt = 0;
-      datapoints[i].photo.ds_du = 0;
-      datapoints[i].photo.tch = 0;
-      datapoints[i].photo_prod = 1;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i)].photo.observable, "T");
+      datapoints[SC_DP(i)].photo.ds_dt = 0;
+      datapoints[SC_DP(i)].photo.ds_du = 0;
+      datapoints[SC_DP(i)].photo.tch = 0;
+      datapoints[SC_DP(i)].photo_prod = 1;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
 
       SC_FSCANF(ifp, "%lf%99s%lf", &emin, dump, &emax);
       
-      datapoints[i].photo.emin = 1000 * emin;
-      datapoints[i].photo.emax = 1000 * emax;
+      datapoints[SC_DP(i)].photo.emin = 1000 * emin;
+      datapoints[SC_DP(i)].photo.emax = 1000 * emax;
 
-      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.cos);
-      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.ampli);
-      SC_FSCANF(ifp, "%99s%lf", dump, &datapoints[i].photo.error);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].photo.cos);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].photo.ampli);
+      SC_FSCANF(ifp, "%99s%lf", dump, &datapoints[SC_DP(i)].photo.error);
 
       (*datacount)++;
       
@@ -2245,7 +2255,7 @@ int import_exp_diff_slac_t_69_1_2(Data datapoints[], int* datacount,
   int i, j, lncount, startpoint;
   double energy, w, pk, costheta_k, t;
   double ampli, error;
-  char dump[DUMP_SIZE], trychar[40], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", trychar[40], filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -2302,28 +2312,28 @@ int import_exp_diff_slac_t_69_1_2(Data datapoints[], int* datacount,
       pk = construct_pk(w, w, mp, mk, my);
       costheta_k = (t - mk*mk + 2*sqrt(pk*pk + mk*mk)*w ) / (2 * pk * w);
 
-      datapoints[i].photo.iso = iso;
+      datapoints[SC_DP(i)].photo.iso = iso;
       
-      datapoints[i].photo.cos = costheta_k;
-      datapoints[i].photo.emin = energy * 1000;
-      datapoints[i].photo.emax = datapoints[i].photo.emin; /* there is no e-bin */ 
+      datapoints[SC_DP(i)].photo.cos = costheta_k;
+      datapoints[SC_DP(i)].photo.emin = energy * 1000;
+      datapoints[SC_DP(i)].photo.emax = datapoints[SC_DP(i)].photo.emin; /* there is no e-bin */ 
       
       SC_FSCANF(ifp, "%lf%lf", &ampli, &error);
       
-      datapoints[i].photo.ampli = ampli * 1000;
-      datapoints[i].photo.error = error * 1000;
+      datapoints[SC_DP(i)].photo.ampli = ampli * 1000;
+      datapoints[SC_DP(i)].photo.error = error * 1000;
      
-      strcpy(datapoints[i].photo.observable, "diffcs");
-      datapoints[i].photo.ds_dt = 1;
-      datapoints[i].photo.ds_du = 0;
-      datapoints[i].photo.tch = 1;
-      datapoints[i].photo_prod = 1;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i)].photo.observable, "diffcs");
+      datapoints[SC_DP(i)].photo.ds_dt = 1;
+      datapoints[SC_DP(i)].photo.ds_du = 0;
+      datapoints[SC_DP(i)].photo.tch = 1;
+      datapoints[SC_DP(i)].photo_prod = 1;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
  
       (*datacount)++;
 
-      /* printf("Datapoint %d : datapoints[i].photo.tch = %d\n" , i, datapoints[i].photo.tch); */
+      /* printf("Datapoint %d : datapoints[SC_DP(i)].photo.tch = %d\n" , i, datapoints[SC_DP(i)].photo.tch); */
     }
 
   fclose(ifp);
@@ -2342,7 +2352,7 @@ int import_exp_diff_slac_u_69_1_2(Data datapoints[], int* datacount,
   int i, lncount, startpoint;
   double energy, w, pk, costheta_k, u;
   double ampli, error;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -2389,27 +2399,27 @@ int import_exp_diff_slac_u_69_1_2(Data datapoints[], int* datacount,
       pk = construct_pk(w, w, mp, mk, my);
       costheta_k = (u - my*my + 2*sqrt(pk*pk + my*my)*w ) / (-2 * pk * w);
 
-      datapoints[i].photo.iso = iso;
+      datapoints[SC_DP(i)].photo.iso = iso;
       
-      datapoints[i].photo.cos = costheta_k;
-      datapoints[i].photo.emin = energy;
-      datapoints[i].photo.emax = datapoints[i].photo.emin; /* there is no e-bin */ 
+      datapoints[SC_DP(i)].photo.cos = costheta_k;
+      datapoints[SC_DP(i)].photo.emin = energy;
+      datapoints[SC_DP(i)].photo.emax = datapoints[SC_DP(i)].photo.emin; /* there is no e-bin */ 
       
       SC_FSCANF(ifp, "%lf%lf", &ampli, &error);
       
-      datapoints[i].photo.ampli = ampli;
-      datapoints[i].photo.error = error;
+      datapoints[SC_DP(i)].photo.ampli = ampli;
+      datapoints[SC_DP(i)].photo.error = error;
      
-      strcpy(datapoints[i].photo.observable, "diffcs");
-      datapoints[i].photo.ds_dt = 0;
-      datapoints[i].photo.ds_du = 1;
-      datapoints[i].photo.tch = 0;
-      datapoints[i].photo_prod = 1;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i)].photo.observable, "diffcs");
+      datapoints[SC_DP(i)].photo.ds_dt = 0;
+      datapoints[SC_DP(i)].photo.ds_du = 1;
+      datapoints[SC_DP(i)].photo.tch = 0;
+      datapoints[SC_DP(i)].photo_prod = 1;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
  
-      /* printf("Datapoint %d : datapoints[i].photo.tch = %d\n" , i, datapoints[i].photo.tch); */
-      /* printf("Datapoint %d : datapoints[i].photo.ds_dt = %d\n" , i, datapoints[i].photo.ds_dt); */
+      /* printf("Datapoint %d : datapoints[SC_DP(i)].photo.tch = %d\n" , i, datapoints[SC_DP(i)].photo.tch); */
+      /* printf("Datapoint %d : datapoints[SC_DP(i)].photo.ds_dt = %d\n" , i, datapoints[SC_DP(i)].photo.ds_dt); */
 
       (*datacount)++;
     }
@@ -2429,7 +2439,7 @@ int import_exp_jlab_e93_018_1_2(Data datapoints[], int* datacount, char* file, i
 {
   int i, lncount, startpoint;
   double qq, W, costh, diff_t, err_t, diff_l, err_l;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -2472,38 +2482,38 @@ int import_exp_jlab_e93_018_1_2(Data datapoints[], int* datacount, char* file, i
       SC_FSCANF(ifp, "%lf%99s%lf", &diff_t, dump, &err_t);
       SC_FSCANF(ifp, "%lf%99s%lf", &diff_l, dump, &err_l);
 
-      datapoints[i].elec.iso = iso;
+      datapoints[SC_DP(i)].elec.iso = iso;
 
-      strcpy(datapoints[i].elec.observable, "diff_t");
-      datapoints[i].elec.ds_dt = 0;
-      datapoints[i].photo_prod = 0;
-      datapoints[i].electro_prod = 1;
-      datapoints[i].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i)].elec.observable, "diff_t");
+      datapoints[SC_DP(i)].elec.ds_dt = 0;
+      datapoints[SC_DP(i)].photo_prod = 0;
+      datapoints[SC_DP(i)].electro_prod = 1;
+      datapoints[SC_DP(i)].kaoncapture = 0;
 
-      datapoints[i].elec.qsquared = qq * 1e6; 
-      datapoints[i].elec.s = W * W * 1e6;
-      datapoints[i].elec.cos = costh;
-      datapoints[i].elec.cos_ang = 1;
+      datapoints[SC_DP(i)].elec.qsquared = qq * 1e6; 
+      datapoints[SC_DP(i)].elec.s = W * W * 1e6;
+      datapoints[SC_DP(i)].elec.cos = costh;
+      datapoints[SC_DP(i)].elec.cos_ang = 1;
 
-      datapoints[i].elec.ampli = diff_t * 1e-3;
-      datapoints[i].elec.error = err_t * 1e-3;
+      datapoints[SC_DP(i)].elec.ampli = diff_t * 1e-3;
+      datapoints[SC_DP(i)].elec.error = err_t * 1e-3;
 
       (*datacount)++;
 
 
-      datapoints[i+1].elec.iso = iso;
+      datapoints[SC_DP(i+1)].elec.iso = iso;
 
-      strcpy(datapoints[i+1].elec.observable, "diff_l");
-      datapoints[i+1].elec.ds_dt = 0;
-      datapoints[i+1].electro_prod = 1;
+      strcpy(datapoints[SC_DP(i+1)].elec.observable, "diff_l");
+      datapoints[SC_DP(i+1)].elec.ds_dt = 0;
+      datapoints[SC_DP(i+1)].electro_prod = 1;
       
-      datapoints[i+1].elec.qsquared = qq * 1e6; 
-      datapoints[i+1].elec.s = W * W * 1e6;
-      datapoints[i+1].elec.cos = costh;
-      datapoints[i+1].elec.cos_ang = 1;
+      datapoints[SC_DP(i+1)].elec.qsquared = qq * 1e6; 
+      datapoints[SC_DP(i+1)].elec.s = W * W * 1e6;
+      datapoints[SC_DP(i+1)].elec.cos = costh;
+      datapoints[SC_DP(i+1)].elec.cos_ang = 1;
       
-      datapoints[i+1].elec.ampli = diff_l * 1e-3;
-      datapoints[i+1].elec.error = err_l * 1e-3;
+      datapoints[SC_DP(i+1)].elec.ampli = diff_l * 1e-3;
+      datapoints[SC_DP(i+1)].elec.error = err_l * 1e-3;
 
       (*datacount)++;
     }
@@ -2519,7 +2529,7 @@ int import_exp_jlab_06_3str_unpol_el_1_2(Data datapoints[], int* datacount, char
   int i, lncount, startpoint;
   double qq, W, costh, beam_energy=0.0;
   double diff_t_l, diff_tt, diff_lt, err_t_l,err_tt, err_lt;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
   
@@ -2582,30 +2592,30 @@ int import_exp_jlab_06_3str_unpol_el_1_2(Data datapoints[], int* datacount, char
       if (!(fabs(diff_t_l) < STRANGEUFLOW) &&
 	  !(fabs(err_t_l) < STRANGEUFLOW)) /* if diff = 0, then no data there */
 	{
-	  strcpy(datapoints[*datacount].elec.observable, "diff_t+l");
-	  datapoints[*datacount].elec.cs_convention = 0;
-	  datapoints[*datacount].elec.iso = iso;
-	  datapoints[*datacount].elec.ds_dt = 0;
-	  datapoints[*datacount].photo_prod = 0;
-	  datapoints[*datacount].electro_prod = 1;
-	  datapoints[*datacount].kaoncapture = 0;
-	  datapoints[*datacount].elec.qsquared = qq * 1e6; 
-	  datapoints[*datacount].elec.s = W * W * 1e6;
-	  datapoints[*datacount].elec.cos = costh;
-	  datapoints[*datacount].elec.cos_ang = 1;
-	  datapoints[*datacount].elec.ampli = diff_t_l * 1e-3;
-	  datapoints[*datacount].elec.error = err_t_l * 1e-3;
-	  datapoints[*datacount].elec.beam_ener_input = 1;
-	  datapoints[*datacount].elec.e_beam_ener = beam_energy;
+	  strcpy(datapoints[SC_DP(*datacount)].elec.observable, "diff_t+l");
+	  datapoints[SC_DP(*datacount)].elec.cs_convention = 0;
+	  datapoints[SC_DP(*datacount)].elec.iso = iso;
+	  datapoints[SC_DP(*datacount)].elec.ds_dt = 0;
+	  datapoints[SC_DP(*datacount)].photo_prod = 0;
+	  datapoints[SC_DP(*datacount)].electro_prod = 1;
+	  datapoints[SC_DP(*datacount)].kaoncapture = 0;
+	  datapoints[SC_DP(*datacount)].elec.qsquared = qq * 1e6; 
+	  datapoints[SC_DP(*datacount)].elec.s = W * W * 1e6;
+	  datapoints[SC_DP(*datacount)].elec.cos = costh;
+	  datapoints[SC_DP(*datacount)].elec.cos_ang = 1;
+	  datapoints[SC_DP(*datacount)].elec.ampli = diff_t_l * 1e-3;
+	  datapoints[SC_DP(*datacount)].elec.error = err_t_l * 1e-3;
+	  datapoints[SC_DP(*datacount)].elec.beam_ener_input = 1;
+	  datapoints[SC_DP(*datacount)].elec.e_beam_ener = beam_energy;
 
 /* 	  printf("Datapt %s: s=%lf, Q2=%lf, cos=%lf, sigU=%lf, err=%lf, beamen=%lf\n" ,  */
-/* 		 datapoints[*datacount].elec.observable, */
-/* 		 datapoints[*datacount].elec.s, */
-/* 		 datapoints[*datacount].elec.qsquared, */
-/* 		 datapoints[*datacount].elec.cos, */
-/* 		 datapoints[*datacount].elec.ampli, */
-/* 		 datapoints[*datacount].elec.error, */
-/* 		 datapoints[*datacount].elec.e_beam_ener); */
+/* 		 datapoints[SC_DP(*datacount)].elec.observable, */
+/* 		 datapoints[SC_DP(*datacount)].elec.s, */
+/* 		 datapoints[SC_DP(*datacount)].elec.qsquared, */
+/* 		 datapoints[SC_DP(*datacount)].elec.cos, */
+/* 		 datapoints[SC_DP(*datacount)].elec.ampli, */
+/* 		 datapoints[SC_DP(*datacount)].elec.error, */
+/* 		 datapoints[SC_DP(*datacount)].elec.e_beam_ener); */
 	  
 	  (*datacount)++;
 	}
@@ -2613,30 +2623,30 @@ int import_exp_jlab_06_3str_unpol_el_1_2(Data datapoints[], int* datacount, char
       if (!(fabs(diff_tt) < STRANGEUFLOW) &&
 	  !(fabs(err_tt) < STRANGEUFLOW)) /* if diff = 0, then no data there */
 	{
-	  strcpy(datapoints[*datacount].elec.observable, "diff_tt_unpol");
-	  datapoints[*datacount].elec.cs_convention = 0;
-	  datapoints[*datacount].elec.iso = iso;
-	  datapoints[*datacount].elec.ds_dt = 0;
-	  datapoints[*datacount].photo_prod = 0;
-	  datapoints[*datacount].electro_prod = 1;
-	  datapoints[*datacount].kaoncapture = 0;
-	  datapoints[*datacount].elec.qsquared = qq * 1e6; 
-	  datapoints[*datacount].elec.s = W * W * 1e6;
-	  datapoints[*datacount].elec.cos = costh;
-	  datapoints[*datacount].elec.cos_ang = 1;
-	  datapoints[*datacount].elec.ampli = diff_tt * 1e-3;
-	  datapoints[*datacount].elec.error = err_tt * 1e-3;
-	  datapoints[*datacount].elec.beam_ener_input = 1;
-	  datapoints[*datacount].elec.e_beam_ener = beam_energy;
+	  strcpy(datapoints[SC_DP(*datacount)].elec.observable, "diff_tt_unpol");
+	  datapoints[SC_DP(*datacount)].elec.cs_convention = 0;
+	  datapoints[SC_DP(*datacount)].elec.iso = iso;
+	  datapoints[SC_DP(*datacount)].elec.ds_dt = 0;
+	  datapoints[SC_DP(*datacount)].photo_prod = 0;
+	  datapoints[SC_DP(*datacount)].electro_prod = 1;
+	  datapoints[SC_DP(*datacount)].kaoncapture = 0;
+	  datapoints[SC_DP(*datacount)].elec.qsquared = qq * 1e6; 
+	  datapoints[SC_DP(*datacount)].elec.s = W * W * 1e6;
+	  datapoints[SC_DP(*datacount)].elec.cos = costh;
+	  datapoints[SC_DP(*datacount)].elec.cos_ang = 1;
+	  datapoints[SC_DP(*datacount)].elec.ampli = diff_tt * 1e-3;
+	  datapoints[SC_DP(*datacount)].elec.error = err_tt * 1e-3;
+	  datapoints[SC_DP(*datacount)].elec.beam_ener_input = 1;
+	  datapoints[SC_DP(*datacount)].elec.e_beam_ener = beam_energy;
 	  
 /* 	  printf("Datapt %s: s=%lf, Q2=%lf, cos=%lf, sigTT=%lf, err=%lf, beamen=%lf\n" ,  */
-/* 		 datapoints[*datacount].elec.observable, */
-/* 		 datapoints[*datacount].elec.s, */
-/* 		 datapoints[*datacount].elec.qsquared, */
-/* 		 datapoints[*datacount].elec.cos, */
-/* 		 datapoints[*datacount].elec.ampli, */
-/* 		 datapoints[*datacount].elec.error, */
-/* 		 datapoints[*datacount].elec.e_beam_ener); */
+/* 		 datapoints[SC_DP(*datacount)].elec.observable, */
+/* 		 datapoints[SC_DP(*datacount)].elec.s, */
+/* 		 datapoints[SC_DP(*datacount)].elec.qsquared, */
+/* 		 datapoints[SC_DP(*datacount)].elec.cos, */
+/* 		 datapoints[SC_DP(*datacount)].elec.ampli, */
+/* 		 datapoints[SC_DP(*datacount)].elec.error, */
+/* 		 datapoints[SC_DP(*datacount)].elec.e_beam_ener); */
 
 	  (*datacount)++;
 	}
@@ -2644,30 +2654,30 @@ int import_exp_jlab_06_3str_unpol_el_1_2(Data datapoints[], int* datacount, char
       if (!(fabs(diff_lt) < STRANGEUFLOW) &&
 	  !(fabs(err_lt) < STRANGEUFLOW)) /* if diff = 0, then no data there */
 	{
-	  strcpy(datapoints[*datacount].elec.observable, "diff_tl_unpol");
-	  datapoints[*datacount].elec.cs_convention = 0;
-	  datapoints[*datacount].elec.iso = iso;
-	  datapoints[*datacount].elec.ds_dt = 0;
-	  datapoints[*datacount].photo_prod = 0;
-	  datapoints[*datacount].electro_prod = 1;
-	  datapoints[*datacount].kaoncapture = 0;
-	  datapoints[*datacount].elec.qsquared = qq * 1e6; 
-	  datapoints[*datacount].elec.s = W * W * 1e6;
-	  datapoints[*datacount].elec.cos = costh;
-	  datapoints[*datacount].elec.cos_ang = 1;
-	  datapoints[*datacount].elec.ampli = diff_lt * 1e-3;
-	  datapoints[*datacount].elec.error = err_lt * 1e-3;
-	  datapoints[*datacount].elec.beam_ener_input = 1;
-	  datapoints[*datacount].elec.e_beam_ener = beam_energy;
+	  strcpy(datapoints[SC_DP(*datacount)].elec.observable, "diff_tl_unpol");
+	  datapoints[SC_DP(*datacount)].elec.cs_convention = 0;
+	  datapoints[SC_DP(*datacount)].elec.iso = iso;
+	  datapoints[SC_DP(*datacount)].elec.ds_dt = 0;
+	  datapoints[SC_DP(*datacount)].photo_prod = 0;
+	  datapoints[SC_DP(*datacount)].electro_prod = 1;
+	  datapoints[SC_DP(*datacount)].kaoncapture = 0;
+	  datapoints[SC_DP(*datacount)].elec.qsquared = qq * 1e6; 
+	  datapoints[SC_DP(*datacount)].elec.s = W * W * 1e6;
+	  datapoints[SC_DP(*datacount)].elec.cos = costh;
+	  datapoints[SC_DP(*datacount)].elec.cos_ang = 1;
+	  datapoints[SC_DP(*datacount)].elec.ampli = diff_lt * 1e-3;
+	  datapoints[SC_DP(*datacount)].elec.error = err_lt * 1e-3;
+	  datapoints[SC_DP(*datacount)].elec.beam_ener_input = 1;
+	  datapoints[SC_DP(*datacount)].elec.e_beam_ener = beam_energy;
 	
 /* 	  printf("Datapt %s: s=%lf, Q2=%lf, cos=%lf, sigLT=%lf, err=%lf, beamen=%lf\n\n" ,  */
-/* 		 datapoints[*datacount].elec.observable, */
-/* 		 datapoints[*datacount].elec.s, */
-/* 		 datapoints[*datacount].elec.qsquared, */
-/* 		 datapoints[*datacount].elec.cos, */
-/* 		 datapoints[*datacount].elec.ampli, */
-/* 		 datapoints[*datacount].elec.error, */
-/* 		 datapoints[*datacount].elec.e_beam_ener); */
+/* 		 datapoints[SC_DP(*datacount)].elec.observable, */
+/* 		 datapoints[SC_DP(*datacount)].elec.s, */
+/* 		 datapoints[SC_DP(*datacount)].elec.qsquared, */
+/* 		 datapoints[SC_DP(*datacount)].elec.cos, */
+/* 		 datapoints[SC_DP(*datacount)].elec.ampli, */
+/* 		 datapoints[SC_DP(*datacount)].elec.error, */
+/* 		 datapoints[SC_DP(*datacount)].elec.e_beam_ener); */
   
 	  (*datacount)++;
 	}    
@@ -2684,7 +2694,7 @@ int import_exp_jlab_06_4str_unpol_el_1_2(Data datapoints[], int* datacount, char
   int i, lncount, startpoint;
   double qq, W, costh;
   double diff_l, diff_t, diff_tt, diff_lt, err_l, err_t, err_tt, err_lt;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -2732,28 +2742,28 @@ int import_exp_jlab_06_4str_unpol_el_1_2(Data datapoints[], int* datacount, char
       if (!(fabs(diff_l) < STRANGEUFLOW) &&
 	  !(fabs(err_l) < STRANGEUFLOW)) /* if diff = 0, then no data there */
 	{
-	  strcpy(datapoints[*datacount].elec.observable, "diff_l");
-	  datapoints[*datacount].elec.cs_convention = 0;
-	  datapoints[*datacount].elec.iso = iso;
-	  datapoints[*datacount].elec.ds_dt = 0;
-	  datapoints[*datacount].photo_prod = 0;
-	  datapoints[*datacount].electro_prod = 1;
-	  datapoints[*datacount].kaoncapture = 0;
-	  datapoints[*datacount].elec.qsquared = qq * 1e6; 
-	  datapoints[*datacount].elec.s = W * W * 1e6;
-	  datapoints[*datacount].elec.cos = costh;
-	  datapoints[*datacount].elec.cos_ang = 1;
-	  datapoints[*datacount].elec.ampli = diff_l * 1e-3;
-	  datapoints[*datacount].elec.error = err_l * 1e-3;
-	  datapoints[*datacount].elec.beam_ener_input = 0;
+	  strcpy(datapoints[SC_DP(*datacount)].elec.observable, "diff_l");
+	  datapoints[SC_DP(*datacount)].elec.cs_convention = 0;
+	  datapoints[SC_DP(*datacount)].elec.iso = iso;
+	  datapoints[SC_DP(*datacount)].elec.ds_dt = 0;
+	  datapoints[SC_DP(*datacount)].photo_prod = 0;
+	  datapoints[SC_DP(*datacount)].electro_prod = 1;
+	  datapoints[SC_DP(*datacount)].kaoncapture = 0;
+	  datapoints[SC_DP(*datacount)].elec.qsquared = qq * 1e6; 
+	  datapoints[SC_DP(*datacount)].elec.s = W * W * 1e6;
+	  datapoints[SC_DP(*datacount)].elec.cos = costh;
+	  datapoints[SC_DP(*datacount)].elec.cos_ang = 1;
+	  datapoints[SC_DP(*datacount)].elec.ampli = diff_l * 1e-3;
+	  datapoints[SC_DP(*datacount)].elec.error = err_l * 1e-3;
+	  datapoints[SC_DP(*datacount)].elec.beam_ener_input = 0;
 	  
 	  /*printf("Datapt %d: s=%lf, Q2=%lf, cos=%lf, sigL=%lf, err=%lf, beamen=%lf\n" , 
-		 i, datapoints[*datacount].elec.s,
-		 datapoints[*datacount].elec.qsquared,
-		 datapoints[*datacount].elec.cos,
-		 datapoints[*datacount].elec.ampli,
-		 datapoints[*datacount].elec.error,
-		 datapoints[*datacount].elec.e_beam_ener);*/
+		 i, datapoints[SC_DP(*datacount)].elec.s,
+		 datapoints[SC_DP(*datacount)].elec.qsquared,
+		 datapoints[SC_DP(*datacount)].elec.cos,
+		 datapoints[SC_DP(*datacount)].elec.ampli,
+		 datapoints[SC_DP(*datacount)].elec.error,
+		 datapoints[SC_DP(*datacount)].elec.e_beam_ener);*/
 
 	  (*datacount)++;
 	}
@@ -2762,28 +2772,28 @@ int import_exp_jlab_06_4str_unpol_el_1_2(Data datapoints[], int* datacount, char
       if (!(fabs(diff_t) < STRANGEUFLOW) &&
 	  !(fabs(err_t) < STRANGEUFLOW)) /* if diff = 0, then no data there */
 	{
-	  strcpy(datapoints[*datacount].elec.observable, "diff_t");
-	  datapoints[*datacount].elec.cs_convention = 0;
-	  datapoints[*datacount].elec.iso = iso;
-	  datapoints[*datacount].elec.ds_dt = 0;
-	  datapoints[*datacount].photo_prod = 0;
-	  datapoints[*datacount].electro_prod = 1;
-	  datapoints[*datacount].kaoncapture = 0;
-	  datapoints[*datacount].elec.qsquared = qq * 1e6; 
-	  datapoints[*datacount].elec.s = W * W * 1e6;
-	  datapoints[*datacount].elec.cos = costh;
-	  datapoints[*datacount].elec.cos_ang = 1;
-	  datapoints[*datacount].elec.ampli = diff_t * 1e-3;
-	  datapoints[*datacount].elec.error = err_t * 1e-3;
-	  datapoints[*datacount].elec.beam_ener_input = 0;
+	  strcpy(datapoints[SC_DP(*datacount)].elec.observable, "diff_t");
+	  datapoints[SC_DP(*datacount)].elec.cs_convention = 0;
+	  datapoints[SC_DP(*datacount)].elec.iso = iso;
+	  datapoints[SC_DP(*datacount)].elec.ds_dt = 0;
+	  datapoints[SC_DP(*datacount)].photo_prod = 0;
+	  datapoints[SC_DP(*datacount)].electro_prod = 1;
+	  datapoints[SC_DP(*datacount)].kaoncapture = 0;
+	  datapoints[SC_DP(*datacount)].elec.qsquared = qq * 1e6; 
+	  datapoints[SC_DP(*datacount)].elec.s = W * W * 1e6;
+	  datapoints[SC_DP(*datacount)].elec.cos = costh;
+	  datapoints[SC_DP(*datacount)].elec.cos_ang = 1;
+	  datapoints[SC_DP(*datacount)].elec.ampli = diff_t * 1e-3;
+	  datapoints[SC_DP(*datacount)].elec.error = err_t * 1e-3;
+	  datapoints[SC_DP(*datacount)].elec.beam_ener_input = 0;
 	  
 	  /*printf("Datapt %d: s=%lf, Q2=%lf, cos=%lf, sigT=%lf, err=%lf, beamen=%lf\n" , 
-		 i+1, datapoints[*datacount].elec.s,
-		 datapoints[*datacount].elec.qsquared,
-		 datapoints[*datacount].elec.cos,
-		 datapoints[*datacount].elec.ampli,
-		 datapoints[*datacount].elec.error,
-		 datapoints[*datacount].elec.e_beam_ener);*/
+		 i+1, datapoints[SC_DP(*datacount)].elec.s,
+		 datapoints[SC_DP(*datacount)].elec.qsquared,
+		 datapoints[SC_DP(*datacount)].elec.cos,
+		 datapoints[SC_DP(*datacount)].elec.ampli,
+		 datapoints[SC_DP(*datacount)].elec.error,
+		 datapoints[SC_DP(*datacount)].elec.e_beam_ener);*/
 	  
 	  (*datacount)++;
 	}
@@ -2792,28 +2802,28 @@ int import_exp_jlab_06_4str_unpol_el_1_2(Data datapoints[], int* datacount, char
       if (!(fabs(diff_tt) < STRANGEUFLOW) &&
 	  !(fabs(err_tt) < STRANGEUFLOW)) /* if diff = 0, then no data there */
 	{
-	  strcpy(datapoints[*datacount].elec.observable, "diff_tt_unpol");
-	  datapoints[*datacount].elec.cs_convention = 0;
-	  datapoints[*datacount].elec.iso = iso;
-	  datapoints[*datacount].elec.ds_dt = 0;
-	  datapoints[*datacount].photo_prod = 0;
-	  datapoints[*datacount].electro_prod = 1;
-	  datapoints[*datacount].kaoncapture = 0;
-	  datapoints[*datacount].elec.qsquared = qq * 1e6; 
-	  datapoints[*datacount].elec.s = W * W * 1e6;
-	  datapoints[*datacount].elec.cos = costh;
-	  datapoints[*datacount].elec.cos_ang = 1;
-	  datapoints[*datacount].elec.ampli = diff_tt * 1e-3;
-	  datapoints[*datacount].elec.error = err_tt * 1e-3;
-	  datapoints[*datacount].elec.beam_ener_input = 0;
+	  strcpy(datapoints[SC_DP(*datacount)].elec.observable, "diff_tt_unpol");
+	  datapoints[SC_DP(*datacount)].elec.cs_convention = 0;
+	  datapoints[SC_DP(*datacount)].elec.iso = iso;
+	  datapoints[SC_DP(*datacount)].elec.ds_dt = 0;
+	  datapoints[SC_DP(*datacount)].photo_prod = 0;
+	  datapoints[SC_DP(*datacount)].electro_prod = 1;
+	  datapoints[SC_DP(*datacount)].kaoncapture = 0;
+	  datapoints[SC_DP(*datacount)].elec.qsquared = qq * 1e6; 
+	  datapoints[SC_DP(*datacount)].elec.s = W * W * 1e6;
+	  datapoints[SC_DP(*datacount)].elec.cos = costh;
+	  datapoints[SC_DP(*datacount)].elec.cos_ang = 1;
+	  datapoints[SC_DP(*datacount)].elec.ampli = diff_tt * 1e-3;
+	  datapoints[SC_DP(*datacount)].elec.error = err_tt * 1e-3;
+	  datapoints[SC_DP(*datacount)].elec.beam_ener_input = 0;
 	  
 	  /*printf("Datapt %d: s=%lf, Q2=%lf, cos=%lf, sigTT=%lf, err=%lf, beamen=%lf\n" , 
-		 i+2, datapoints[*datacount].elec.s,
-		 datapoints[*datacount].elec.qsquared,
-		 datapoints[*datacount].elec.cos,
-		 datapoints[*datacount].elec.ampli,
-		 datapoints[*datacount].elec.error,
-		 datapoints[*datacount].elec.e_beam_ener);*/
+		 i+2, datapoints[SC_DP(*datacount)].elec.s,
+		 datapoints[SC_DP(*datacount)].elec.qsquared,
+		 datapoints[SC_DP(*datacount)].elec.cos,
+		 datapoints[SC_DP(*datacount)].elec.ampli,
+		 datapoints[SC_DP(*datacount)].elec.error,
+		 datapoints[SC_DP(*datacount)].elec.e_beam_ener);*/
 	  
 	  (*datacount)++;
 	}
@@ -2822,28 +2832,28 @@ int import_exp_jlab_06_4str_unpol_el_1_2(Data datapoints[], int* datacount, char
       if (!(fabs(diff_lt) < STRANGEUFLOW) &&
 	  !(fabs(err_lt) < STRANGEUFLOW)) /* if diff = 0, then no data there */
 	{
-	  strcpy(datapoints[*datacount].elec.observable, "diff_tl_unpol");
-	  datapoints[*datacount].elec.cs_convention = 0;
-	  datapoints[*datacount].elec.iso = iso;
-	  datapoints[*datacount].elec.ds_dt = 0;
-	  datapoints[*datacount].photo_prod = 0;
-	  datapoints[*datacount].electro_prod = 1;
-	  datapoints[*datacount].kaoncapture = 0;
-	  datapoints[*datacount].elec.qsquared = qq * 1e6;
-	  datapoints[*datacount].elec.s = W * W * 1e6;
-	  datapoints[*datacount].elec.cos = costh;
-	  datapoints[*datacount].elec.cos_ang = 1;
-	  datapoints[*datacount].elec.ampli = diff_lt * 1e-3;
-	  datapoints[*datacount].elec.error = err_lt * 1e-3;
-	  datapoints[*datacount].elec.beam_ener_input = 0;
+	  strcpy(datapoints[SC_DP(*datacount)].elec.observable, "diff_tl_unpol");
+	  datapoints[SC_DP(*datacount)].elec.cs_convention = 0;
+	  datapoints[SC_DP(*datacount)].elec.iso = iso;
+	  datapoints[SC_DP(*datacount)].elec.ds_dt = 0;
+	  datapoints[SC_DP(*datacount)].photo_prod = 0;
+	  datapoints[SC_DP(*datacount)].electro_prod = 1;
+	  datapoints[SC_DP(*datacount)].kaoncapture = 0;
+	  datapoints[SC_DP(*datacount)].elec.qsquared = qq * 1e6;
+	  datapoints[SC_DP(*datacount)].elec.s = W * W * 1e6;
+	  datapoints[SC_DP(*datacount)].elec.cos = costh;
+	  datapoints[SC_DP(*datacount)].elec.cos_ang = 1;
+	  datapoints[SC_DP(*datacount)].elec.ampli = diff_lt * 1e-3;
+	  datapoints[SC_DP(*datacount)].elec.error = err_lt * 1e-3;
+	  datapoints[SC_DP(*datacount)].elec.beam_ener_input = 0;
 	  
 	  /*printf("Datapt %d: s=%lf, Q2=%lf, cos=%lf, sigLT=%lf, err=%lf, beamen=%lf\n\n" , 
-		 i+3, datapoints[*datacount].elec.s,
-		 datapoints[*datacount].elec.qsquared,
-		 datapoints[*datacount].elec.cos,
-		 datapoints[*datacount].elec.ampli,
-		 datapoints[*datacount].elec.error,
-		 datapoints[*datacount].elec.e_beam_ener);*/
+		 i+3, datapoints[SC_DP(*datacount)].elec.s,
+		 datapoints[SC_DP(*datacount)].elec.qsquared,
+		 datapoints[SC_DP(*datacount)].elec.cos,
+		 datapoints[SC_DP(*datacount)].elec.ampli,
+		 datapoints[SC_DP(*datacount)].elec.error,
+		 datapoints[SC_DP(*datacount)].elec.e_beam_ener);*/
 	  
 	  (*datacount)++;
 
@@ -2874,7 +2884,7 @@ int import_exp_jlab_07_sigma_ltprime_1( Data datapoints[], int* datacount,
   int i, lncount, startpoint;
   double qq, W, costh, beam_energy=0.0;
   double diff_ltprime, error_ltprime;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING];
   FILE* ifp;
   long pos;
 
@@ -2919,30 +2929,30 @@ int import_exp_jlab_07_sigma_ltprime_1( Data datapoints[], int* datacount,
       if (!(fabs(diff_ltprime) < STRANGEUFLOW) &&
 	  !(fabs(error_ltprime) < STRANGEUFLOW)) /* if diff = 0, then no data there */
 	{
-	  strcpy(datapoints[*datacount].elec.observable, "diff_tl_epol");
-	  datapoints[*datacount].elec.cs_convention = 0;
-	  datapoints[*datacount].elec.iso = iso;
-	  datapoints[*datacount].elec.ds_dt = 0;
-	  datapoints[*datacount].photo_prod = 0;
-	  datapoints[*datacount].electro_prod = 1;
-	  datapoints[*datacount].kaoncapture = 0;
-	  datapoints[*datacount].elec.qsquared = qq * 1e6; 
-	  datapoints[*datacount].elec.s = W * W * 1e6;
-	  datapoints[*datacount].elec.cos = costh;
-	  datapoints[*datacount].elec.cos_ang = 1;
-	  datapoints[*datacount].elec.ampli = diff_ltprime * 1e-3;
-	  datapoints[*datacount].elec.error = error_ltprime * 1e-3;
-	  datapoints[*datacount].elec.beam_ener_input = 1;
-	  datapoints[*datacount].elec.e_beam_ener = beam_energy;
+	  strcpy(datapoints[SC_DP(*datacount)].elec.observable, "diff_tl_epol");
+	  datapoints[SC_DP(*datacount)].elec.cs_convention = 0;
+	  datapoints[SC_DP(*datacount)].elec.iso = iso;
+	  datapoints[SC_DP(*datacount)].elec.ds_dt = 0;
+	  datapoints[SC_DP(*datacount)].photo_prod = 0;
+	  datapoints[SC_DP(*datacount)].electro_prod = 1;
+	  datapoints[SC_DP(*datacount)].kaoncapture = 0;
+	  datapoints[SC_DP(*datacount)].elec.qsquared = qq * 1e6; 
+	  datapoints[SC_DP(*datacount)].elec.s = W * W * 1e6;
+	  datapoints[SC_DP(*datacount)].elec.cos = costh;
+	  datapoints[SC_DP(*datacount)].elec.cos_ang = 1;
+	  datapoints[SC_DP(*datacount)].elec.ampli = diff_ltprime * 1e-3;
+	  datapoints[SC_DP(*datacount)].elec.error = error_ltprime * 1e-3;
+	  datapoints[SC_DP(*datacount)].elec.beam_ener_input = 1;
+	  datapoints[SC_DP(*datacount)].elec.e_beam_ener = beam_energy;
 
 /* 	  printf("Datapt %s: s=%lf, Q2=%lf, cos=%lf, sigU=%lf, err=%lf, beamen=%lf\n" , */
-/* 		 datapoints[*datacount].elec.observable, */
-/* 		 datapoints[*datacount].elec.s, */
-/* 		 datapoints[*datacount].elec.qsquared, */
-/* 		 datapoints[*datacount].elec.cos, */
-/* 		 datapoints[*datacount].elec.ampli, */
-/* 		 datapoints[*datacount].elec.error, */
-/* 		 datapoints[*datacount].elec.e_beam_ener); */
+/* 		 datapoints[SC_DP(*datacount)].elec.observable, */
+/* 		 datapoints[SC_DP(*datacount)].elec.s, */
+/* 		 datapoints[SC_DP(*datacount)].elec.qsquared, */
+/* 		 datapoints[SC_DP(*datacount)].elec.cos, */
+/* 		 datapoints[SC_DP(*datacount)].elec.ampli, */
+/* 		 datapoints[SC_DP(*datacount)].elec.error, */
+/* 		 datapoints[SC_DP(*datacount)].elec.e_beam_ener); */
 	  
 	  (*datacount)++;
 	}
@@ -2972,7 +2982,7 @@ int import_exp_harv_cornell_cea_1_2(Data datapoints[], int* datacount,
 {
   int i, lncount, startpoint, headerlength;
   double qq, W, t, diff_t_l, error, eps;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -3015,29 +3025,29 @@ int import_exp_harv_cornell_cea_1_2(Data datapoints[], int* datacount,
 
   for(i = startpoint; i < lncount + startpoint; i++)
     {
-      datapoints[i].elec.iso = iso;
+      datapoints[SC_DP(i)].elec.iso = iso;
 
-      strcpy(datapoints[i].elec.observable, "diff_t+l");
-      datapoints[i].elec.ds_dt = 0;
-      datapoints[i].photo_prod = 0;
-      datapoints[i].electro_prod = 1;
-      datapoints[i].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i)].elec.observable, "diff_t+l");
+      datapoints[SC_DP(i)].elec.ds_dt = 0;
+      datapoints[SC_DP(i)].photo_prod = 0;
+      datapoints[SC_DP(i)].electro_prod = 1;
+      datapoints[SC_DP(i)].kaoncapture = 0;
    
       SC_FSCANF(ifp, "%lf%lf%lf%99s%lf", &W, &qq, &eps, dump, &t);
       SC_FSCANF(ifp, "%lf%99s%lf", &diff_t_l, dump, &error);
       SC_FSCANF(ifp, "%99s%99s%99s", dump, dump, dump);
       
-      datapoints[i].elec.qsquared = qq * 1e6; 
-      datapoints[i].elec.s = W * W * 1e6;
-      datapoints[i].elec.t = t * 1e6;
-      datapoints[i].elec.cos_ang = 0;
+      datapoints[SC_DP(i)].elec.qsquared = qq * 1e6; 
+      datapoints[SC_DP(i)].elec.s = W * W * 1e6;
+      datapoints[SC_DP(i)].elec.t = t * 1e6;
+      datapoints[SC_DP(i)].elec.cos_ang = 0;
 
-      datapoints[i].elec.ampli = diff_t_l * 1e-3;
-      datapoints[i].elec.error = error * 1e-3;
+      datapoints[SC_DP(i)].elec.ampli = diff_t_l * 1e-3;
+      datapoints[SC_DP(i)].elec.error = error * 1e-3;
 
-      datapoints[i].elec.eps = eps;
-      datapoints[i].elec.beam_ener_input = 0;
-      datapoints[i].elec.cs_convention = 0;
+      datapoints[SC_DP(i)].elec.eps = eps;
+      datapoints[SC_DP(i)].elec.beam_ener_input = 0;
+      datapoints[SC_DP(i)].elec.cs_convention = 0;
 
       (*datacount)++;
 
@@ -3056,7 +3066,7 @@ int import_exp_tot_dummy_5_6(Data datapoints[], int*  datacount,
 {
   int i, lncount, startpoint;
   double energy, error;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -3094,23 +3104,23 @@ int import_exp_tot_dummy_5_6(Data datapoints[], int*  datacount,
 
   for(i = startpoint; i < lncount + startpoint; i++)
     {
-      datapoints[i].photo.iso = iso;
+      datapoints[SC_DP(i)].photo.iso = iso;
 
-      strcpy(datapoints[i].photo.observable, "totcs");
-      datapoints[i].photo.ds_dt = 0;
-      datapoints[i].photo_prod = 1;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 0;
+      strcpy(datapoints[SC_DP(i)].photo.observable, "totcs");
+      datapoints[SC_DP(i)].photo.ds_dt = 0;
+      datapoints[SC_DP(i)].photo_prod = 1;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
 
       SC_FSCANF(ifp, "%lf", &energy);
 	    
-      datapoints[i].photo.emin = energy;
-      datapoints[i].photo.emax = energy;
+      datapoints[SC_DP(i)].photo.emin = energy;
+      datapoints[SC_DP(i)].photo.emax = energy;
 		
-      SC_FSCANF(ifp, "%lf", &datapoints[i].photo.ampli);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].photo.ampli);
       SC_FSCANF(ifp, "%99s%lf", dump, &error);
 		
-      datapoints[i].photo.error = error;
+      datapoints[SC_DP(i)].photo.error = error;
 		
       (*datacount)++;
     }
@@ -3131,7 +3141,7 @@ int import_exp_pho_slac_t_79_1_2(Data datapoints[], int* datacount,
   int i, lncount, startpoint;
   double emin, phopol, error, t, t_abs, cos_th;
   double w, pk;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -3175,27 +3185,27 @@ int import_exp_pho_slac_t_79_1_2(Data datapoints[], int* datacount,
 
   for(i = startpoint; i < lncount + startpoint; i++)
     {      
-      datapoints[i].photo.iso = iso; 
+      datapoints[SC_DP(i)].photo.iso = iso; 
 
-      strcpy(datapoints[i].photo.observable, "S");
+      strcpy(datapoints[SC_DP(i)].photo.observable, "S");
 
-      datapoints[i].photo.ds_dt = 1; /* this doesn't matter,
+      datapoints[SC_DP(i)].photo.ds_dt = 1; /* this doesn't matter,
 				      * conversion is only done in
 				      * cross-section anyway */
-      datapoints[i].photo.ds_du = 0;
-      datapoints[i].photo_prod = 1;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 0;
-      datapoints[i].photo.tch = 1;     
+      datapoints[SC_DP(i)].photo.ds_du = 0;
+      datapoints[SC_DP(i)].photo_prod = 1;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
+      datapoints[SC_DP(i)].photo.tch = 1;     
 
 
       SC_FSCANF(ifp, "%lf%lf%lf%lf", &emin, &t_abs, &phopol, &error);
 
 
-      datapoints[i].photo.emin = 1000 * emin;
-      datapoints[i].photo.emax = datapoints[i].photo.emin; /* there is no e-bin */
-      datapoints[i].photo.ampli = phopol;
-      datapoints[i].photo.error = error;
+      datapoints[SC_DP(i)].photo.emin = 1000 * emin;
+      datapoints[SC_DP(i)].photo.emax = datapoints[SC_DP(i)].photo.emin; /* there is no e-bin */
+      datapoints[SC_DP(i)].photo.ampli = phopol;
+      datapoints[SC_DP(i)].photo.error = error;
 
       /* masses in MeV -> convert everything to MeV */
       t = -t_abs * 1.0e+06;
@@ -3203,7 +3213,7 @@ int import_exp_pho_slac_t_79_1_2(Data datapoints[], int* datacount,
       pk = construct_pk(w, w, mp, mk, my);
       cos_th = (t - mk*mk + 2*sqrt(pk*pk + mk*mk)*w ) / (2 * pk * w);
 
-      datapoints[i].photo.cos = cos_th;
+      datapoints[SC_DP(i)].photo.cos = cos_th;
 
       (*datacount)++; 
 
@@ -3228,7 +3238,7 @@ int import_exp_rec_desy_t_72_1(Data datapoints[], int* datacount,
   int i, lncount, startpoint;
   double emin, recpol, error, t, t_abs, cos_th;
   double w, pk;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -3272,28 +3282,28 @@ int import_exp_rec_desy_t_72_1(Data datapoints[], int* datacount,
 
   for(i = startpoint; i < lncount + startpoint; i++)
     {      
-      datapoints[i].photo.iso = iso; 
+      datapoints[SC_DP(i)].photo.iso = iso; 
 
-      strcpy(datapoints[i].photo.observable, "P");
+      strcpy(datapoints[SC_DP(i)].photo.observable, "P");
 
-      datapoints[i].photo.ds_dt = 1; /* this doesn't matter,
+      datapoints[SC_DP(i)].photo.ds_dt = 1; /* this doesn't matter,
 				      * conversion is only done in
 				      * cross-section anyway */
-      datapoints[i].photo.ds_du = 0;
-      datapoints[i].photo_prod = 1;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 0;
-      datapoints[i].photo.tch = 1;     
+      datapoints[SC_DP(i)].photo.ds_du = 0;
+      datapoints[SC_DP(i)].photo_prod = 1;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
+      datapoints[SC_DP(i)].photo.tch = 1;     
 
 
       SC_FSCANF(ifp, "%lf%lf%lf%lf", &emin, &t_abs, &recpol, &error);
 
 
-      datapoints[i].photo.emin = 1000 * emin;
-      datapoints[i].photo.emax = datapoints[i].photo.emin; /* this is done when there
+      datapoints[SC_DP(i)].photo.emin = 1000 * emin;
+      datapoints[SC_DP(i)].photo.emax = datapoints[SC_DP(i)].photo.emin; /* this is done when there
 							    * is only 1 energy */
-      datapoints[i].photo.ampli = recpol;
-      datapoints[i].photo.error = error;
+      datapoints[SC_DP(i)].photo.ampli = recpol;
+      datapoints[SC_DP(i)].photo.error = error;
 
       /* masses in MeV -> convert everything to MeV */
       t = -t_abs * 1.0e+06;
@@ -3301,11 +3311,11 @@ int import_exp_rec_desy_t_72_1(Data datapoints[], int* datacount,
       pk = construct_pk(w, w, mp, mk, my);
       cos_th = (t - mk*mk + 2*sqrt(pk*pk + mk*mk)*w ) / (2 * pk * w);
 
-      datapoints[i].photo.cos = cos_th;
+      datapoints[SC_DP(i)].photo.cos = cos_th;
 
       (*datacount)++;      
 
-      datapoints[i].photo.tch = 1;
+      datapoints[SC_DP(i)].photo.tch = 1;
     }
 
 
@@ -3324,7 +3334,7 @@ int import_exp_u_leps_07_1( Data datapoints[], int* datacount,
   int i, lncount, startpoint;
   double costhLcm,w,emin,emax,u,u1,u2,umax, pk;
   double amplitude, error;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING];
   FILE* ifp;
   long pos;
 
@@ -3366,19 +3376,19 @@ int import_exp_u_leps_07_1( Data datapoints[], int* datacount,
       u = (u2+u1)*1e6/2.0 + umax;
       costhLcm = ( u - M_L*M_L + 2*w*sqrt(pk*pk+M_L*M_L) ) / ( 2*w*pk );
 	
-      strcpy(datapoints[*datacount].photo.observable, "diffcs");
-      datapoints[*datacount].iso = 1;
-      datapoints[*datacount].photo.iso = 1;
-      datapoints[*datacount].photo.ds_dt = 0;
-      datapoints[*datacount].photo.ds_du = 1;
-      datapoints[*datacount].photo_prod = 1;
-      datapoints[*datacount].electro_prod = 0;
-      datapoints[*datacount].kaoncapture = 0;
-      datapoints[*datacount].photo.emin = emin*1e3;
-      datapoints[*datacount].photo.emax = emax*1e3;
-      datapoints[*datacount].photo.cos = -1.0*costhLcm;
-      datapoints[*datacount].photo.ampli = amplitude;
-      datapoints[*datacount].photo.error = error;
+      strcpy(datapoints[SC_DP(*datacount)].photo.observable, "diffcs");
+      datapoints[SC_DP(*datacount)].iso = 1;
+      datapoints[SC_DP(*datacount)].photo.iso = 1;
+      datapoints[SC_DP(*datacount)].photo.ds_dt = 0;
+      datapoints[SC_DP(*datacount)].photo.ds_du = 1;
+      datapoints[SC_DP(*datacount)].photo_prod = 1;
+      datapoints[SC_DP(*datacount)].electro_prod = 0;
+      datapoints[SC_DP(*datacount)].kaoncapture = 0;
+      datapoints[SC_DP(*datacount)].photo.emin = emin*1e3;
+      datapoints[SC_DP(*datacount)].photo.emax = emax*1e3;
+      datapoints[SC_DP(*datacount)].photo.cos = -1.0*costhLcm;
+      datapoints[SC_DP(*datacount)].photo.ampli = amplitude;
+      datapoints[SC_DP(*datacount)].photo.error = error;
 
       //printf("%lf\t%lf\t%lf\t%lf\t%lf\t%lf\t%lf\t%lf\n",emin,emax,w,pk,umax,u,costhLcm,amplitude);
 	  
@@ -3401,7 +3411,7 @@ int import_exp_cos_leps_07_1( Data datapoints[], int* datacount,
   int i, lncount, startpoint;
   double cos1,cos2,emin,emax;
   double amplitude, error;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING];
   FILE* ifp;
   long pos;
 
@@ -3437,29 +3447,29 @@ int import_exp_cos_leps_07_1( Data datapoints[], int* datacount,
       SC_FSCANF(ifp, "%lf%lf", &amplitude, &error);
 
       if(!strcmp(file,"pho.leps.07")) {
-	strcpy(datapoints[*datacount].photo.observable, "S");
-	datapoints[*datacount].photo.ampli = amplitude;
+	strcpy(datapoints[SC_DP(*datacount)].photo.observable, "S");
+	datapoints[SC_DP(*datacount)].photo.ampli = amplitude;
 	double sys_err = amplitude*0.075;
-	datapoints[*datacount].photo.error = sqrt(error*error+sys_err*sys_err);
+	datapoints[SC_DP(*datacount)].photo.error = sqrt(error*error+sys_err*sys_err);
       }
       else {
-	strcpy(datapoints[*datacount].photo.observable, "diffcs");
-	datapoints[*datacount].photo.ampli = amplitude/2.0/PI;
+	strcpy(datapoints[SC_DP(*datacount)].photo.observable, "diffcs");
+	datapoints[SC_DP(*datacount)].photo.ampli = amplitude/2.0/PI;
 	// Systematic	 error amounts to 7.5% of the measured dcs
 	double sys_err = amplitude*0.075/2.0/PI;
 	double err = error/2.0/PI;
-	datapoints[*datacount].photo.error = sqrt(err*err+sys_err*sys_err);
+	datapoints[SC_DP(*datacount)].photo.error = sqrt(err*err+sys_err*sys_err);
       }
-      datapoints[*datacount].iso = 1;
-      datapoints[*datacount].photo.iso = 1;
-      datapoints[*datacount].photo.ds_dt = 0;
-      datapoints[*datacount].photo.ds_du = 0;
-      datapoints[*datacount].photo_prod = 1;
-      datapoints[*datacount].electro_prod = 0;
-      datapoints[*datacount].kaoncapture = 0;
-      datapoints[*datacount].photo.emin = emin*1e3;
-      datapoints[*datacount].photo.emax = emax*1e3;
-      datapoints[*datacount].photo.cos = (cos1+cos2)/(-2.0);
+      datapoints[SC_DP(*datacount)].iso = 1;
+      datapoints[SC_DP(*datacount)].photo.iso = 1;
+      datapoints[SC_DP(*datacount)].photo.ds_dt = 0;
+      datapoints[SC_DP(*datacount)].photo.ds_du = 0;
+      datapoints[SC_DP(*datacount)].photo_prod = 1;
+      datapoints[SC_DP(*datacount)].electro_prod = 0;
+      datapoints[SC_DP(*datacount)].kaoncapture = 0;
+      datapoints[SC_DP(*datacount)].photo.emin = emin*1e3;
+      datapoints[SC_DP(*datacount)].photo.emax = emax*1e3;
+      datapoints[SC_DP(*datacount)].photo.cos = (cos1+cos2)/(-2.0);
 
       //printf("%lf\t%lf\t%lf\t%lf\t%lf\t%lf\t%lf\t%lf\n",emin,emax,w,pk,umax,u,costhLcm,amplitude);
 	  
@@ -3482,7 +3492,7 @@ int import_exp_tar_graal_08_1( Data datapoints[], int* datacount,
   int i, lncount, startpoint;
   double wlab,theta;
   double amplitude, error;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING];
   FILE* ifp;
   long pos;
 
@@ -3521,19 +3531,19 @@ int import_exp_tar_graal_08_1( Data datapoints[], int* datacount,
       SC_FSCANF(ifp, "%lf%lf", &wlab, &theta);
       SC_FSCANF(ifp, "%lf%lf", &amplitude, &error);
 
-      strcpy(datapoints[*datacount].photo.observable, "T");
-      datapoints[*datacount].iso = 1;
-      datapoints[*datacount].photo.iso = 1;
-      datapoints[*datacount].photo.ds_dt = 0;
-      datapoints[*datacount].photo.ds_du = 0;
-      datapoints[*datacount].photo_prod = 1;
-      datapoints[*datacount].electro_prod = 0;
-      datapoints[*datacount].kaoncapture = 0;
-      datapoints[*datacount].photo.emin = wlab*1e3;
-      datapoints[*datacount].photo.emax = wlab*1e3;
-      datapoints[*datacount].photo.cos = cos(theta/180.*PI);
-      datapoints[*datacount].photo.ampli = amplitude;
-      datapoints[*datacount].photo.error = error;
+      strcpy(datapoints[SC_DP(*datacount)].photo.observable, "T");
+      datapoints[SC_DP(*datacount)].iso = 1;
+      datapoints[SC_DP(*datacount)].photo.iso = 1;
+      datapoints[SC_DP(*datacount)].photo.ds_dt = 0;
+      datapoints[SC_DP(*datacount)].photo.ds_du = 0;
+      datapoints[SC_DP(*datacount)].photo_prod = 1;
+      datapoints[SC_DP(*datacount)].electro_prod = 0;
+      datapoints[SC_DP(*datacount)].kaoncapture = 0;
+      datapoints[SC_DP(*datacount)].photo.emin = wlab*1e3;
+      datapoints[SC_DP(*datacount)].photo.emax = wlab*1e3;
+      datapoints[SC_DP(*datacount)].photo.cos = cos(theta/180.*PI);
+      datapoints[SC_DP(*datacount)].photo.ampli = amplitude;
+      datapoints[SC_DP(*datacount)].photo.error = error;
 
       //printf("%lf\t%lf\t%lf\t%lf\t%lf\t%lf\t%lf\t%lf\n",emin,emax,w,pk,umax,u,costhLcm,amplitude);
 	  
@@ -3556,7 +3566,7 @@ int import_exp_olt_graal_08_1( Data datapoints[], int* datacount,
   int i, lncount, startpoint;
   double wlab,theta;
   double ol,ot, ol_error, ot_error;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING];
   FILE* ifp;
   long pos;
 
@@ -3595,35 +3605,35 @@ int import_exp_olt_graal_08_1( Data datapoints[], int* datacount,
       SC_FSCANF(ifp, "%lf%lf", &wlab, &theta);
       SC_FSCANF(ifp, "%lf%lf%lf%lf", &ol, &ol_error,&ot, &ot_error);
 
-      strcpy(datapoints[*datacount].photo.observable, "O_zp");
-      datapoints[*datacount].iso = 1;
-      datapoints[*datacount].photo.iso = 1;
-      datapoints[*datacount].photo.ds_dt = 0;
-      datapoints[*datacount].photo.ds_du = 0;
-      datapoints[*datacount].photo_prod = 1;
-      datapoints[*datacount].electro_prod = 0;
-      datapoints[*datacount].kaoncapture = 0;
-      datapoints[*datacount].photo.emin = wlab*1e3;
-      datapoints[*datacount].photo.emax = wlab*1e3;
-      datapoints[*datacount].photo.cos = cos(theta/180.*PI);
-      datapoints[*datacount].photo.ampli = -1.0 * ol;
-      datapoints[*datacount].photo.error = ol_error;
+      strcpy(datapoints[SC_DP(*datacount)].photo.observable, "O_zp");
+      datapoints[SC_DP(*datacount)].iso = 1;
+      datapoints[SC_DP(*datacount)].photo.iso = 1;
+      datapoints[SC_DP(*datacount)].photo.ds_dt = 0;
+      datapoints[SC_DP(*datacount)].photo.ds_du = 0;
+      datapoints[SC_DP(*datacount)].photo_prod = 1;
+      datapoints[SC_DP(*datacount)].electro_prod = 0;
+      datapoints[SC_DP(*datacount)].kaoncapture = 0;
+      datapoints[SC_DP(*datacount)].photo.emin = wlab*1e3;
+      datapoints[SC_DP(*datacount)].photo.emax = wlab*1e3;
+      datapoints[SC_DP(*datacount)].photo.cos = cos(theta/180.*PI);
+      datapoints[SC_DP(*datacount)].photo.ampli = -1.0 * ol;
+      datapoints[SC_DP(*datacount)].photo.error = ol_error;
 
       (*datacount)++;
       
-      strcpy(datapoints[*datacount].photo.observable, "O_xp");
-      datapoints[*datacount].iso = 1;
-      datapoints[*datacount].photo.iso = 1;
-      datapoints[*datacount].photo.ds_dt = 0;
-      datapoints[*datacount].photo.ds_du = 0;
-      datapoints[*datacount].photo_prod = 1;
-      datapoints[*datacount].electro_prod = 0;
-      datapoints[*datacount].kaoncapture = 0;
-      datapoints[*datacount].photo.emin = wlab*1e3;
-      datapoints[*datacount].photo.emax = wlab*1e3;
-      datapoints[*datacount].photo.cos = cos(theta/180.*PI);
-      datapoints[*datacount].photo.ampli = -1.0 * ot;
-      datapoints[*datacount].photo.error = ot_error;
+      strcpy(datapoints[SC_DP(*datacount)].photo.observable, "O_xp");
+      datapoints[SC_DP(*datacount)].iso = 1;
+      datapoints[SC_DP(*datacount)].photo.iso = 1;
+      datapoints[SC_DP(*datacount)].photo.ds_dt = 0;
+      datapoints[SC_DP(*datacount)].photo.ds_du = 0;
+      datapoints[SC_DP(*datacount)].photo_prod = 1;
+      datapoints[SC_DP(*datacount)].electro_prod = 0;
+      datapoints[SC_DP(*datacount)].kaoncapture = 0;
+      datapoints[SC_DP(*datacount)].photo.emin = wlab*1e3;
+      datapoints[SC_DP(*datacount)].photo.emax = wlab*1e3;
+      datapoints[SC_DP(*datacount)].photo.cos = cos(theta/180.*PI);
+      datapoints[SC_DP(*datacount)].photo.ampli = -1.0 * ot;
+      datapoints[SC_DP(*datacount)].photo.error = ot_error;
 
       (*datacount)++;
     }
@@ -3645,7 +3655,7 @@ int import_exp_brookhaven_stopped_kaoncap_11_12(Data datapoints[],
 {
   int i, start, headerlength;
   double ratio, staterr, syserr;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
 
 
@@ -3676,25 +3686,25 @@ int import_exp_brookhaven_stopped_kaoncap_11_12(Data datapoints[],
     SC_FSCANF(ifp, "%99s", dump);  
 
 
-  strcpy(datapoints[start].kaoncap.observable,"bran");
-  datapoints[start].photo_prod = 0;
-  datapoints[start].electro_prod = 0;
-  datapoints[start].kaoncapture = 1;
+  strcpy(datapoints[SC_DP(start)].kaoncap.observable,"bran");
+  datapoints[SC_DP(start)].photo_prod = 0;
+  datapoints[SC_DP(start)].electro_prod = 0;
+  datapoints[SC_DP(start)].kaoncapture = 1;
   
   
   SC_FSCANF(ifp, "%lf%99s%lf%99s%lf", &ratio, dump, &staterr, dump, &syserr);
 
-  datapoints[start].kaoncap.pk = 0.0; 
+  datapoints[SC_DP(start)].kaoncap.pk = 0.0; 
   /* Used to be
-     datapoints[start].kaoncap.ratio = ratio * 1e-3; 
+     datapoints[SC_DP(start)].kaoncap.ratio = ratio * 1e-3; 
   */
-  datapoints[start].kaoncap.ampli = ratio * 1e-3; 
-  datapoints[start].kaoncap.error = 
+  datapoints[SC_DP(start)].kaoncap.ampli = ratio * 1e-3; 
+  datapoints[SC_DP(start)].kaoncap.error = 
     sqrt(staterr*staterr + syserr*syserr) * 1e-3;
   
   (*datacount)++;
 
-  datapoints[start].kaoncap.iso = iso;  
+  datapoints[SC_DP(start)].kaoncap.iso = iso;  
   
   fclose(ifp);
 
@@ -3711,7 +3721,7 @@ int import_exp_diff_crystalball_kaoncap_11(Data datapoints[], int* datacount,
 					   char* file,Observable* observ)
 {
   int i, lncount, startpoint, headerlength;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -3745,18 +3755,18 @@ int import_exp_diff_crystalball_kaoncap_11(Data datapoints[], int* datacount,
 
   for(i = startpoint; i < lncount + startpoint; i++)
     {
-      datapoints[i].kaoncap.iso = 1;  
+      datapoints[SC_DP(i)].kaoncap.iso = 1;  
 
-      strcpy(datapoints[i].kaoncap.observable,"diffcs");
+      strcpy(datapoints[SC_DP(i)].kaoncap.observable,"diffcs");
       
-      datapoints[i].photo_prod = 0;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 1;
+      datapoints[SC_DP(i)].photo_prod = 0;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 1;
 
-      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.pk);
-      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.cos);
-      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.ampli);
-      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.error);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].kaoncap.pk);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].kaoncap.cos);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].kaoncap.ampli);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].kaoncap.error);
       
       (*datacount)++;
       
@@ -3777,7 +3787,7 @@ int import_exp_tot_crystalball_kaoncap_11(Data datapoints[], int*  datacount,
 					  char* file,Observable* observ)
 {
   int i, lncount, startpoint, headerlength;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -3814,19 +3824,19 @@ int import_exp_tot_crystalball_kaoncap_11(Data datapoints[], int*  datacount,
 
   for(i = startpoint; i < lncount + startpoint; i++)
     {
-      datapoints[i].kaoncap.iso = 1; 
+      datapoints[SC_DP(i)].kaoncap.iso = 1; 
 
-      strcpy(datapoints[i].kaoncap.observable, "ptcs");
+      strcpy(datapoints[SC_DP(i)].kaoncap.observable, "ptcs");
       
-      datapoints[i].photo_prod = 0;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 1;
-      datapoints[i].kaoncap.cosmax = 0.8;
-      datapoints[i].kaoncap.cosmin = -0.8;
+      datapoints[SC_DP(i)].photo_prod = 0;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 1;
+      datapoints[SC_DP(i)].kaoncap.cosmax = 0.8;
+      datapoints[SC_DP(i)].kaoncap.cosmin = -0.8;
      
-      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.pk);
-      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.ampli);
-      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.error);	
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].kaoncap.pk);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].kaoncap.ampli);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].kaoncap.error);	
 		
       (*datacount)++;
     }
@@ -3846,7 +3856,7 @@ int import_exp_diff_cb2009_kaoncap_11(Data datapoints[], int* datacount,
 				      char* file,Observable* observ)
 {
   int i, j, k, lncount, startpoint;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   double pk[8], err_pk[8];
 
@@ -3897,27 +3907,27 @@ int import_exp_diff_cb2009_kaoncap_11(Data datapoints[], int* datacount,
       SC_FSCANF(ifp, "%99s", dump);
       for (j=0; j<8; j++)
 	{
-	  datapoints[i].kaoncap.iso = 11;  
+	  datapoints[SC_DP(i)].kaoncap.iso = 11;  
 	  
-	  strcpy(datapoints[i].kaoncap.observable,"diffcs");
+	  strcpy(datapoints[SC_DP(i)].kaoncap.observable,"diffcs");
 	  
-	  datapoints[i].photo_prod = 0;
-	  datapoints[i].electro_prod = 0;
-	  datapoints[i].kaoncapture = 1;
+	  datapoints[SC_DP(i)].photo_prod = 0;
+	  datapoints[SC_DP(i)].electro_prod = 0;
+	  datapoints[SC_DP(i)].kaoncapture = 1;
 
-	  datapoints[i].kaoncap.pk = pk[j];
-	  datapoints[i].kaoncap.err_pk = err_pk[j];
-	  datapoints[i].kaoncap.cos = -11.0/12.0+((double)k)/6.0;
-	  datapoints[i].kaoncap.err_cos = 1.0/12.0;
+	  datapoints[SC_DP(i)].kaoncap.pk = pk[j];
+	  datapoints[SC_DP(i)].kaoncap.err_pk = err_pk[j];
+	  datapoints[SC_DP(i)].kaoncap.cos = -11.0/12.0+((double)k)/6.0;
+	  datapoints[SC_DP(i)].kaoncap.err_cos = 1.0/12.0;
 
-	  SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.ampli);
+	  SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].kaoncap.ampli);
 	  i++;
 	}
       i -= 8;
       SC_FSCANF(ifp, "%99s", dump);
       for (j=0; j<8; j++)
 	{
-	  SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.error);
+	  SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].kaoncap.error);
 	  i++;
 	}
       (*datacount) += 8;
@@ -3927,20 +3937,20 @@ int import_exp_diff_cb2009_kaoncap_11(Data datapoints[], int* datacount,
       SC_FSCANF(ifp, "%99s", dump);
       for (j=0; j<4; j++)
 	{
-	  datapoints[i].kaoncap.iso = 11;  
+	  datapoints[SC_DP(i)].kaoncap.iso = 11;  
 	  
-	  strcpy(datapoints[i].kaoncap.observable,"diffcs");
+	  strcpy(datapoints[SC_DP(i)].kaoncap.observable,"diffcs");
 	  
-	  datapoints[i].photo_prod = 0;
-	  datapoints[i].electro_prod = 0;
-	  datapoints[i].kaoncapture = 1;
+	  datapoints[SC_DP(i)].photo_prod = 0;
+	  datapoints[SC_DP(i)].electro_prod = 0;
+	  datapoints[SC_DP(i)].kaoncapture = 1;
 
-	  datapoints[i].kaoncap.pk = pk[j];
-	  datapoints[i].kaoncap.err_pk = err_pk[j];
-	  datapoints[i].kaoncap.cos = -11.0/12.0+((double)k)/6.0;
-	  datapoints[i].kaoncap.err_cos = 1.0/12.0;
+	  datapoints[SC_DP(i)].kaoncap.pk = pk[j];
+	  datapoints[SC_DP(i)].kaoncap.err_pk = err_pk[j];
+	  datapoints[SC_DP(i)].kaoncap.cos = -11.0/12.0+((double)k)/6.0;
+	  datapoints[SC_DP(i)].kaoncap.err_cos = 1.0/12.0;
 
-	  SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.ampli);
+	  SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].kaoncap.ampli);
 	  i++;
 	}
       i -= 4;
@@ -3948,7 +3958,7 @@ int import_exp_diff_cb2009_kaoncap_11(Data datapoints[], int* datacount,
 	SC_FSCANF(ifp, "%99s", dump);
       for (j=0; j<4; j++)
 	{
-	  SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.error);
+	  SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].kaoncap.error);
 	  i++;
 	}
       (*datacount) += 4;
@@ -3973,7 +3983,7 @@ int import_exp_tot_cb2009_kaoncap_11(Data datapoints[], int* datacount,
 				     char* file,Observable* observ)
 {
   int i, lncount, startpoint;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
 
   startpoint = *datacount;
@@ -4001,23 +4011,23 @@ int import_exp_tot_cb2009_kaoncap_11(Data datapoints[], int* datacount,
 
   for (i=startpoint; i<startpoint+lncount; i++)
     {
-      datapoints[i].kaoncap.iso = 11;  
+      datapoints[SC_DP(i)].kaoncap.iso = 11;  
       
-      strcpy(datapoints[i].kaoncap.observable,"totcs");
+      strcpy(datapoints[SC_DP(i)].kaoncap.observable,"totcs");
       
-      datapoints[i].photo_prod = 0;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 1;
+      datapoints[SC_DP(i)].photo_prod = 0;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 1;
       /* For the moment, we're treating these data points as total cross sections
 	 and not partial total cross sections, awaiting comments from Sergey.
-      datapoints[i].kaoncap.cosmax = 1.0;
-      datapoints[i].kaoncap.cosmin = -1.0;
+      datapoints[SC_DP(i)].kaoncap.cosmax = 1.0;
+      datapoints[SC_DP(i)].kaoncap.cosmin = -1.0;
       */
 
-      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.pk);
-      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.err_pk);
-      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.ampli);
-      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.error);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].kaoncap.pk);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].kaoncap.err_pk);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].kaoncap.ampli);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].kaoncap.error);
 
       (*datacount)++;
     }
@@ -4041,7 +4051,7 @@ int import_exp_diff_cb2009_kaoncap_12(Data datapoints[], int* datacount,
 				      char* file,Observable* observ)
 {
   int i, j, k, lncount, startpoint;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   double pk[8], err_pk[8];
 
@@ -4092,27 +4102,27 @@ int import_exp_diff_cb2009_kaoncap_12(Data datapoints[], int* datacount,
       SC_FSCANF(ifp, "%99s", dump);
       for (j=0; j<8; j++)
 	{
-	  datapoints[i].kaoncap.iso = 12;  
+	  datapoints[SC_DP(i)].kaoncap.iso = 12;  
 	  
-	  strcpy(datapoints[i].kaoncap.observable,"diffcs");
+	  strcpy(datapoints[SC_DP(i)].kaoncap.observable,"diffcs");
 	  
-	  datapoints[i].photo_prod = 0;
-	  datapoints[i].electro_prod = 0;
-	  datapoints[i].kaoncapture = 1;
+	  datapoints[SC_DP(i)].photo_prod = 0;
+	  datapoints[SC_DP(i)].electro_prod = 0;
+	  datapoints[SC_DP(i)].kaoncapture = 1;
 
-	  datapoints[i].kaoncap.pk = pk[j];
-	  datapoints[i].kaoncap.err_pk = err_pk[j];
-	  datapoints[i].kaoncap.cos = -11.0/12.0+((double)k)/6.0;
-	  datapoints[i].kaoncap.err_cos = 1.0/12.0;
+	  datapoints[SC_DP(i)].kaoncap.pk = pk[j];
+	  datapoints[SC_DP(i)].kaoncap.err_pk = err_pk[j];
+	  datapoints[SC_DP(i)].kaoncap.cos = -11.0/12.0+((double)k)/6.0;
+	  datapoints[SC_DP(i)].kaoncap.err_cos = 1.0/12.0;
 
-	  SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.ampli);
+	  SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].kaoncap.ampli);
 	  i++;
 	}
       i -= 8;
       SC_FSCANF(ifp, "%99s", dump);
       for (j=0; j<8; j++)
 	{
-	  SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.error);
+	  SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].kaoncap.error);
 	  i++;
 	}
       (*datacount) += 8;
@@ -4140,7 +4150,7 @@ int import_exp_tot_cb2009_kaoncap_12(Data datapoints[], int* datacount,
 				     char* file,Observable* observ)
 {
   int i, lncount, startpoint;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
 
   startpoint = *datacount;
@@ -4168,18 +4178,18 @@ int import_exp_tot_cb2009_kaoncap_12(Data datapoints[], int* datacount,
 
   for (i=startpoint; i<startpoint+lncount; i++)
     {
-      datapoints[i].kaoncap.iso = 12;  
+      datapoints[SC_DP(i)].kaoncap.iso = 12;  
       
-      strcpy(datapoints[i].kaoncap.observable,"totcs");
+      strcpy(datapoints[SC_DP(i)].kaoncap.observable,"totcs");
       
-      datapoints[i].photo_prod = 0;
-      datapoints[i].electro_prod = 0;
-      datapoints[i].kaoncapture = 1;
+      datapoints[SC_DP(i)].photo_prod = 0;
+      datapoints[SC_DP(i)].electro_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 1;
       
-      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.pk);
-      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.err_pk);
-      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.ampli);
-      SC_FSCANF(ifp, "%lf", &datapoints[i].kaoncap.error);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].kaoncap.pk);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].kaoncap.err_pk);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].kaoncap.ampli);
+      SC_FSCANF(ifp, "%lf", &datapoints[SC_DP(i)].kaoncap.error);
 
       (*datacount)++;
     }
@@ -4210,7 +4220,7 @@ int import_exp_kohri_prl_06(Data datapoints[], int* datacount, char* file,
 {
   int i, lncount, startpoint;
   double cos, wlab, data, error;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING];
   FILE* ifp;
   long pos;
   
@@ -4240,26 +4250,26 @@ int import_exp_kohri_prl_06(Data datapoints[], int* datacount, char* file,
       if(SC_FSCANF(ifp, "%lf%lf%lf%lf", &cos,&wlab,&data,&error) == EOF)
 	break;   // the loop is sized by counting newlines; a trailing blank line is not a record
 
-      datapoints[*datacount].iso = iso;
-      datapoints[*datacount].photo.iso = iso;
-      datapoints[*datacount].photo.ds_dt = 0;
-      datapoints[*datacount].photo.ds_du = 0;
-      datapoints[*datacount].photo_prod = 1;
-      datapoints[*datacount].electro_prod = 0;
-      datapoints[*datacount].kaoncapture = 0;
-      datapoints[*datacount].photo.emin = wlab*1e3;
-      datapoints[*datacount].photo.emax = wlab*1e3;
-      datapoints[*datacount].photo.cos = cos;
+      datapoints[SC_DP(*datacount)].iso = iso;
+      datapoints[SC_DP(*datacount)].photo.iso = iso;
+      datapoints[SC_DP(*datacount)].photo.ds_dt = 0;
+      datapoints[SC_DP(*datacount)].photo.ds_du = 0;
+      datapoints[SC_DP(*datacount)].photo_prod = 1;
+      datapoints[SC_DP(*datacount)].electro_prod = 0;
+      datapoints[SC_DP(*datacount)].kaoncapture = 0;
+      datapoints[SC_DP(*datacount)].photo.emin = wlab*1e3;
+      datapoints[SC_DP(*datacount)].photo.emax = wlab*1e3;
+      datapoints[SC_DP(*datacount)].photo.cos = cos;
 
       if(!strcmp(file,"diff.leps.06")) {
-	strcpy(datapoints[*datacount].photo.observable, "diffcs");
-	datapoints[*datacount].photo.ampli = data/2.0/PI;
-	datapoints[*datacount].photo.error = error/2.0/PI;
+	strcpy(datapoints[SC_DP(*datacount)].photo.observable, "diffcs");
+	datapoints[SC_DP(*datacount)].photo.ampli = data/2.0/PI;
+	datapoints[SC_DP(*datacount)].photo.error = error/2.0/PI;
       }
       else if(!strcmp(file,"pho.leps.06")) {
-	strcpy(datapoints[*datacount].photo.observable, "S");
-	datapoints[*datacount].photo.ampli = data;
-	datapoints[*datacount].photo.error = error;
+	strcpy(datapoints[SC_DP(*datacount)].photo.observable, "S");
+	datapoints[SC_DP(*datacount)].photo.ampli = data;
+	datapoints[SC_DP(*datacount)].photo.error = error;
       }
       else
 	error_exit("Wrong data file!");
@@ -4281,7 +4291,7 @@ int import_exp_coman_09(Data datapoints[], int* datacount, char* file,
 {
   double qq=.0, w=.0, costh=.0, epsilon=.0;
   double xsection=.0, error=.0;
-  char filename[MAX_LOCATION_STRING], observable[15];
+  char filename[MAX_LOCATION_STRING], observable[15] = "";
   FILE* ifp;
   
   if( iso != 1 ) 
@@ -4305,23 +4315,23 @@ int import_exp_coman_09(Data datapoints[], int* datacount, char* file,
       SC_FSCANF(ifp, "%lf%lf%lf", &qq, &w, &costh);
       SC_FSCANF(ifp, "%lf%lf%lf", &epsilon, &xsection, &error);
 
-      strcpy(datapoints[*datacount].elec.observable, observable);
-      datapoints[*datacount].elec.cs_convention = 1;
-      datapoints[*datacount].elec.iso = iso;
-      datapoints[*datacount].elec.ds_dt = 0;
-      datapoints[*datacount].photo_prod = 0;
-      datapoints[*datacount].electro_prod = 1;
-      datapoints[*datacount].kaoncapture = 0;
-      datapoints[*datacount].elec.qsquared = qq * 1e6; 
-      datapoints[*datacount].elec.s = w * w * 1e6;
-      datapoints[*datacount].elec.cos = costh;
-      datapoints[*datacount].elec.cos_ang = 1;
-      datapoints[*datacount].elec.tch = 0;
-      datapoints[*datacount].elec.ampli = xsection * 1e-3;
-      datapoints[*datacount].elec.error = error * 1e-3;
-      datapoints[*datacount].elec.beam_ener_input = 0;
-      datapoints[*datacount].elec.e_beam_ener = 0.;
-      datapoints[*datacount].elec.eps = epsilon;
+      strcpy(datapoints[SC_DP(*datacount)].elec.observable, observable);
+      datapoints[SC_DP(*datacount)].elec.cs_convention = 1;
+      datapoints[SC_DP(*datacount)].elec.iso = iso;
+      datapoints[SC_DP(*datacount)].elec.ds_dt = 0;
+      datapoints[SC_DP(*datacount)].photo_prod = 0;
+      datapoints[SC_DP(*datacount)].electro_prod = 1;
+      datapoints[SC_DP(*datacount)].kaoncapture = 0;
+      datapoints[SC_DP(*datacount)].elec.qsquared = qq * 1e6; 
+      datapoints[SC_DP(*datacount)].elec.s = w * w * 1e6;
+      datapoints[SC_DP(*datacount)].elec.cos = costh;
+      datapoints[SC_DP(*datacount)].elec.cos_ang = 1;
+      datapoints[SC_DP(*datacount)].elec.tch = 0;
+      datapoints[SC_DP(*datacount)].elec.ampli = xsection * 1e-3;
+      datapoints[SC_DP(*datacount)].elec.error = error * 1e-3;
+      datapoints[SC_DP(*datacount)].elec.beam_ener_input = 0;
+      datapoints[SC_DP(*datacount)].elec.e_beam_ener = 0.;
+      datapoints[SC_DP(*datacount)].elec.eps = epsilon;
 	  
       (*datacount)++;
 
@@ -4343,7 +4353,7 @@ int import_exp_carman_09(Data datapoints[], int* datacount, char* file,
 {
   double qq=.0, w=.0, costh=.0, beamener=.0;
   double xsection=.0, error=.0;
-  char filename[MAX_LOCATION_STRING], observable[15], iso_char[3];
+  char filename[MAX_LOCATION_STRING], observable[15] = "", iso_char[3];
   FILE* ifp;
   
   if( iso == 1 ) strcpy(iso_char, "1");
@@ -4371,28 +4381,28 @@ int import_exp_carman_09(Data datapoints[], int* datacount, char* file,
       SC_FSCANF(ifp, "%lf%lf%lf", &beamener, &qq, &w);
       SC_FSCANF(ifp, "%lf%lf%lf", &costh, &xsection, &error);
 
-      strcpy(datapoints[*datacount].elec.observable, observable);
-      datapoints[*datacount].elec.cs_convention = 0;
-      datapoints[*datacount].elec.iso = iso;
-      datapoints[*datacount].elec.ds_dt = 0;
-      datapoints[*datacount].photo_prod = 0;
-      datapoints[*datacount].electro_prod = 1;
-      datapoints[*datacount].kaoncapture = 0;
-      datapoints[*datacount].elec.qsquared = qq * 1e6; 
-      datapoints[*datacount].elec.s = w * w * 1e6;
-      datapoints[*datacount].elec.cos = costh;
-      datapoints[*datacount].elec.cos_ang = 1;
-      datapoints[*datacount].elec.tch = 0;
-      datapoints[*datacount].elec.ampli = xsection;
+      strcpy(datapoints[SC_DP(*datacount)].elec.observable, observable);
+      datapoints[SC_DP(*datacount)].elec.cs_convention = 0;
+      datapoints[SC_DP(*datacount)].elec.iso = iso;
+      datapoints[SC_DP(*datacount)].elec.ds_dt = 0;
+      datapoints[SC_DP(*datacount)].photo_prod = 0;
+      datapoints[SC_DP(*datacount)].electro_prod = 1;
+      datapoints[SC_DP(*datacount)].kaoncapture = 0;
+      datapoints[SC_DP(*datacount)].elec.qsquared = qq * 1e6; 
+      datapoints[SC_DP(*datacount)].elec.s = w * w * 1e6;
+      datapoints[SC_DP(*datacount)].elec.cos = costh;
+      datapoints[SC_DP(*datacount)].elec.cos_ang = 1;
+      datapoints[SC_DP(*datacount)].elec.tch = 0;
+      datapoints[SC_DP(*datacount)].elec.ampli = xsection;
       if( iso==1 )
-	datapoints[*datacount].elec.error = sqrt( error*error + .051*.051 
+	datapoints[SC_DP(*datacount)].elec.error = sqrt( error*error + .051*.051 
 						  + .045*.045*xsection*xsection );
       if( iso==2 )
-	datapoints[*datacount].elec.error = sqrt( error*error + .112*.112 
+	datapoints[SC_DP(*datacount)].elec.error = sqrt( error*error + .112*.112 
 						  + .045*.045*xsection*xsection );
-      datapoints[*datacount].elec.beam_ener_input = 1;
-      datapoints[*datacount].elec.e_beam_ener = beamener * 1e3;
-      datapoints[*datacount].elec.eps = 0.;
+      datapoints[SC_DP(*datacount)].elec.beam_ener_input = 1;
+      datapoints[SC_DP(*datacount)].elec.e_beam_ener = beamener * 1e3;
+      datapoints[SC_DP(*datacount)].elec.eps = 0.;
 	  
       (*datacount)++;
 
@@ -4414,7 +4424,7 @@ int import_exp_carman_09_ratio(Data datapoints[], int* datacount, char* file,
 {
   double qq=.0, w=.0, costh=.0, beamener=.0;
   double xsection=.0, stat=.0, sys=.0;
-  char filename[MAX_LOCATION_STRING], observable[15];
+  char filename[MAX_LOCATION_STRING], observable[15] = "";
   FILE* ifp;
   
   if( iso!=1 )
@@ -4438,23 +4448,23 @@ int import_exp_carman_09_ratio(Data datapoints[], int* datacount, char* file,
       SC_FSCANF(ifp, "%lf%lf%lf", &beamener, &qq, &w);
       SC_FSCANF(ifp, "%lf%lf%lf%lf", &costh, &xsection, &stat, &sys);
 
-      strcpy(datapoints[*datacount].elec.observable, observable);
-      datapoints[*datacount].elec.cs_convention = 0;
-      datapoints[*datacount].elec.iso = iso;
-      datapoints[*datacount].elec.ds_dt = 0;
-      datapoints[*datacount].photo_prod = 0;
-      datapoints[*datacount].electro_prod = 1;
-      datapoints[*datacount].kaoncapture = 0;
-      datapoints[*datacount].elec.qsquared = qq * 1e6; 
-      datapoints[*datacount].elec.s = w * w * 1e6;
-      datapoints[*datacount].elec.cos = costh;
-      datapoints[*datacount].elec.cos_ang = 1;
-      datapoints[*datacount].elec.tch = 0;
-      datapoints[*datacount].elec.ampli = xsection;
-      datapoints[*datacount].elec.error = sqrt( stat*stat + sys*sys );
-      datapoints[*datacount].elec.beam_ener_input = 1;
-      datapoints[*datacount].elec.e_beam_ener = beamener * 1e3;
-      datapoints[*datacount].elec.eps = 0.;
+      strcpy(datapoints[SC_DP(*datacount)].elec.observable, observable);
+      datapoints[SC_DP(*datacount)].elec.cs_convention = 0;
+      datapoints[SC_DP(*datacount)].elec.iso = iso;
+      datapoints[SC_DP(*datacount)].elec.ds_dt = 0;
+      datapoints[SC_DP(*datacount)].photo_prod = 0;
+      datapoints[SC_DP(*datacount)].electro_prod = 1;
+      datapoints[SC_DP(*datacount)].kaoncapture = 0;
+      datapoints[SC_DP(*datacount)].elec.qsquared = qq * 1e6; 
+      datapoints[SC_DP(*datacount)].elec.s = w * w * 1e6;
+      datapoints[SC_DP(*datacount)].elec.cos = costh;
+      datapoints[SC_DP(*datacount)].elec.cos_ang = 1;
+      datapoints[SC_DP(*datacount)].elec.tch = 0;
+      datapoints[SC_DP(*datacount)].elec.ampli = xsection;
+      datapoints[SC_DP(*datacount)].elec.error = sqrt( stat*stat + sys*sys );
+      datapoints[SC_DP(*datacount)].elec.beam_ener_input = 1;
+      datapoints[SC_DP(*datacount)].elec.e_beam_ener = beamener * 1e3;
+      datapoints[SC_DP(*datacount)].elec.eps = 0.;
 	  
       (*datacount)++;
 
@@ -4476,7 +4486,7 @@ int import_exp_cha_00(Data datapoints[], int* datacount, char* file,
 {
   double qq=.0, w=.0, th=.0, epsilon=.0;
   double xsection=.0, error=.0;
-  char filename[MAX_LOCATION_STRING], observable[15];
+  char filename[MAX_LOCATION_STRING], observable[15] = "";
   FILE* ifp;
   
   if( (iso != 1) && (iso != 2) ) 
@@ -4499,23 +4509,23 @@ int import_exp_cha_00(Data datapoints[], int* datacount, char* file,
       SC_FSCANF(ifp, "%lf%lf%lf", &qq, &w, &th);
       SC_FSCANF(ifp, "%lf%lf%lf", &epsilon, &xsection, &error);
 
-      strcpy(datapoints[*datacount].elec.observable, observable);
-      datapoints[*datacount].elec.cs_convention = 1;
-      datapoints[*datacount].elec.iso = iso;
-      datapoints[*datacount].elec.ds_dt = 0;
-      datapoints[*datacount].photo_prod = 0;
-      datapoints[*datacount].electro_prod = 1;
-      datapoints[*datacount].kaoncapture = 0;
-      datapoints[*datacount].elec.qsquared = qq * 1e6; 
-      datapoints[*datacount].elec.s = w * w * 1e6;
-      datapoints[*datacount].elec.cos = cos(th*PI/180.);
-      datapoints[*datacount].elec.cos_ang = 1;
-      datapoints[*datacount].elec.tch = 0;
-      datapoints[*datacount].elec.ampli = xsection * 1e-3;
-      datapoints[*datacount].elec.error = error * 1e-3;
-      datapoints[*datacount].elec.beam_ener_input = 0;
-      datapoints[*datacount].elec.e_beam_ener = 0.;
-      datapoints[*datacount].elec.eps = epsilon;
+      strcpy(datapoints[SC_DP(*datacount)].elec.observable, observable);
+      datapoints[SC_DP(*datacount)].elec.cs_convention = 1;
+      datapoints[SC_DP(*datacount)].elec.iso = iso;
+      datapoints[SC_DP(*datacount)].elec.ds_dt = 0;
+      datapoints[SC_DP(*datacount)].photo_prod = 0;
+      datapoints[SC_DP(*datacount)].electro_prod = 1;
+      datapoints[SC_DP(*datacount)].kaoncapture = 0;
+      datapoints[SC_DP(*datacount)].elec.qsquared = qq * 1e6; 
+      datapoints[SC_DP(*datacount)].elec.s = w * w * 1e6;
+      datapoints[SC_DP(*datacount)].elec.cos = cos(th*PI/180.);
+      datapoints[SC_DP(*datacount)].elec.cos_ang = 1;
+      datapoints[SC_DP(*datacount)].elec.tch = 0;
+      datapoints[SC_DP(*datacount)].elec.ampli = xsection * 1e-3;
+      datapoints[SC_DP(*datacount)].elec.error = error * 1e-3;
+      datapoints[SC_DP(*datacount)].elec.beam_ener_input = 0;
+      datapoints[SC_DP(*datacount)].elec.e_beam_ener = 0.;
+      datapoints[SC_DP(*datacount)].elec.eps = epsilon;
 	  
       (*datacount)++;
 
@@ -4543,7 +4553,7 @@ int import_exp_generic_5columns(Data datapoints[], int* datacount, char* file,
 {
   double wlab=.0, costh=.0;
   double xsection=.0, error=.0;
-  char filename[MAX_LOCATION_STRING], observable[15], iso_char[3];
+  char filename[MAX_LOCATION_STRING], observable[15] = "", iso_char[3];
   FILE* ifp;
 
   if( iso == 1 ) strcpy(iso_char, "1");
@@ -4575,19 +4585,19 @@ int import_exp_generic_5columns(Data datapoints[], int* datacount, char* file,
       SC_FSCANF(ifp, "%lf%lf", &costh, &wlab);
       SC_FSCANF(ifp, "%lf%lf", &xsection, &error);
 
-      strcpy(datapoints[*datacount].photo.observable,observable);
-      datapoints[*datacount].iso = iso;
-      datapoints[*datacount].photo.iso = iso;
-      datapoints[*datacount].photo.ds_dt = 0;
-      datapoints[*datacount].photo.ds_du = 0;
-      datapoints[*datacount].photo_prod = 1;
-      datapoints[*datacount].electro_prod = 0;
-      datapoints[*datacount].kaoncapture = 0;
-      datapoints[*datacount].photo.emin = wlab*1e3;
-      datapoints[*datacount].photo.emax = wlab*1e3;
-      datapoints[*datacount].photo.cos = costh;
-      datapoints[*datacount].photo.ampli = xsection;
-      datapoints[*datacount].photo.error = error;
+      strcpy(datapoints[SC_DP(*datacount)].photo.observable,observable);
+      datapoints[SC_DP(*datacount)].iso = iso;
+      datapoints[SC_DP(*datacount)].photo.iso = iso;
+      datapoints[SC_DP(*datacount)].photo.ds_dt = 0;
+      datapoints[SC_DP(*datacount)].photo.ds_du = 0;
+      datapoints[SC_DP(*datacount)].photo_prod = 1;
+      datapoints[SC_DP(*datacount)].electro_prod = 0;
+      datapoints[SC_DP(*datacount)].kaoncapture = 0;
+      datapoints[SC_DP(*datacount)].photo.emin = wlab*1e3;
+      datapoints[SC_DP(*datacount)].photo.emax = wlab*1e3;
+      datapoints[SC_DP(*datacount)].photo.cos = costh;
+      datapoints[SC_DP(*datacount)].photo.ampli = xsection;
+      datapoints[SC_DP(*datacount)].photo.error = error;
       	  
       (*datacount)++;
 
@@ -4616,7 +4626,7 @@ int import_exp_generic_6columns(Data datapoints[], int* datacount, char* file,
 {
   double wlab=.0, costh=.0;
   double xsection=.0, error1=.0, error2=.0;
-  char filename[MAX_LOCATION_STRING], observable[15], iso_char[3];
+  char filename[MAX_LOCATION_STRING], observable[15] = "", iso_char[3];
   FILE* ifp;
 
   if( iso == 1 ) strcpy(iso_char, "1");
@@ -4648,19 +4658,19 @@ int import_exp_generic_6columns(Data datapoints[], int* datacount, char* file,
       SC_FSCANF(ifp, "%lf%lf", &costh, &wlab);
       SC_FSCANF(ifp, "%lf%lf%lf", &xsection, &error1, &error2);
 
-      strcpy(datapoints[*datacount].photo.observable,observable);
-      datapoints[*datacount].iso = iso;
-      datapoints[*datacount].photo.iso = iso;
-      datapoints[*datacount].photo.ds_dt = 0;
-      datapoints[*datacount].photo.ds_du = 0;
-      datapoints[*datacount].photo_prod = 1;
-      datapoints[*datacount].electro_prod = 0;
-      datapoints[*datacount].kaoncapture = 0;
-      datapoints[*datacount].photo.emin = wlab*1e3;
-      datapoints[*datacount].photo.emax = wlab*1e3;
-      datapoints[*datacount].photo.cos = costh;
-      datapoints[*datacount].photo.ampli = xsection;
-      datapoints[*datacount].photo.error = sqrt(error1*error1+error2*error2);
+      strcpy(datapoints[SC_DP(*datacount)].photo.observable,observable);
+      datapoints[SC_DP(*datacount)].iso = iso;
+      datapoints[SC_DP(*datacount)].photo.iso = iso;
+      datapoints[SC_DP(*datacount)].photo.ds_dt = 0;
+      datapoints[SC_DP(*datacount)].photo.ds_du = 0;
+      datapoints[SC_DP(*datacount)].photo_prod = 1;
+      datapoints[SC_DP(*datacount)].electro_prod = 0;
+      datapoints[SC_DP(*datacount)].kaoncapture = 0;
+      datapoints[SC_DP(*datacount)].photo.emin = wlab*1e3;
+      datapoints[SC_DP(*datacount)].photo.emax = wlab*1e3;
+      datapoints[SC_DP(*datacount)].photo.cos = costh;
+      datapoints[SC_DP(*datacount)].photo.ampli = xsection;
+      datapoints[SC_DP(*datacount)].photo.error = sqrt(error1*error1+error2*error2);
       	  
       (*datacount)++;
 
@@ -4681,7 +4691,7 @@ int import_exp_mccracken_09(Data datapoints[], int* datacount, char* file,
 {
   double W=.0, costh=.0, ampli=.0, error1=.0, error2=.0;
   double solidangle_factor = 1.0;
-  char buffer[BUFFER_SIZE], dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], observable[15], iso_char[3];
+  char buffer[BUFFER_SIZE] = "", dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], observable[15] = "", iso_char[3];
   char opentag[] = "<data";
   char closetag[] = "</data>";
   FILE* ifp;
@@ -4733,19 +4743,19 @@ int import_exp_mccracken_09(Data datapoints[], int* datacount, char* file,
     error1 *= solidangle_factor;
     error2 *= solidangle_factor;
     
-    strcpy(datapoints[*datacount].photo.observable,observable);
-    datapoints[*datacount].iso = iso;
-    datapoints[*datacount].photo.iso = iso;
-    datapoints[*datacount].photo.ds_dt = 0;
-    datapoints[*datacount].photo.ds_du = 0;
-    datapoints[*datacount].photo_prod = 1;
-    datapoints[*datacount].electro_prod = 0;
-    datapoints[*datacount].kaoncapture = 0;
-    datapoints[*datacount].photo.emin = (W*W*1e6 - M_P*M_P)/(2.0*M_P);
-    datapoints[*datacount].photo.emax = datapoints[*datacount].photo.emin;
-    datapoints[*datacount].photo.cos = costh;
-    datapoints[*datacount].photo.ampli = ampli;
-    datapoints[*datacount].photo.error = sqrt(error1*error1+error2*error2);
+    strcpy(datapoints[SC_DP(*datacount)].photo.observable,observable);
+    datapoints[SC_DP(*datacount)].iso = iso;
+    datapoints[SC_DP(*datacount)].photo.iso = iso;
+    datapoints[SC_DP(*datacount)].photo.ds_dt = 0;
+    datapoints[SC_DP(*datacount)].photo.ds_du = 0;
+    datapoints[SC_DP(*datacount)].photo_prod = 1;
+    datapoints[SC_DP(*datacount)].electro_prod = 0;
+    datapoints[SC_DP(*datacount)].kaoncapture = 0;
+    datapoints[SC_DP(*datacount)].photo.emin = (W*W*1e6 - M_P*M_P)/(2.0*M_P);
+    datapoints[SC_DP(*datacount)].photo.emax = datapoints[SC_DP(*datacount)].photo.emin;
+    datapoints[SC_DP(*datacount)].photo.cos = costh;
+    datapoints[SC_DP(*datacount)].photo.ampli = ampli;
+    datapoints[SC_DP(*datacount)].photo.error = sqrt(error1*error1+error2*error2);
       	  
     (*datacount)++;
     
@@ -4767,7 +4777,7 @@ int import_exp_dey_10(Data datapoints[], int* datacount, char* file,
 {
   double W=.0, costh=.0, ampli=.0, error1=.0, error2=.0;
   double solidangle_factor = 1.0;
-  char buffer[BUFFER_SIZE], dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], observable[15], iso_char[3];
+  char buffer[BUFFER_SIZE] = "", dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], observable[15] = "", iso_char[3];
   char opentag[] = "<data";
   char closetag[] = "</data>";
   FILE* ifp;
@@ -4819,19 +4829,19 @@ int import_exp_dey_10(Data datapoints[], int* datacount, char* file,
     error1 *= solidangle_factor;
     error2 *= solidangle_factor;
     
-    strcpy(datapoints[*datacount].photo.observable,observable);
-    datapoints[*datacount].iso = iso;
-    datapoints[*datacount].photo.iso = iso;
-    datapoints[*datacount].photo.ds_dt = 0;
-    datapoints[*datacount].photo.ds_du = 0;
-    datapoints[*datacount].photo_prod = 1;
-    datapoints[*datacount].electro_prod = 0;
-    datapoints[*datacount].kaoncapture = 0;
-    datapoints[*datacount].photo.emin = (W*W*1e6 - M_P*M_P)/(2.0*M_P);
-    datapoints[*datacount].photo.emax = datapoints[*datacount].photo.emin;
-    datapoints[*datacount].photo.cos = costh;
-    datapoints[*datacount].photo.ampli = ampli;
-    datapoints[*datacount].photo.error = sqrt(error1*error1+error2*error2);
+    strcpy(datapoints[SC_DP(*datacount)].photo.observable,observable);
+    datapoints[SC_DP(*datacount)].iso = iso;
+    datapoints[SC_DP(*datacount)].photo.iso = iso;
+    datapoints[SC_DP(*datacount)].photo.ds_dt = 0;
+    datapoints[SC_DP(*datacount)].photo.ds_du = 0;
+    datapoints[SC_DP(*datacount)].photo_prod = 1;
+    datapoints[SC_DP(*datacount)].electro_prod = 0;
+    datapoints[SC_DP(*datacount)].kaoncapture = 0;
+    datapoints[SC_DP(*datacount)].photo.emin = (W*W*1e6 - M_P*M_P)/(2.0*M_P);
+    datapoints[SC_DP(*datacount)].photo.emax = datapoints[SC_DP(*datacount)].photo.emin;
+    datapoints[SC_DP(*datacount)].photo.cos = costh;
+    datapoints[SC_DP(*datacount)].photo.ampli = ampli;
+    datapoints[SC_DP(*datacount)].photo.error = sqrt(error1*error1+error2*error2);
       	  
     (*datacount)++;
     
@@ -4855,7 +4865,7 @@ int import_exp_jlab_fpi(Data datapoints[], int* datacount, char* file, Observabl
   double qq, W, t;
   double diff[4], error[4];
   const char* observable[4] = {"diff_l","diff_t","diff_tl_unpol","diff_tt_unpol"};
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -4895,24 +4905,24 @@ int import_exp_jlab_fpi(Data datapoints[], int* datacount, char* file, Observabl
       
       for(j = 0; j < 4; j++)
 	{
-	  datapoints[i + j].elec.iso = 8;
+	  datapoints[SC_DP(i + j)].elec.iso = 8;
 
-	  strcpy(datapoints[i + j].elec.observable, observable[j]);
-	  datapoints[i + j].photo_prod = 0;
-	  datapoints[i + j].kaoncapture = 0;
-	  datapoints[i + j].electro_prod = 1;
+	  strcpy(datapoints[SC_DP(i + j)].elec.observable, observable[j]);
+	  datapoints[SC_DP(i + j)].photo_prod = 0;
+	  datapoints[SC_DP(i + j)].kaoncapture = 0;
+	  datapoints[SC_DP(i + j)].electro_prod = 1;
 	  
-	  datapoints[i + j].elec.ds_dt = 1;
-	  datapoints[i + j].elec.cs_convention = 1;
-	  datapoints[i + j].elec.tch = 1;
-	  datapoints[i + j].elec.cos_ang = 0;
+	  datapoints[SC_DP(i + j)].elec.ds_dt = 1;
+	  datapoints[SC_DP(i + j)].elec.cs_convention = 1;
+	  datapoints[SC_DP(i + j)].elec.tch = 1;
+	  datapoints[SC_DP(i + j)].elec.cos_ang = 0;
 
-	  datapoints[i + j].elec.qsquared = qq * 1e6; 
-	  datapoints[i + j].elec.s = W * W * 1e6;
-	  datapoints[i + j].elec.t = -t * 1e6;  
+	  datapoints[SC_DP(i + j)].elec.qsquared = qq * 1e6; 
+	  datapoints[SC_DP(i + j)].elec.s = W * W * 1e6;
+	  datapoints[SC_DP(i + j)].elec.t = -t * 1e6;  
 
-	  datapoints[i + j].elec.ampli = diff[j];
-	  datapoints[i + j].elec.error = error[j];
+	  datapoints[SC_DP(i + j)].elec.ampli = diff[j];
+	  datapoints[SC_DP(i + j)].elec.error = error[j];
 
 	  (*datacount)++;
 	}
@@ -4932,7 +4942,7 @@ int import_exp_jlab_piCT_unseparated(Data datapoints[], int* datacount, char* fi
   int i, lncount, startpoint;
   double qq, W, t, epsilon;
   double diff, error;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -4967,25 +4977,25 @@ int import_exp_jlab_piCT_unseparated(Data datapoints[], int* datacount, char* fi
       SC_FSCANF(ifp, "%lf%lf%lf%lf", &qq, &W, &t, &epsilon);
       SC_FSCANF(ifp, "%lf%99s%lf", &diff, dump, &error);
 
-      datapoints[i].elec.iso = 8;
+      datapoints[SC_DP(i)].elec.iso = 8;
 
-      strcpy(datapoints[i].elec.observable, "diff_t+l");
-      datapoints[i].photo_prod = 0;
-      datapoints[i].kaoncapture = 0;
-      datapoints[i].electro_prod = 1;
+      strcpy(datapoints[SC_DP(i)].elec.observable, "diff_t+l");
+      datapoints[SC_DP(i)].photo_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
+      datapoints[SC_DP(i)].electro_prod = 1;
 	  
-      datapoints[i].elec.ds_dt = 1;
-      datapoints[i].elec.cs_convention = 1;
-      datapoints[i].elec.tch = 1;
-      datapoints[i].elec.cos_ang = 0;
+      datapoints[SC_DP(i)].elec.ds_dt = 1;
+      datapoints[SC_DP(i)].elec.cs_convention = 1;
+      datapoints[SC_DP(i)].elec.tch = 1;
+      datapoints[SC_DP(i)].elec.cos_ang = 0;
 
-      datapoints[i].elec.qsquared = qq * 1e6; 
-      datapoints[i].elec.s = W * W * 1e6;
-      datapoints[i].elec.t = -t * 1e6;
-      datapoints[i].elec.eps = epsilon;
+      datapoints[SC_DP(i)].elec.qsquared = qq * 1e6; 
+      datapoints[SC_DP(i)].elec.s = W * W * 1e6;
+      datapoints[SC_DP(i)].elec.t = -t * 1e6;
+      datapoints[SC_DP(i)].elec.eps = epsilon;
 
-      datapoints[i].elec.ampli = diff;
-      datapoints[i].elec.error = error;
+      datapoints[SC_DP(i)].elec.ampli = diff;
+      datapoints[SC_DP(i)].elec.error = error;
 
       (*datacount)++;
     }
@@ -5004,7 +5014,7 @@ int import_exp_jlab_a_lu(Data datapoints[], int* datacount, char* file, Observab
   int i, lncount, startpoint;
   double qq, W, t, E;
   double a_lu, error;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -5039,25 +5049,25 @@ int import_exp_jlab_a_lu(Data datapoints[], int* datacount, char* file, Observab
       SC_FSCANF(ifp, "%lf%lf%lf%lf", &qq, &W, &t, &E);
       SC_FSCANF(ifp, "%lf%99s%lf", &a_lu, dump, &error);
 
-      datapoints[i].elec.iso = 8;
+      datapoints[SC_DP(i)].elec.iso = 8;
 
-      strcpy(datapoints[i].elec.observable, "a_lu");
-      datapoints[i].photo_prod = 0;
-      datapoints[i].kaoncapture = 0;
-      datapoints[i].electro_prod = 1;
+      strcpy(datapoints[SC_DP(i)].elec.observable, "a_lu");
+      datapoints[SC_DP(i)].photo_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
+      datapoints[SC_DP(i)].electro_prod = 1;
 
-      datapoints[i].elec.cs_convention = 1;
-      datapoints[i].elec.tch = 1;
-      datapoints[i].elec.cos_ang = 0;
-      datapoints[i].elec.beam_ener_input = 1;
+      datapoints[SC_DP(i)].elec.cs_convention = 1;
+      datapoints[SC_DP(i)].elec.tch = 1;
+      datapoints[SC_DP(i)].elec.cos_ang = 0;
+      datapoints[SC_DP(i)].elec.beam_ener_input = 1;
 
-      datapoints[i].elec.qsquared = qq * 1e6; 
-      datapoints[i].elec.s = W * W * 1e6;
-      datapoints[i].elec.t = -t * 1e6;
-      datapoints[i].elec.e_beam_ener = E * 1e3;
+      datapoints[SC_DP(i)].elec.qsquared = qq * 1e6; 
+      datapoints[SC_DP(i)].elec.s = W * W * 1e6;
+      datapoints[SC_DP(i)].elec.t = -t * 1e6;
+      datapoints[SC_DP(i)].elec.e_beam_ener = E * 1e3;
 
-      datapoints[i].elec.ampli = a_lu;
-      datapoints[i].elec.error = error;
+      datapoints[SC_DP(i)].elec.ampli = a_lu;
+      datapoints[SC_DP(i)].elec.error = error;
 
       (*datacount)++;
     }
@@ -5077,7 +5087,7 @@ int import_exp_desy_U_TT_LT(Data datapoints[], int* datacount, char* file, int i
   double qq, W, t, epsilon;
   double diff[3], error[3];
   const char* observable[3] = {"diff_t+l","diff_tt_unpol","diff_tl_unpol"};
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -5121,25 +5131,25 @@ int import_exp_desy_U_TT_LT(Data datapoints[], int* datacount, char* file, int i
       
       for(j = 0; j < 3; j++)
 	{
-	  datapoints[i + j].elec.iso = iso;
+	  datapoints[SC_DP(i + j)].elec.iso = iso;
 
-	  strcpy(datapoints[i + j].elec.observable, observable[j]);
-	  datapoints[i + j].photo_prod = 0;
-	  datapoints[i + j].kaoncapture = 0;
-	  datapoints[i + j].electro_prod = 1;
+	  strcpy(datapoints[SC_DP(i + j)].elec.observable, observable[j]);
+	  datapoints[SC_DP(i + j)].photo_prod = 0;
+	  datapoints[SC_DP(i + j)].kaoncapture = 0;
+	  datapoints[SC_DP(i + j)].electro_prod = 1;
 	  
-	  datapoints[i + j].elec.ds_dt = 1;
-	  datapoints[i + j].elec.cs_convention = 1;
-	  datapoints[i + j].elec.tch = 1;
-	  datapoints[i + j].elec.cos_ang = 0;
+	  datapoints[SC_DP(i + j)].elec.ds_dt = 1;
+	  datapoints[SC_DP(i + j)].elec.cs_convention = 1;
+	  datapoints[SC_DP(i + j)].elec.tch = 1;
+	  datapoints[SC_DP(i + j)].elec.cos_ang = 0;
 
-	  datapoints[i + j].elec.qsquared = qq * 1e6; 
-	  datapoints[i + j].elec.s = W * W * 1e6;
-	  datapoints[i + j].elec.t = -t * 1e6;
-	  datapoints[i + j].elec.eps = epsilon;
+	  datapoints[SC_DP(i + j)].elec.qsquared = qq * 1e6; 
+	  datapoints[SC_DP(i + j)].elec.s = W * W * 1e6;
+	  datapoints[SC_DP(i + j)].elec.t = -t * 1e6;
+	  datapoints[SC_DP(i + j)].elec.eps = epsilon;
 
-	  datapoints[i + j].elec.ampli = diff[j];
-	  datapoints[i + j].elec.error = error[j];
+	  datapoints[SC_DP(i + j)].elec.ampli = diff[j];
+	  datapoints[SC_DP(i + j)].elec.error = error[j];
 
 	  (*datacount)++;
 	}
@@ -5161,7 +5171,7 @@ int import_exp_desy_separated(Data datapoints[], int* datacount, char* file, Obs
   double qq, W, t;
   double diff[4], error[4];
   const char* observable[4] = {"diff_l","diff_t","diff_tt_unpol","diff_tl_unpol"};
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -5201,24 +5211,24 @@ int import_exp_desy_separated(Data datapoints[], int* datacount, char* file, Obs
       
       for(j = 0; j < 4; j++)
 	{
-	  datapoints[i + j].elec.iso = 8;
+	  datapoints[SC_DP(i + j)].elec.iso = 8;
 
-	  strcpy(datapoints[i + j].elec.observable, observable[j]);
-	  datapoints[i + j].photo_prod = 0;
-	  datapoints[i + j].kaoncapture = 0;
-	  datapoints[i + j].electro_prod = 1;
+	  strcpy(datapoints[SC_DP(i + j)].elec.observable, observable[j]);
+	  datapoints[SC_DP(i + j)].photo_prod = 0;
+	  datapoints[SC_DP(i + j)].kaoncapture = 0;
+	  datapoints[SC_DP(i + j)].electro_prod = 1;
 	  
-	  datapoints[i + j].elec.ds_dt = 1;
-	  datapoints[i + j].elec.cs_convention = 1;
-	  datapoints[i + j].elec.tch = 1;
-	  datapoints[i + j].elec.cos_ang = 0;
+	  datapoints[SC_DP(i + j)].elec.ds_dt = 1;
+	  datapoints[SC_DP(i + j)].elec.cs_convention = 1;
+	  datapoints[SC_DP(i + j)].elec.tch = 1;
+	  datapoints[SC_DP(i + j)].elec.cos_ang = 0;
 
-	  datapoints[i + j].elec.qsquared = qq * 1e6; 
-	  datapoints[i + j].elec.s = W * W * 1e6;
-	  datapoints[i + j].elec.t = -t * 1e6;  
+	  datapoints[SC_DP(i + j)].elec.qsquared = qq * 1e6; 
+	  datapoints[SC_DP(i + j)].elec.s = W * W * 1e6;
+	  datapoints[SC_DP(i + j)].elec.t = -t * 1e6;  
 
-	  datapoints[i + j].elec.ampli = diff[j];
-	  datapoints[i + j].elec.error = error[j];
+	  datapoints[SC_DP(i + j)].elec.ampli = diff[j];
+	  datapoints[SC_DP(i + j)].elec.error = error[j];
 
 	  (*datacount)++;
 	}
@@ -5238,7 +5248,7 @@ int import_exp_hermes_unseparated(Data datapoints[], int* datacount, char* file,
   int i, lncount, startpoint;
   double qq, W, t, epsilon;
   double diff, error;
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -5273,25 +5283,25 @@ int import_exp_hermes_unseparated(Data datapoints[], int* datacount, char* file,
       SC_FSCANF(ifp, "%lf%lf%lf%lf", &W, &qq, &t, &epsilon);
       SC_FSCANF(ifp, "%lf%99s%lf", &diff, dump, &error);
 
-      datapoints[i].elec.iso = 8;
+      datapoints[SC_DP(i)].elec.iso = 8;
 
-      strcpy(datapoints[i].elec.observable, "diff_t+l");
-      datapoints[i].photo_prod = 0;
-      datapoints[i].kaoncapture = 0;
-      datapoints[i].electro_prod = 1;
+      strcpy(datapoints[SC_DP(i)].elec.observable, "diff_t+l");
+      datapoints[SC_DP(i)].photo_prod = 0;
+      datapoints[SC_DP(i)].kaoncapture = 0;
+      datapoints[SC_DP(i)].electro_prod = 1;
 	  
-      datapoints[i].elec.ds_dt = 1;
-      datapoints[i].elec.cs_convention = 1;
-      datapoints[i].elec.tch = 1;
-      datapoints[i].elec.cos_ang = 0;
+      datapoints[SC_DP(i)].elec.ds_dt = 1;
+      datapoints[SC_DP(i)].elec.cs_convention = 1;
+      datapoints[SC_DP(i)].elec.tch = 1;
+      datapoints[SC_DP(i)].elec.cos_ang = 0;
 
-      datapoints[i].elec.qsquared = qq * 1e6; 
-      datapoints[i].elec.s = W * W * 1e6;
-      datapoints[i].elec.t = -t * 1e6;
-      datapoints[i].elec.eps = epsilon;
+      datapoints[SC_DP(i)].elec.qsquared = qq * 1e6; 
+      datapoints[SC_DP(i)].elec.s = W * W * 1e6;
+      datapoints[SC_DP(i)].elec.t = -t * 1e6;
+      datapoints[SC_DP(i)].elec.eps = epsilon;
 
-      datapoints[i].elec.ampli = diff;
-      datapoints[i].elec.error = error;
+      datapoints[SC_DP(i)].elec.ampli = diff;
+      datapoints[SC_DP(i)].elec.error = error;
 
       (*datacount)++;
     }
@@ -5311,7 +5321,7 @@ int import_exp_jlab_piCT_separated(Data datapoints[], int* datacount, char* file
   double qq, W, t;
   double diff[4], error[4];
   const char* observable[4] = {"diff_l","diff_t","diff_tl_unpol","diff_tt_unpol"};
-  char dump[DUMP_SIZE], filename[MAX_LOCATION_STRING], iso_char[3];
+  char dump[DUMP_SIZE] = "", filename[MAX_LOCATION_STRING], iso_char[3];
   FILE* ifp;
   long pos;
 
@@ -5351,24 +5361,24 @@ int import_exp_jlab_piCT_separated(Data datapoints[], int* datacount, char* file
       
       for(j = 0; j < 4; j++)
 	{
-	  datapoints[i + j].elec.iso = 8;
+	  datapoints[SC_DP(i + j)].elec.iso = 8;
 
-	  strcpy(datapoints[i + j].elec.observable, observable[j]);
-	  datapoints[i + j].photo_prod = 0;
-	  datapoints[i + j].kaoncapture = 0;
-	  datapoints[i + j].electro_prod = 1;
+	  strcpy(datapoints[SC_DP(i + j)].elec.observable, observable[j]);
+	  datapoints[SC_DP(i + j)].photo_prod = 0;
+	  datapoints[SC_DP(i + j)].kaoncapture = 0;
+	  datapoints[SC_DP(i + j)].electro_prod = 1;
 	  
-	  datapoints[i + j].elec.ds_dt = 1;
-	  datapoints[i + j].elec.cs_convention = 1;
-	  datapoints[i + j].elec.tch = 1;
-	  datapoints[i + j].elec.cos_ang = 0;
+	  datapoints[SC_DP(i + j)].elec.ds_dt = 1;
+	  datapoints[SC_DP(i + j)].elec.cs_convention = 1;
+	  datapoints[SC_DP(i + j)].elec.tch = 1;
+	  datapoints[SC_DP(i + j)].elec.cos_ang = 0;
 
-	  datapoints[i + j].elec.qsquared = qq * 1e6; 
-	  datapoints[i + j].elec.s = W * W * 1e6;
-	  datapoints[i + j].elec.t = -t * 1e6;  
+	  datapoints[SC_DP(i + j)].elec.qsquared = qq * 1e6; 
+	  datapoints[SC_DP(i + j)].elec.s = W * W * 1e6;
+	  datapoints[SC_DP(i + j)].elec.t = -t * 1e6;  
 
-	  datapoints[i + j].elec.ampli = diff[j];
-	  datapoints[i + j].elec.error = error[j];
+	  datapoints[SC_DP(i + j)].elec.ampli = diff[j];
+	  datapoints[SC_DP(i + j)].elec.error = error[j];
 
 	  (*datacount)++;
 	}
@@ -5424,21 +5434,21 @@ int import_SAID_data_electro(Data datapoints[], int* datacount, string data_file
 
       for(j = 0; j < observables.size(); j++)
 	{
-	  datapoints[i + j].elec.iso = *iso;
-	  datapoints[i + j].electro_prod = 1;
-	  datapoints[i + j].elec.cs_convention = 1;
-	  datapoints[i + j].elec.cos_ang = 1;
-	  strcpy(datapoints[i + j].elec.observable,observables.at(j).c_str());
+	  datapoints[SC_DP(i + j)].elec.iso = *iso;
+	  datapoints[SC_DP(i + j)].electro_prod = 1;
+	  datapoints[SC_DP(i + j)].elec.cs_convention = 1;
+	  datapoints[SC_DP(i + j)].elec.cos_ang = 1;
+	  strcpy(datapoints[SC_DP(i + j)].elec.observable,observables.at(j).c_str());
 
-	  datapoints[i + j].elec.s = W*W*1e6;
-	  datapoints[i + j].elec.qsquared = Q2*1e6;
-	  datapoints[i + j].elec.cos = cos(theta*pi/180);
-	  datapoints[i + j].elec.eps = epsilon;
-	  datapoints[i + j].elec.phi = phi*pi/180;
+	  datapoints[SC_DP(i + j)].elec.s = W*W*1e6;
+	  datapoints[SC_DP(i + j)].elec.qsquared = Q2*1e6;
+	  datapoints[SC_DP(i + j)].elec.cos = cos(theta*pi/180);
+	  datapoints[SC_DP(i + j)].elec.eps = epsilon;
+	  datapoints[SC_DP(i + j)].elec.phi = phi*pi/180;
 
-	  input >> value; datapoints[i + j].elec.ampli = value;
+	  input >> value; datapoints[SC_DP(i + j)].elec.ampli = value;
 	  input >> s;
-	  input >> value; datapoints[i + j].elec.error = value;
+	  input >> value; datapoints[SC_DP(i + j)].elec.error = value;
 	  
 	  (*datacount)++;
 	}
@@ -5498,23 +5508,23 @@ int import_exp_jlab_clas_separated(Data datapoints[], int* datacount, string dat
 
       for(j = 0; j < observables.size(); j++)
 	{
-	  datapoints[i + j].elec.iso = iso;
-	  datapoints[i + j].electro_prod = 1;
-	  datapoints[i + j].elec.cos_ang = 1;
-	  strcpy(datapoints[i + j].elec.observable, observables.at(j).c_str());
+	  datapoints[SC_DP(i + j)].elec.iso = iso;
+	  datapoints[SC_DP(i + j)].electro_prod = 1;
+	  datapoints[SC_DP(i + j)].elec.cos_ang = 1;
+	  strcpy(datapoints[SC_DP(i + j)].elec.observable, observables.at(j).c_str());
 
-	  datapoints[i + j].elec.s = W*W*1e6;
-	  datapoints[i + j].elec.qsquared = Q2*1e6;
-	  datapoints[i + j].elec.cos = costhkcm;
-	  datapoints[i + j].elec.beam_ener_input = 1;
-	  datapoints[i + j].elec.e_beam_ener = 5.499e3;  // beam energy
+	  datapoints[SC_DP(i + j)].elec.s = W*W*1e6;
+	  datapoints[SC_DP(i + j)].elec.qsquared = Q2*1e6;
+	  datapoints[SC_DP(i + j)].elec.cos = costhkcm;
+	  datapoints[SC_DP(i + j)].elec.beam_ener_input = 1;
+	  datapoints[SC_DP(i + j)].elec.e_beam_ener = 5.499e3;  // beam energy
 
 	  input >> value;
-	  datapoints[i + j].elec.ampli = value*1e-3;
+	  datapoints[SC_DP(i + j)].elec.ampli = value*1e-3;
 	  input >> value;
-	  datapoints[i + j].elec.error = sqrt(pow(value*1e-3, 2) +
+	  datapoints[SC_DP(i + j)].elec.error = sqrt(pow(value*1e-3, 2) +
 					      // 10% systematic error
-					      pow(0.10*datapoints[i + j].elec.ampli, 2));
+					      pow(0.10*datapoints[SC_DP(i + j)].elec.ampli, 2));
 	  
 	  (*datacount)++;
 	}
@@ -5563,22 +5573,22 @@ int import_exp_cornell_unseparated(Data datapoints[], int* datacount, string dat
     {
       input >> W; input >> Q2; input >> thetacm; input >> epsilon;
 
-      datapoints[i].elec.iso = iso;
-      datapoints[i].electro_prod = 1;
-      datapoints[i].elec.cos_ang = 1;
-      strcpy(datapoints[i].elec.observable, "diff_t+l");
+      datapoints[SC_DP(i)].elec.iso = iso;
+      datapoints[SC_DP(i)].electro_prod = 1;
+      datapoints[SC_DP(i)].elec.cos_ang = 1;
+      strcpy(datapoints[SC_DP(i)].elec.observable, "diff_t+l");
 
-      datapoints[i].elec.s = W*W*1e6;
-      datapoints[i].elec.qsquared = Q2*1e6;
-      datapoints[i].elec.cos = cos(thetacm*pi/180);
-      datapoints[i].elec.eps = epsilon;
+      datapoints[SC_DP(i)].elec.s = W*W*1e6;
+      datapoints[SC_DP(i)].elec.qsquared = Q2*1e6;
+      datapoints[SC_DP(i)].elec.cos = cos(thetacm*pi/180);
+      datapoints[SC_DP(i)].elec.eps = epsilon;
 
       input >> value;
-      datapoints[i].elec.ampli = value;
+      datapoints[SC_DP(i)].elec.ampli = value;
       input >> value;
       input >> sys_err;
-      datapoints[i].elec.error = sqrt(pow(value, 2) +
-				      pow(sys_err*datapoints[i].elec.ampli, 2));
+      datapoints[SC_DP(i)].elec.error = sqrt(pow(value, 2) +
+				      pow(sys_err*datapoints[SC_DP(i)].elec.ampli, 2));
 	  
       (*datacount)++;
       i++;
@@ -5625,19 +5635,19 @@ int import_exp_jlab_clas_induced_pol(Data datapoints[], int* datacount, string d
     {
       input >> W; input >> costhkcm; input >> Q2;
 
-      datapoints[i].elec.iso = iso;
-      datapoints[i].electro_prod = 1;
-      datapoints[i].elec.cos_ang = 1;
-      strcpy(datapoints[i].elec.observable, "induced_pol_yp");
+      datapoints[SC_DP(i)].elec.iso = iso;
+      datapoints[SC_DP(i)].electro_prod = 1;
+      datapoints[SC_DP(i)].elec.cos_ang = 1;
+      strcpy(datapoints[SC_DP(i)].elec.observable, "induced_pol_yp");
 
-      datapoints[i].elec.s = W*W*1e6;
-      datapoints[i].elec.qsquared = Q2*1e6;
-      datapoints[i].elec.cos = costhkcm;
+      datapoints[SC_DP(i)].elec.s = W*W*1e6;
+      datapoints[SC_DP(i)].elec.qsquared = Q2*1e6;
+      datapoints[SC_DP(i)].elec.cos = costhkcm;
 
       input >> value;
-      datapoints[i].elec.ampli = value;
+      datapoints[SC_DP(i)].elec.ampli = value;
       input >> s; input >> s; input >> value;
-      datapoints[i].elec.error = value;
+      datapoints[SC_DP(i)].elec.error = value;
 	  
       (*datacount)++;
       i++;

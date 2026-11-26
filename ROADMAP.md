@@ -114,6 +114,16 @@ See [reference/](reference/README.md).
       malformed arguments (`""`, `type=photo`, `energy-var=wlab`, a range without steps, ...) made it index past the end of a
       vector and abort; they now give `ERROR: ...` and exit status 1. Tests: an in-process regression test and 9 malformed
       argument cases (both verified to fail without the fix)
+- [x] **Fuzzing the file readers found a hang/crash class and four more memory bugs** (`tools/fuzz-readers.py`: damages one data or
+      model file per mutant, loads it in a child with a timeout, optionally under the sanitizers). The dataset importers read "until
+      the terminator" or "until the keyword"; on a truncated file the read fails at end of file forever, so the loop never ended or
+      appended points until it overran the data array: 53 hangs and 32 segfaults in 775 mutants. Fixed with an end-of-file loop guard in
+      `checked_io.h` (1000 failed reads in a row stop the program with an error), a bounds check on every write into the data array
+      (1003 sites) and initialised buffers; the form-factor reader (a C++ stream loop) got its own guard. The model-file readers had
+      55 sanitizer reports in 525 mutants (an unvalidated class label used as an array index in three places, particle count checked
+      after the write, an isospin-channel count, a `char[5]` copy, the form-factor table index and parameter count); all fixed. Final
+      sanitizer runs: 775 dataset mutants and 525 model mutants without a hang, crash or sanitizer report. Open: 3 model-file mutants
+      still exit silently, because the core discards the library's stdout messages while it initialises a model (follow-up)
 - [x] Merge the branches to `main` (pull request #1)
 - [ ] Publish the image to `ghcr.io` from CI
 - [x] The 339 unchecked `fscanf`/`fgets` results now go through `checked_io.h` (`SC_FSCANF`, `SC_FGETS`): the return value is

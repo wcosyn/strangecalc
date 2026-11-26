@@ -191,7 +191,10 @@ def load(iso: int, id: int) -> Dataset:
     info = {d.id: d for d in catalogue(iso)}
     if id not in info:
         raise ValueError(f"unknown dataset {id} for iso={iso}; see strangecalc.data.catalogue({iso})")
-    raw = _core.load_dataset(iso, id, _folder())
+    try:
+        raw = _core.load_dataset(iso, id, _folder())
+    except UnicodeDecodeError as e:         # a damaged file: the C++ importers return text that is not valid UTF-8
+        raise ValueError(f"dataset {id} of iso={iso} ({info[id].description}) is damaged: {e.reason}") from None
     kin = {k: np.asarray(raw[k]) / f for k, f in _KINEMATIC.items()}
     meta = {k: raw[k] for k in ("ds_dt", "ds_du", "epsilon", "beam_energy", "beam_energy_given", "cs_convention")
             if k in raw}

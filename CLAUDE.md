@@ -58,6 +58,9 @@ Python, wheels (Linux, macOS, Windows), API, web and WebAssembly jobs; if CI can
   blank line must not add a record.
 - WebAssembly floating point is strict IEEE with musl's libm: expect about 1e-12 relative differences from native in observables
   with cancellations; the physics reference tolerance is 1e-3.
+- The file readers are fuzzed (`tools/fuzz-readers.py`, ideally with the sanitizer build): a truncated or damaged data or model file must give
+  an `ERROR:` message, never a hang or a crash. Loops that read "until a terminator" need an end-of-file exit (`checked_io.h` guards the
+  wrapped `fscanf`/`fgets` calls; C++ stream loops need their own), and every write into `datapoints[]` goes through `SC_DP()`.
 - Do not commit build output (`wasm/work/`, `build*/`); check `git status` before the first commit of a new directory.
 
 ## Working agreements (from the maintainer)

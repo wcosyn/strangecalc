@@ -318,6 +318,8 @@ int isospinspecification(Observable* observ, FILE* ifp, FILE* ofp1, FILE* ofp2)
 	  {
 	    anstmp[j] = '\0';
 	    j = 0;
+	    if(k >= ISOMAX)
+	      error_exit("Too many isospin channels in the model file.\n");
 	    observ->iso.iso_channel[k++] = (short) atoi(anstmp);
 	  }
       }while(ans[i++] != '\0');
@@ -1197,7 +1199,11 @@ int databasespecification(Observable* observ, short* tot_angle,
 
 	  j = 0;
 	  while(ans[l] != ',' && ans[l] != '\0')
-	    exp[j++] = ans[l++];
+	    {
+	      if(j >= (int)sizeof(exp) - 1)
+		error_exit("A field of the experiment specification is too long.\n");
+	      exp[j++] = ans[l++];
+	    }
 	  exp[j] = '\0';
 
 	  if(ans[l] == ',')
