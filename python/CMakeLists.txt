@@ -9,7 +9,7 @@ set(SITE ${CMAKE_SOURCE_DIR}/website/strangecalc-site)
 pybind11_add_module(_core src/_core.cpp
   ${SITE}/StrangeCalculator.cpp ${SITE}/KinematicVariable.cpp
   ${SITE}/Observable_.cpp ${SITE}/Util.cpp)
-target_include_directories(_core PRIVATE ${SITE})
+target_include_directories(_core PRIVATE ${SITE} ${CMAKE_SOURCE_DIR}/core)
 target_link_libraries(_core PRIVATE Strangecalc::Strangecalc)
 set_target_properties(_core PROPERTIES INSTALL_RPATH "$ORIGIN")
 

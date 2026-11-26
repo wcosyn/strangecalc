@@ -12,10 +12,20 @@ All inside the official `emscripten/emsdk` image (emcc 7.0.1, Node 24):
     $D bash /src/wasm/build-gsl.sh       # GSL 2.8 as a static wasm library (about 1 minute, no patches)
     $D bash /src/wasm/build-cli.sh       # strangeCalculator for Node (NODERAWFS)
     $D bash /src/wasm/run-reference.sh   # all 107 reference cases against the 2014 binary's output
-    $D bash /src/wasm/build-web.sh       # browser build: factory createStrangeCalc, models and data packed in .data
+    $D bash /src/wasm/build-web.sh       # the module: strangecalc.js/.wasm/.data (factory createStrangeCalc, data packed in .data)
 
-`wasm/test/index.html` is a browser test (reference case, a second instance, a forced library `exit()`, an instance after
-the failure); serve it next to the files of `build-web.sh` with `python3 -m http.server` and open it in Chrome.
+    # test the module under Node against the native Python module (needs `pip install .` and node in the container)
+    (cd /tmp && python3 /path/to/wasm/test/make-vectors.py > wasm/work/vectors.json)
+    $D node /src/wasm/test/node-test.mjs /work/build-web/wasm/strangecalc.js /work/vectors.json
+
+## The module
+
+`core/CoreModel.h` is the framework-neutral calculator core, shared by the Python module (`python/src/_core.cpp`, numpy
+adapter) and the WebAssembly module (`wasm/src/sc_wasm.cpp`, three C functions: `sc_model_new`, `sc_calculate`,
+`sc_model_free`). No printed tables are parsed. Units are MeV and MeV^2; JavaScript converts, like Python does.
+`wasm/test/node-test.mjs` checks 210 cases (all 15 model channels, 9 photo observables each, and electroproduction with
+epsilon and with beam energy; 2,280 values) against the native Python module at relative 1e-12, and that a library `exit()`
+reaches JavaScript as an `ExitStatus` that leaves other instances usable.
 
 ## Results
 
@@ -37,14 +47,11 @@ the failure); serve it next to the files of `build-web.sh` with `python3 -m http
   numerical state left by the chi-squared evaluation, so the browser build ships the files. `list-data-files.py` finds them
   for every model channel: **21 files, 35 kB** (23 kB compressed together with the models), listed in `data-files.txt`
   (all models) and `data-files.json` (per model channel, for lazy loading if the list ever grows).
-- The program prints text tables; the front-end would parse them into the same `{columns, rows}` structure as the API, or
-  a thin embind function (like `python/src/_core.cpp`) could return arrays directly.
 - Timings inside headless Chrome were not measured (virtual time); instantiation looked like milliseconds.
 
 ## What a full phase 4 still needs (my estimate: 2 to 4 days)
 
 1. A worker wrapper: one instance per request, chunked requests for progress and cancelling, errors mapped like the API's.
 2. Replace the `fetch` in `web/app.js` by the worker (the form and plots stay); reimplement the API's validation in `calc.js`.
-3. Decide how the table is parsed, or write the embind entry point.
 5. CI: build GSL and the module in the emsdk container, run the 107 cases under Node and a browser smoke test, publish with Pages.
 6. Keep the compute API as an optional alternative (HTTP access for non-Python users), or retire it.
