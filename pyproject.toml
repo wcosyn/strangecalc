@@ -37,7 +37,7 @@ skip = "*-musllinux_* *-win32 *_i686"
 test-extras = ["test"]
 before-test = "pip install --only-binary=:all: matplotlib || true"
 # test the installed wheel, not the checkout
-test-command = "python -m pytest {project}/python/tests -v -p no:cacheprovider --rootdir {project}"
+test-command = "python -X faulthandler -m pytest -s {project}/python/tests -v -p no:cacheprovider --rootdir {project}"
 build-verbosity = 1
 
 [tool.cibuildwheel.linux]

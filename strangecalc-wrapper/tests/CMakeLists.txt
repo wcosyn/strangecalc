@@ -94,5 +94,5 @@ n
 1
 1
 ")
-strangecalc_test(strangecalc_chisquared PROG strangecalc
+strangecalc_test(strangecalc_chisquared PROG strangecalc_cli
   STDIN ${RUNROOT}/chisquared_input.dat GREP "chi squared for")
