@@ -11,15 +11,16 @@ Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-25.
 | Phase | State |
 |---|---|
 | 0. Reference results from the original binaries | **done** |
-| 1. Modern build, tests, CI, container | **done**, except merging to `main` and publishing the image |
-| 2. Python interface, matplotlib plotting, validation notebook | **in progress** (branch `python-interface`): module, data readers, plotting, first notebook working; wheels, thread-safety and more figures open |
+| 1. Modern build, tests, CI, container | **done**, except publishing the image |
+| 2. Python interface, matplotlib plotting, validation notebook | **in progress**: module, data readers, plotting and a first notebook are merged; wheels, thread-safety and more notebook figures are open |
 | 3. Safe web calculator | planned |
 | 4. WebAssembly, no backend (optional) | much cheaper now, see below |
 | 5. Opening it up (license, DOI, packages) | planned |
 
-Code state: everything for phases 0 and 1 lives on the stacked branches `phase1-modern-build` → `spike-no-root` →
-`rootless-core`; the last one contains all of it. **`main` has not been updated yet**; a pull request from
-`rootless-core` is the next housekeeping step.
+Code state: phases 0 and 1 and the first part of phase 2 are on `main` (merged from the stacked branches
+`phase1-modern-build` → `spike-no-root` → `rootless-core` → `python-interface` in pull request #1). All 11 CI jobs
+were green (ROOT 6.32/6.38; ROOT-free dynamic, static, FMA, unsigned char, arm64; Docker; Python 3.10/3.12/3.14).
+The repository is private.
 
 ## Starting point (2014 state, for reference)
 
@@ -82,7 +83,7 @@ See [reference/](reference/README.md).
       x87 extended precision and at `-O0` (all agree with the reference once fixed)
 - [x] CI guards against this class of bug: ROOT-free builds with `-march=x86-64-v3` (FMA) and on arm64 (which
       fuses multiply-adds by default), next to dynamic and static
-- [ ] Merge the branches to `main` (pull request from `rootless-core`)
+- [x] Merge the branches to `main` (pull request #1)
 - [ ] Publish the image to `ghcr.io` from CI
 - [ ] Silence or fix the remaining compiler warnings (mostly unchecked `fscanf`/`fgets` results)
 - [ ] Doxygen API docs from the existing `doc/Doxyfile.in` (optional)
