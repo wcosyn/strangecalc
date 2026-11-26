@@ -40,3 +40,4 @@ footer { padding-bottom: 32px; font-size: .85rem; }
 .stack { display: block; margin-top: 8px; }
 .stack label { display: block; margin: 4px 0; }
 .stack input { margin-right: 6px; }
+.hl { color: var(--err); font-weight: 700; }

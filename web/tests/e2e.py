@@ -114,6 +114,15 @@ with sync_playwright() as p:
     page.check('#observables input[value="diff_tl_unpol"]')
     norm = page.eval_on_selector_all('#normOptions label', "els => els.map(e => e.textContent.replace(/\\s+/g, ' ').trim())")
     check(len(norm) == 2 and norm[0] != norm[1] and "(2ε" in norm[1] and "(2ε" not in norm[0] and "√2" in norm[1], f"the two normalization options differ visibly: {norm}")
+    # the digit that distinguishes the two conventions is highlighted
+    hl = page.eval_on_selector_all("#normOptions .hl", "els => els.map(e => [e.textContent, getComputedStyle(e).color, getComputedStyle(e.parentElement).color])")
+    check(len(hl) == 1 and hl[0][0] == "2" and hl[0][1] != hl[0][2], f"the 2 of convention 1 is highlighted (colour {hl[0][1] if hl else '?'} against {hl[0][2] if hl else '?'})")
+    # the energy help gives the definitions as invariants and follows the reaction
+    helpe = page.inner_text("#var-energy .help")
+    check("ν = P·q/M" in helpe and "(s − M² + Q²)/(2M)" in helpe and "(s − M² − Q²)/(2√s)" in helpe, f"electroproduction energy help: '{helpe[:90]}...'")
+    page.select_option("#reaction", "photo")
+    helpp = page.inner_text("#var-energy .help")
+    check("(s − M²)/(2M)" in helpp and "ν" not in helpp, f"photoproduction energy help: '{helpp[:70]}...'")
     # a request with no physical point at all gets a clear message, not an empty plot
     page.select_option("#reaction", "photo")
     page.check('#var-energy input[value="wlab"]')

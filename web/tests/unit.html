@@ -96,6 +96,13 @@ test("variable labels: the photon of electroproduction is virtual", () => {
   eq(SC.variableLabel("t", "photo"), ["t", "GeV²"]); eq(SC.variableLabel("costhkcm", "photo")[1], ""); eq(SC.variableLabel("qsquared", "electro"), ["Q²", "GeV²"]);
   eq(Object.keys(SC.energyChoices("electro")), ["w", "wlab", "wcm", "s"]); eq(SC.energyChoices("electro").s, ["s", "GeV²"]);
 });
+test("the energy help gives the definitions as invariants, per reaction", () => {
+  const photo = SC.energyHelp("photo"), electro = SC.energyHelp("electro");
+  for (const part of ["s = W²", "(s − M²)/(2M)", "(s − M²)/(2√s)", "938.272", "939.565"]) if (!photo.includes(part)) throw new Error("photo help lacks " + part);
+  for (const part of ["virtual", "ν = P·q/M", "(s − M² + Q²)/(2M)", "(s − M² − Q²)/(2√s)", "Q² = −q²", "E<sub>γ*,lab</sub>", "E<sub>γ*,cm</sub>"])
+    if (!electro.includes(part)) throw new Error("electro help lacks " + part);
+  if (photo === electro) throw new Error("the help does not depend on the reaction");
+});
 test("htmlToText", () => { eq(SC.htmlToText("E<sub>γ,lab</sub> (GeV)"), "E_γ,lab (GeV)"); eq(SC.htmlToText("dσ<sub>L</sub>/dΩ (μb/sr)"), "dσ_L/dΩ (μb/sr)"); });
 test("column titles carry units; photoproduction hides the constant Q2 column", () => {
   const res = { columns: ["wlab", "costhkcm", "qsquared", "diffcs"], rows: [[1, 0, 0, null], [2, 0, 0, 5]] };

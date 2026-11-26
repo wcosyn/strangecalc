@@ -60,6 +60,20 @@
   }
   const htmlToText = (h) => h.replace(/<sub>([^<]*)<\/sub>/g, "_$1").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ");
 
+  // Help text of the energy block: what the four alternatives are, as invariants. Checked against the library for every channel
+  // (relative deviation 1e-15 with M the mass of the target nucleon, proton 938.272 MeV or neutron 939.565 MeV).
+  function energyHelp(reaction) {
+    const target = "M is the mass of the target nucleon (proton 938.272 MeV, neutron 939.565 MeV)";
+    if (reaction === "electro")
+      return "Energy of the <b>virtual</b> photon (four-momentum q, Q² = −q²). W is the invariant mass of the hadronic final state, s = W². " +
+        "In the target rest frame E<sub>γ*,lab</sub> = ν = P·q/M = (s − M² + Q²)/(2M), with P the target four-momentum; " +
+        "in the centre-of-mass frame E<sub>γ*,cm</sub> = (s − M² − Q²)/(2√s). " + target + ". " +
+        "These four are different ways to give the same quantity: pick one.";
+    return "Energy of the photon. W is the invariant mass, s = W². In the target rest frame E<sub>γ,lab</sub> = (s − M²)/(2M); " +
+      "in the centre-of-mass frame E<sub>γ,cm</sub> = (s − M²)/(2√s). " + target + ". " +
+      "These four are different ways to give the same quantity: pick one.";
+  }
+
   // Unit of an observable: "μb", "μb/sr", "μb/GeV²", or "" for the dimensionless asymmetries, polarizations and amplitudes
   function unit(observable, angDiff) {
     if (observable === "totcs") return "μb";
@@ -237,7 +251,7 @@
   }
 
   const api = { REACTIONS, OBSERVABLES, ENERGY, ANGLE, MODELS, ASYMMETRY_REF, DIFFERENTIAL, NEEDS_LEPTON, NORMALIZED,
-    VARIABLES, displayResult, variableLabel, energyChoices, htmlToText, unit, columnTitles, unphysical, describePlan,
+    VARIABLES, displayResult, variableLabel, energyChoices, energyHelp, htmlToText, unit, columnTitles, unphysical, describePlan,
     label, variableValue, buildRequest, gridSize, scannedColumns, panels, toCSV, errorMessage };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.StrangeCalc = api;

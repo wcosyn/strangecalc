@@ -31,13 +31,15 @@
       box.append(l);
     }
     refreshUnit(id);
+    if (typeof vars[id].help === "function") vars[id].helpEl.innerHTML = vars[id].help();
   }
   function makeVar(id, title, choices, defaults, fixedOnly = false, help = "") {
     const box = el("div", { class: "var", id: `var-${id}` });
     box.append(el("div", { class: "title" }, title));
-    if (help) box.append(el("p", { class: "note help" }, help));
+    const helpEl = el("p", { class: "note help" }, typeof help === "function" ? help() : help);
+    if (help) box.append(helpEl);
     const names = el("div", { class: "choices" });
-    vars[id] = { box, choices, fixedOnly, names, defaultName: defaults.name };
+    vars[id] = { box, choices, fixedOnly, names, defaultName: defaults.name, help, helpEl };
     if (choices) { box.append(names); }
     const mode = el("div", { class: "choices" }, (fixedOnly ? [] : ["fixed", "range"]).map((m) =>
       `<label><input type="radio" name="${id}-mode" value="${m}" ${m === defaults.mode ? "checked" : ""}> ${m[0].toUpperCase() + m.slice(1)}</label>`).join(""));
@@ -256,8 +258,7 @@
 
   // --- start -------------------------------------------------------------------------------------
   makeVar("energy", "Energy", () => SC.energyChoices(reaction()), { name: "wlab", mode: "range", value: 1.5, min: 0.95, max: 2.6, steps: 80 }, false,
-    "Energy of the photon. W (invariant mass), s = W², E<sub>γ,lab</sub> (photon energy in the target rest frame) and E<sub>γ,cm</sub> " +
-    "(in the centre-of-mass frame) are four ways to give the same quantity: pick one.");
+    () => SC.energyHelp(reaction()));
   makeVar("angle", "Angle", SC.ANGLE, { name: "costhkcm", mode: "fixed", value: 0, min: -1, max: 1, steps: 21 }, false,
     "Production angle of the meson. cos θ<sub>cm</sub>, t and u describe the same quantity: pick one. t and u are the " +
     "(negative) Mandelstam variables, so t = −0.3 means −t = 0.3 GeV². At a given energy only part of the range is physical; the rest is left out.");
