@@ -176,25 +176,40 @@
     $("tableWrap").replaceChildren(t);
   }
 
+  // --- engine -----------------------------------------------------------------------------------
+  // "wasm": the calculation runs in the browser (a web worker); "api": the compute API. Default: wasm when the module is
+  // published next to the page, else the API. Override with ?engine=wasm|api or window.STRANGECALC_ENGINE.
+  const PARAMS = new URLSearchParams(location.search);
+  let engineName = PARAMS.get("engine") || window.STRANGECALC_ENGINE || "auto";
+  let running = null;   // {cancel}
+
+  async function resolveEngine() {
+    if (engineName === "auto") engineName = (await window.StrangeCalcEngine.wasmAvailable("")) ? "wasm" : "api";
+    return engineName;
+  }
+
   async function calculate(ev) {
     ev.preventDefault();
     let req;
     try { req = SC.buildRequest(formState()); } catch (e) { setStatus(e.message, true); return; }
     if (SC.gridSize(req) > (catalogue ? catalogue.limits.max_points : 5000)) { setStatus("Too many points (limit 5000).", true); return; }
     $("go").disabled = true;
+    $("cancel").hidden = false;
     setStatus("Calculating…");
     try {
-      const resp = await fetch(`${API}/calculate`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(req) });
-      const body = await resp.json().catch(() => null);
-      if (!resp.ok) throw new Error(SC.errorMessage(resp.status, body));
+      const name = await resolveEngine();
+      running = name === "wasm"
+        ? window.StrangeCalcEngine.wasm(req, { base: "", onProgress: (f) => setStatus(`Calculating… ${Math.round(f * 100)} %`) })
+        : window.StrangeCalcEngine.api(req, { apiUrl: API });
+      const body = await running.promise;
       last = { req, result: body };
       $("results").hidden = false;
       plotResults(req, body);
       showTable(body);
-      setStatus(`${body.rows.length} points.`);
+      setStatus(`${body.rows.length} points${name === "wasm" ? " (calculated in your browser)" : ""}.`);
     } catch (e) {
-      setStatus(e instanceof TypeError ? "Cannot reach the calculation server." : e.message, true);
-    } finally { $("go").disabled = false; }
+      setStatus(e instanceof TypeError ? "Cannot reach the calculation server." : e.message, e.message !== "Cancelled.");
+    } finally { running = null; $("go").disabled = false; $("cancel").hidden = true; }
   }
 
   function download() {
@@ -221,7 +236,11 @@
   buildIso();
   buildObservables();
 
-  fetch(`${API}/models`).then((r) => r.json()).then((c) => { catalogue = c; buildModels(); setStatus("");
-    if (new URLSearchParams(location.search).has("run")) $("form").requestSubmit(); })
-    .catch(() => setStatus("Cannot reach the calculation server.", true));
+  $("cancel").addEventListener("click", () => { if (running) running.cancel(); });
+  // the model catalogue is a static file next to the page (identical to the API's GET /models)
+  fetch("models.json").then((r) => { if (!r.ok) throw new Error(); return r.json(); })
+    .catch(() => fetch(`${API}/models`).then((r) => r.json()))
+    .then((c) => { catalogue = c; buildModels(); setStatus("");
+      if (PARAMS.has("run")) $("form").requestSubmit(); })
+    .catch(() => setStatus("Cannot load the model catalogue.", true));
 })();

@@ -203,9 +203,11 @@ library `exit()` ends only that instance, so one instance per request in a web w
       all models need, found by `wasm/list-data-files.py`
 - [x] Return arrays from a thin C entry point instead of parsing the printed table: `core/CoreModel.h` is shared by the
       Python module and the WebAssembly module (`wasm/src/sc_wasm.cpp`); 210 vector cases match native Python at 1e-12
-- [ ] Worker wrapper: one instance per request, chunking for progress and cancelling, errors like the API's
-- [ ] Drive the same front-end as phase 3 from the worker, so the backend becomes optional (the API can stay as an
-      alternative for non-Python scripts)
+- [x] Worker wrapper (`web/worker.js`, `engine.js`): one instance per request, chunks of 250 points for progress, cancel and a
+      timeout by terminating the worker, library errors turned into readable messages
+- [x] Drive the same front-end from the worker (`web/compute.js` is a port of the API's grid and unit logic; the page
+      uses WebAssembly when `wasm/strangecalc.wasm` is published and the API otherwise). Checked against the API's results
+      (`web/tests/compute-node.mjs`) and in real Chrome (`web/tests/e2e.py`)
 - [ ] CI: build in the emsdk container, compare against the reference cases (Node) plus a browser smoke test, publish
 
 Estimate for the rest: 2 to 4 days. A cheaper alternative, **precomputed grids** served as static JSON with interpolation
