@@ -12,25 +12,6 @@
 #include <stdexcept>
 #include <string>
 
-#include <fcntl.h>
-#ifdef _WIN32
-#include <io.h>
-#include <stdio.h>
-#define SC_DUP _dup
-#define SC_DUP2 _dup2
-#define SC_CLOSE _close
-#define SC_OPEN _open
-#define SC_NULL_DEVICE "NUL"
-#define SC_STDOUT_FILENO 1
-#else
-#include <unistd.h>
-#define SC_DUP dup
-#define SC_DUP2 dup2
-#define SC_CLOSE close
-#define SC_OPEN open
-#define SC_NULL_DEVICE "/dev/null"
-#define SC_STDOUT_FILENO STDOUT_FILENO
-#endif
 #include <cstdio>
 #include <cstring>
 #include <vector>
@@ -41,42 +22,19 @@
 #include <TCalcInfo.h>
 #include <TKinematics.h>
 #include <TStrangeModel.h>
+#include "CoreModel.h"
 
 namespace py = pybind11;
 
 namespace {
 
-// Send the C-level stdout (printf) to /dev/null for the lifetime of the object.
-class StdoutSilencer {
-public:
-  StdoutSilencer() {
-    std::fflush(stdout);
-    saved_ = SC_DUP(SC_STDOUT_FILENO);
-    int null = SC_OPEN(SC_NULL_DEVICE, O_WRONLY);
-    if (null >= 0) { SC_DUP2(null, SC_STDOUT_FILENO); SC_CLOSE(null); }
-  }
-  ~StdoutSilencer() {
-    std::fflush(stdout);
-    if (saved_ >= 0) { SC_DUP2(saved_, SC_STDOUT_FILENO); SC_CLOSE(saved_); }
-  }
-private:
-  int saved_;
-};
+using strangecalc::StdoutSilencer;
 
 class Model {
 public:
-  Model(const std::string& fit_specification, int iso)
-      : model_("", ""), kin_("", "", iso, "w:costhkcm:qsquared", 0., 0., 0.), calc_(TCalcInfo::kSilent),
-        iso_(iso) {
-    StdoutSilencer quiet;   // the library prints INFO lines even in silent mode
-    model_.SetStrangeModel(fit_specification.c_str(), TStrangeModel::kSilent);
-    kin_.SetIsospin(iso);
-    calc_.SetIsospin(iso);
-  }
+  Model(const std::string& fit_specification, int iso) : core_(fit_specification, iso) {}
 
-  // Evaluate one observable at n points. Variables are in TKinematics units (MeV, MeV^2; t and u
-  // negative); format names the three variables, e.g. "wlab:costhkcm:qsquared".
-  // Unphysical points give NaN.
+  // Numpy adapter over strangecalc::CoreModel::calculate (see core/CoreModel.h for the conventions).
   py::array_t<double> calculate(const std::string& format, py::array_t<double, py::array::c_style | py::array::forcecast> v1,
                                 py::array_t<double, py::array::c_style | py::array::forcecast> v2,
                                 py::array_t<double, py::array::c_style | py::array::forcecast> v3,
@@ -86,42 +44,14 @@ public:
     const py::ssize_t n = v1.size();
     if (v2.size() != n || v3.size() != n || beam_energy.size() != n || epsilon.size() != n)
       throw std::invalid_argument("kinematic arrays must have the same length");
-
-    calc_ = TCalcInfo(TCalcInfo::kSilent);   // forget epsilon / beam energy of earlier calls
-    calc_.SetIsospin(iso_);
-    if (electro) calc_.SetElectroproduction(); else calc_.SetPhotoproduction();
-    calc_.SetElectroConvention(elec_norm);
-    if (dsdomega) calc_.SetDsDomega(); else calc_.SetDsDt();
-    calc_.SetObservable(observable.c_str());
-
-    StdoutSilencer quiet;
-    kin_.SetFormat(format.c_str());
     py::array_t<double> out(n);
-    double* res = out.mutable_data();
-    const double *a = v1.data(), *b = v2.data(), *c = v3.data(), *be = beam_energy.data(), *ep = epsilon.data();
-    for (py::ssize_t i = 0; i < n; ++i) {
-      // same order as the command-line program: Q^2, energy, angle
-      const bool has_beam = !std::isnan(be[i]);
-      if (has_beam) calc_.SetElectroBeamEnergy(be[i]);
-      if (!std::isnan(ep[i])) calc_.SetElectroEpsilon(ep[i]);
-      kin_.SetVar(3, c[i]);
-      kin_.SetVar(1, a[i]);
-      kin_.SetVar(2, b[i]);
-      double value = model_.GetCalcpoint(kin_, &calc_);
-      bool physical = kin_.IsPhysical();
-      if (physical && has_beam && electro && be[i] < kin_.GetElectroBeamEnergyMin()) physical = false;
-      // the command-line program prints NaN and underflow as 0
-      if (std::isnan(value) || std::fabs(value) < STRANGEUFLOW) value = 0.0;
-      res[i] = physical ? value : std::nan("");
-    }
+    core_.calculate(format, static_cast<size_t>(n), v1.data(), v2.data(), v3.data(), observable, electro, dsdomega,
+                    elec_norm, beam_energy.data(), epsilon.data(), out.mutable_data());
     return out;
   }
 
 private:
-  TStrangeModel model_;
-  TKinematics kin_;
-  TCalcInfo calc_;
-  int iso_;
+  strangecalc::CoreModel core_;
 };
 
 // Run the original strangeCalculator on an argument string and return what it prints.

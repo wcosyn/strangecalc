@@ -80,3 +80,13 @@ def test_timeout(monkeypatch):
     assert post().status_code == 504
     monkeypatch.setattr(appmod, "TIMEOUT", 30)
     assert post().status_code == 200          # pool recovered
+
+
+def test_web_catalogue_matches_api():
+    """web/models.json (used by the page in WebAssembly mode) must equal GET /models; regenerate with wasm/make-catalogue.py."""
+    import json, pathlib
+    committed = json.loads((pathlib.Path(__file__).parents[2] / "web" / "models.json").read_text())
+    live = client.get("/models").json()
+    assert committed["models"] == live["models"]
+    assert committed["observables"] == live["observables"]
+    assert committed["limits"]["max_points"] == live["limits"]["max_points"]

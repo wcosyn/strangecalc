@@ -15,6 +15,7 @@ COPY CMakeLists.txt pyproject.toml ./
 COPY strangecalc-wrapper strangecalc-wrapper
 COPY website/strangecalc-site website/strangecalc-site
 COPY python python
+COPY core core
 RUN pip wheel --no-deps -w /wheels .
 
 FROM python:3.12-slim-bookworm

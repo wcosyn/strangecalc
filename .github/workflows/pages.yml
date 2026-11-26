@@ -1,10 +1,12 @@
 name: pages
-# Publishes web/ to GitHub Pages. Set the repository variable STRANGECALC_API_URL to the address of the compute API
-# (for example the Hugging Face Space or Cloud Run service), and enable Pages with "GitHub Actions" as the source.
+# Publishes web/ to GitHub Pages together with the WebAssembly module, so the calculator runs entirely in the visitor's
+# browser and nothing needs hosting. Enable Pages with "GitHub Actions" as the source.
+# Optional: set the repository variable STRANGECALC_API_URL to also offer the compute API as a fallback.
 on:
   push:
     branches: [main]
-    paths: ["web/**", ".github/workflows/pages.yml"]
+    paths: ["web/**", "wasm/**", "core/**", "strangecalc-wrapper/**", "website/strangecalc-site/**", "CMakeLists.txt",
+            ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -24,13 +26,25 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Point the page at the API
+      - uses: actions/cache@v4
+        id: gsl
+        with:
+          path: wasm/work/gsl-wasm
+          key: gsl-wasm-${{ hashFiles('wasm/build-gsl.sh') }}-emsdk-7.0.1
+      - name: GSL for WebAssembly
+        if: steps.gsl.outputs.cache-hit != 'true'
+        run: wasm/emsdk.sh bash /src/wasm/build-gsl.sh
+      - name: Build the WebAssembly module
+        run: |
+          wasm/emsdk.sh bash /src/wasm/build-web.sh
+          mkdir -p web/wasm && cp wasm/work/build-web/wasm/strangecalc.* web/wasm/
+      - name: Configure the page
         env:
           API_URL: ${{ vars.STRANGECALC_API_URL }}
         run: |
-          test -n "$API_URL" || { echo "::error::set the repository variable STRANGECALC_API_URL"; exit 1; }
-          printf 'window.STRANGECALC_API = %s;\n' "$(python3 -c 'import json,os;print(json.dumps(os.environ["API_URL"]))')" > web/config.js
-          rm -rf web/tests
+          printf 'window.STRANGECALC_API = %s;\nwindow.STRANGECALC_ENGINE = "auto";\n' \
+            "$(python3 -c 'import json,os;print(json.dumps(os.environ.get("API_URL", "")))')" > web/config.js
+          rm -rf web/tests web/.gitignore
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

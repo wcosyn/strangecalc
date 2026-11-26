@@ -55,6 +55,7 @@
 
   <div class="actions">
     <button type="submit" id="go">Calculate</button>
+    <button type="button" id="cancel" hidden>Cancel</button>
     <span id="status" role="status"></span>
   </div>
 </form>
@@ -70,13 +71,14 @@
 </main>
 
 <footer>
-  <p>Results come from the compute API; the models are described in the papers cited above.
+  <p>Results are calculated in your browser (WebAssembly) or by a compute API; the models are described in the papers cited above.
      Source and documentation on GitHub.</p>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.0/plotly.min.js"></script>
 <script src="config.js"></script>
 <script src="calc.js"></script>
+<script src="engine.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

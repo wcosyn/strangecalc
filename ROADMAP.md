@@ -14,7 +14,7 @@ Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-26.
 | 1. Modern build, tests, CI, container | **done**, except publishing the image |
 | 2. Python interface, matplotlib plotting, validation notebook | **in progress**: module, data readers, plotting and a first notebook are merged; wheels, thread-safety and more notebook figures are open |
 | 3. Safe web calculator | planned |
-| 4. WebAssembly, no backend (optional) | spike done: works, 107/107 reference cases; see below |
+| 4. WebAssembly, no backend (optional) | **done** (pending the PR series #3 to #7): the page calculates in the browser |
 | 5. Opening it up (license, DOI, packages) | planned; see also the repository layout section |
 
 Code state: phases 0 and 1 and the first part of phase 2 are on `main` (merged from the stacked branches
@@ -198,12 +198,20 @@ library `exit()` ends only that instance, so one instance per request in a web w
 
 - [x] Spike: build the ROOT-free core with Emscripten (GSL for WebAssembly), embed the model files in the virtual file
       system, run the reference cases (`wasm/`)
-- [ ] Understand why a calculation opens experimental-data files (`data/electro/...`) and avoid it or load them lazily
-- [ ] Return arrays from a thin embind entry point (like the Python module), or parse the printed table
-- [ ] Worker wrapper: one instance per request, chunking for progress and cancelling, errors like the API's
-- [ ] Drive the same front-end as phase 3 from the worker, so the backend becomes optional (the API can stay as an
-      alternative for non-Python scripts)
-- [ ] CI: build in the emsdk container, compare against the reference cases (Node) plus a browser smoke test, publish
+- [x] Understand why a calculation opens experimental-data files: model initialisation loads the datasets the model was
+      fitted to, and skipping that changes some results (0.2 % in channel 3). The browser build ships the 21 files (35 kB)
+      all models need, found by `wasm/list-data-files.py`
+- [x] Return arrays from a thin C entry point instead of parsing the printed table: `core/CoreModel.h` is shared by the
+      Python module and the WebAssembly module (`wasm/src/sc_wasm.cpp`); 210 vector cases match native Python at 1e-12
+- [x] Worker wrapper (`web/worker.js`, `engine.js`): one instance per request, chunks of 250 points for progress, cancel and a
+      timeout by terminating the worker, library errors turned into readable messages
+- [x] Drive the same front-end from the worker (`web/compute.js` is a port of the API's grid and unit logic; the page
+      uses WebAssembly when `wasm/strangecalc.wasm` is published and the API otherwise). Checked against the API's results
+      (`web/tests/compute-node.mjs`) and in real Chrome (`web/tests/e2e.py`)
+- [x] CI (`wasm` job in `ci.yml`): builds GSL and the module in the pinned emsdk container, replays the 107 reference cases
+      under Node, checks the module against native Python (210 cases) and the page logic against the API (12 requests),
+      runs the page in real Chrome, and checks that the generated files (data-file list, model catalogue) are current.
+      `pages.yml` builds the module and publishes `web/` with it to GitHub Pages; the API URL is now optional
 
 Estimate for the rest: 2 to 4 days. A cheaper alternative, **precomputed grids** served as static JSON with interpolation
 in the browser, is easy to host but limits which kinematics users can ask for, so it is less attractive.

@@ -157,3 +157,52 @@ jobs:
           google-chrome --headless=new --no-sandbox --disable-gpu --dump-dom "file://$PWD/web/tests/unit.html" > unit.html
           grep -o 'PASS.*\|FAIL.*\|SUMMARY.*' unit.html
           grep -q "SUMMARY 0 failed" unit.html
+
+  wasm:
+    name: WebAssembly
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: gsl
+        with:
+          path: wasm/work/gsl-wasm
+          key: gsl-wasm-${{ hashFiles('wasm/build-gsl.sh') }}-emsdk-7.0.1
+      - name: GSL for WebAssembly
+        if: steps.gsl.outputs.cache-hit != 'true'
+        run: wasm/emsdk.sh bash /src/wasm/build-gsl.sh
+      - name: Build the module (strangecalc.js/.wasm/.data)
+        run: wasm/emsdk.sh bash /src/wasm/build-web.sh
+      - name: Build the command-line program and replay the 107 reference cases under Node
+        run: |
+          wasm/emsdk.sh bash /src/wasm/build-cli.sh
+          wasm/emsdk.sh bash /src/wasm/run-reference.sh | tee reference.log
+          grep -q "107 passed, 0 failed" reference.log
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Native package, API and test tools
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends libgsl-dev ninja-build strace
+          pip install . ./api playwright
+      - name: Generated files are up to date (data-file list, model catalogue)
+        run: |
+          python wasm/make-catalogue.py --check
+          wasm/test-data-files.sh
+      - name: Module against native Python (210 cases), and the page logic against the API (12 requests)
+        run: |
+          cd "$RUNNER_TEMP"
+          python "$GITHUB_WORKSPACE/wasm/test/make-vectors.py" > "$GITHUB_WORKSPACE/wasm/work/vectors.json"
+          python "$GITHUB_WORKSPACE/web/tests/make-expected.py" > "$GITHUB_WORKSPACE/wasm/work/expected.json"
+          cd "$GITHUB_WORKSPACE"
+          wasm/emsdk.sh node /src/wasm/test/node-test.mjs /work/build-web/wasm/strangecalc.js /work/vectors.json
+          wasm/emsdk.sh node /src/web/tests/compute-node.mjs /work/build-web/wasm/strangecalc.js /src/web/tests/requests.json \
+            /work/expected.json /src/web/models.json /src/web/tests/invalid-requests.json
+      - name: The page in real Chrome (worker, plot, values, errors, cancel)
+        run: |
+          mkdir -p web/wasm && cp wasm/work/build-web/wasm/strangecalc.* web/wasm/
+          python web/tests/e2e.py --chrome "$(which google-chrome)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strangecalc-wasm
+          path: wasm/work/build-web/wasm/strangecalc.*

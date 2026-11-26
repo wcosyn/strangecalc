@@ -1,0 +1,76 @@
+{
+ "VR-2014/iso1": [
+  "electro/iso.1/CLAS_LT'_E=5.499-kaonHighE",
+  "electro/iso.1/CLAS_U-LT-TT_E=5.499-kaonHighE",
+  "electro/iso.1/Cornell_unseparated_1974-kaonHighE",
+  "electro/iso.1/Cornell_unseparated_1977-kaonHighE"
+ ],
+ "VR-2014/iso10": [
+  "electro/iso.10/DESY_neutron-U_TT_LT",
+  "electro/iso.8/DESY_proton-U_TT_LT",
+  "electro/iso.8/DESY_separated_Q2=0.35_W=2.10",
+  "electro/iso.8/DESY_separated_Q2=0.70_W=2.19",
+  "electro/iso.8/HERMES-diff_U",
+  "electro/iso.8/JLab-a_lu",
+  "electro/iso.8/JLab_Fpi-1",
+  "electro/iso.8/JLab_Fpi-2",
+  "electro/iso.8/JLab_pi-CT_separated",
+  "electro/iso.8/JLab_pi-CT_unseparated",
+  "electro/iso.8/SAID_electro-CEA_1973-diff_LT",
+  "electro/iso.8/SAID_electro-CEA_1973-diff_TT-LT",
+  "electro/iso.8/SAID_electro-Cornell_1974-diff_U-TT-LT",
+  "electro/iso.8/SAID_electro-Cornell_1976-diff_L-T"
+ ],
+ "VR-2014/iso8": [
+  "electro/iso.10/DESY_neutron-U_TT_LT",
+  "electro/iso.8/DESY_proton-U_TT_LT",
+  "electro/iso.8/DESY_separated_Q2=0.35_W=2.10",
+  "electro/iso.8/DESY_separated_Q2=0.70_W=2.19",
+  "electro/iso.8/HERMES-diff_U",
+  "electro/iso.8/JLab-a_lu",
+  "electro/iso.8/JLab_Fpi-1",
+  "electro/iso.8/JLab_Fpi-2",
+  "electro/iso.8/JLab_pi-CT_separated",
+  "electro/iso.8/JLab_pi-CT_unseparated",
+  "electro/iso.8/SAID_electro-CEA_1973-diff_LT",
+  "electro/iso.8/SAID_electro-CEA_1973-diff_TT-LT",
+  "electro/iso.8/SAID_electro-Cornell_1974-diff_U-TT-LT",
+  "electro/iso.8/SAID_electro-Cornell_1976-diff_L-T"
+ ],
+ "regge-2007/iso1": [
+  "electro/iso.1/cea_72"
+ ],
+ "regge-2007/iso2": [
+  "electro/iso.2/cea_72"
+ ],
+ "regge-2007/iso3": [
+  "photo/iso.3/diff.clas.03"
+ ],
+ "regge-2011/iso1": [
+  "electro/iso.1/cea_72"
+ ],
+ "rpr-2007-background/iso1": [
+  "electro/iso.1/cea_72"
+ ],
+ "rpr-2007-background/iso2": [
+  "electro/iso.2/cea_72"
+ ],
+ "rpr-2007-background/iso3": [
+  "photo/iso.3/diff.clas.03"
+ ],
+ "rpr-2007/iso1": [
+  "electro/iso.1/cea_72"
+ ],
+ "rpr-2007/iso2": [
+  "electro/iso.2/cea_72"
+ ],
+ "rpr-2007/iso3": [
+  "photo/iso.3/diff.clas.03"
+ ],
+ "rpr-2011-background/iso1": [
+  "electro/iso.1/cea_72"
+ ],
+ "rpr-2011/iso1": [
+  "electro/iso.1/cea_72"
+ ]
+}
