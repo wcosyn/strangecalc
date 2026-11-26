@@ -61,7 +61,7 @@ See [reference/](reference/README.md).
       calculator turned out to need ROOT only for strings, a tokenizer and (unused) file serialization;
       `strangecalc-wrapper/compat/` holds the small stand-ins and the sources carry ~35 lines of guards
 - [x] **Fully static executables:** `-DSTRANGECALC_STATIC=ON` (~4 MB each)
-- [x] **Tests in CTest:** 123 tests: the 107 reference cases compared against the original 2014 binary, and 16
+- [x] **Tests in CTest:** 124 tests: the 107 reference cases compared against the original 2014 binary, and 17
       library tests (ported from the old shell scripts) compared against the original library. All pass with
       ROOT, without ROOT, static, and through the container
 - [x] **GitHub Actions:** ROOT 6.32 and 6.38, ROOT-free dynamic, static, FMA (x86-64-v3) and arm64, and the Docker image

@@ -24,7 +24,7 @@ adapter) and the WebAssembly module (`wasm/src/sc_wasm.cpp`, three C functions: 
 `sc_model_free`). No printed tables are parsed. Units are MeV and MeV^2; JavaScript converts, like Python does.
 `wasm/test/node-test.mjs` checks 210 cases (all 15 model channels, 9 photo observables each, and electroproduction with
 epsilon and with beam energy; 2,280 values) against the native Python module at relative 1e-12, and that a library `exit()`
-reaches JavaScript as an `ExitStatus` that leaves other instances usable.
+reaches JavaScript as an `ExitStatus` that leaves other instances usable, and that an error the library prints only on stdout is visible to the caller.
 
 ## Results
 
