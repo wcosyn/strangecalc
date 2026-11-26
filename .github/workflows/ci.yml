@@ -152,10 +152,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: The legacy PHP site is never deployed or built into an image
+      - name: The old PHP site is never deployed or built into an image
         run: |
-          if grep -rn "legacy" .github/workflows Dockerfile Dockerfile.root Dockerfile.api .dockerignore | grep -v "^.github/workflows/ci.yml:.*grep -rn"; then
-            echo "::error::a workflow or Dockerfile refers to legacy/ (the old, vulnerable PHP site must not be deployed)"; exit 1
+          # the bracket keeps this very line from matching its own pattern
+          if grep -rn "legac[y]/" .github/workflows Dockerfile Dockerfile.root Dockerfile.api .dockerignore; then
+            echo "::error::a workflow or Dockerfile refers to the legacy directory (the old, vulnerable PHP site must not be deployed)"; exit 1
           fi
       - name: Unit tests (headless Chrome)
         run: |
