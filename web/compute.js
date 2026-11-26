@@ -137,7 +137,22 @@
     return { columns: p.columns, rows };
   }
 
-  const api = { validate, plan, run, axis, MAX_POINTS, MAX_OBSERVABLES, CHUNK };
+  // The message to show when the library ended the instance with exit(): it prints its reason on stderr ("ERROR: <reason>", or e.g.
+  // "Error in calculate_electro_observable(): Observable of type 'totcs' not implemented!") or, for some errors, on stdout
+  // ("No info about EM form factor for X was found!"). Prefer a tagged ERROR line, then the last stderr lines, then stdout lines that
+  // look like an error, then the exception's own text.
+  function libraryError(e, stderr, stdout) {
+    const clean = (a) => (a || []).map((l) => l.trim()).filter((l) => l && !/^(INFO|WARNING) in /.test(l) && !/^(=+>|#+)/.test(l));
+    const err = clean(stderr), out = clean(stdout);
+    const tagged = err.filter((l) => /ERROR:/.test(l));
+    if (tagged.length) return tagged[tagged.length - 1].replace(/^.*ERROR:\s*/, "").trim();
+    if (err.length) return err.slice(-2).join(" ");
+    const said = out.filter((l) => /error|no info|not found|could not|not implemented|does not exist|unknown|invalid|was found/i.test(l));
+    if (said.length) return said.slice(-2).join(" ");
+    return (e && e.message) || String(e);
+  }
+
+  const api = { libraryError, validate, plan, run, axis, MAX_POINTS, MAX_OBSERVABLES, CHUNK };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.StrangeCalcCompute = api;
 })(typeof self !== "undefined" ? self : globalThis);

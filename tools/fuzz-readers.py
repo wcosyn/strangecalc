@@ -127,7 +127,10 @@ def classify(p):
         # the library's own refusals reach Python as RuntimeError/ValueError ("no data points read from ...")
         return "rejected cleanly" if re.match(r"(RuntimeError|ValueError|UnicodeDecodeError)\b", last) else "python exception"
     if p.returncode == 0: return "accepted"
-    if p.returncode == 1 and re.search(r"ERROR|Error in|Could not|not implemented|does not exist", err): return "rejected cleanly"
+    if p.returncode == 1:
+        said = [l for l in err.splitlines() if l.strip() and not l.startswith(("INFO in", "WARNING in"))]
+        # the library reports some errors on stdout; the capture in stdout_capture.h replays them to stderr, so a bare exit(1) is a finding
+        return "rejected cleanly" if said else "silent exit"
     return f"other exit status {p.returncode}"
 
 def site(err):

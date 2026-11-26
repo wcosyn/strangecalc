@@ -14,13 +14,13 @@ physics library, a CLI, a Python package, a FastAPI service and a static web cal
 
 ```bash
 # ROOT-free (the calculator; this is what Python, wheels, WebAssembly and the container use)
-cmake -S . -B build -DSTRANGECALC_WITH_ROOT=OFF && cmake --build build -j && ctest --test-dir build -j   # 123 tests
+cmake -S . -B build -DSTRANGECALC_WITH_ROOT=OFF && cmake --build build -j && ctest --test-dir build -j   # 124 tests
 # with ROOT (fitting, TDataset, ...): source /opt/root/bin/thisroot.sh; cmake -S . -B build-root -DCMAKE_PREFIX_PATH=/opt/root
 # Python: python/tests (pytest; replays the 107 reference cases); API: api/tests; web logic: web/tests (see web/README.md)
 # WebAssembly: wasm/README.md (Docker image emscripten/emsdk:7.0.1 through wasm/emsdk.sh)
 ```
 
-Every change must keep **both** the ROOT-free and the ROOT builds at 123/123 tests. CI (`.github/workflows/`) runs both plus
+Every change must keep **both** the ROOT-free and the ROOT builds at 124/123 tests. CI (`.github/workflows/`) runs both plus
 Python, wheels (Linux, macOS, Windows), API, web and WebAssembly jobs; if CI cannot run, say what was only verified locally.
 
 ## Ground truth
@@ -60,6 +60,9 @@ Python, wheels (Linux, macOS, Windows), API, web and WebAssembly jobs; if CI can
   blank line must not add a record.
 - WebAssembly floating point is strict IEEE with musl's libm: expect about 1e-12 relative differences from native in observables
   with cancellations; the physics reference tolerance is 1e-3.
+- The library prints some errors on **stdout** before `exit(1)`. While a model loads, stdout is captured (`strangecalc-wrapper/src/stdout_capture.h`, used by
+  `TStrangeModel::SetStrangeModel` and the core) and replayed to stderr on `exit()`, never discarded; in WebAssembly the worker collects stdout
+  and `libraryError` (`web/compute.js`) picks the message. A bare `exit(1)` without a message is a bug.
 - The file readers are fuzzed (`tools/fuzz-readers.py`, ideally with the sanitizer build): a truncated or damaged data or model file must give
   an `ERROR:` message, never a hang or a crash. Loops that read "until a terminator" need an end-of-file exit (`checked_io.h` guards the
   wrapped `fscanf`/`fgets` calls; C++ stream loops need their own), and every write into `datapoints[]` goes through `SC_DP()`.

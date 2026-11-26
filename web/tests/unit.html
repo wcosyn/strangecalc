@@ -1,6 +1,7 @@
 <!DOCTYPE html><meta charset="utf-8"><title>unit tests</title>
 <body><pre id="out"></pre>
 <script src="../calc.js"></script>
+<script src="../compute.js"></script>
 <script>
 const SC = window.StrangeCalc, results = [];
 function test(name, fn) { try { fn(); results.push("PASS " + name); } catch (e) { results.push("FAIL " + name + ": " + e.message); } }
@@ -147,6 +148,13 @@ test("error messages", () => {
   eq(SC.errorMessage(429, null).includes("Too many"), true);
   eq(SC.errorMessage(422, { detail: "unknown model 'x'" }), "unknown model 'x'");
   eq(SC.errorMessage(422, { detail: [{ loc: ["body", "energy", "value"], msg: "bad" }] }), "energy.value: bad");
+});
+test("library errors: stderr ERROR line, stdout message, fallbacks", () => {
+  const L = window.StrangeCalcCompute;
+  eq(L.libraryError(new Error("exit"), ["INFO in x: y", "ERROR: unexpected end of file"], []), "unexpected end of file");
+  eq(L.libraryError(new Error("exit"), [], ["Storing EM formfactors...", "No info about EM form factor for X was found!"]), "No info about EM form factor for X was found!");
+  eq(L.libraryError(new Error("exit status 1"), ["INFO in a: b"], ["chatter"]), "exit status 1");
+  eq(L.libraryError(new Error("e"), ["Error in calculate_electro_observable(): Observable of type 'totcs' not implemented!"], []).includes("not implemented"), true);
 });
 document.getElementById("out").textContent = results.join("\n") + "\nSUMMARY " + results.filter((r) => r.startsWith("FAIL")).length + " failed of " + results.length;
 </script>

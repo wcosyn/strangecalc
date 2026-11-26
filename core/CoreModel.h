@@ -10,52 +10,16 @@
 #include <string>
 #include <vector>
 
-#include <fcntl.h>
-#ifdef _WIN32
-#include <io.h>
-#define SC_DUP _dup
-#define SC_DUP2 _dup2
-#define SC_CLOSE _close
-#define SC_OPEN _open
-#define SC_NULL_DEVICE "NUL"
-#define SC_STDOUT_FILENO 1
-#else
-#include <unistd.h>
-#define SC_DUP dup
-#define SC_DUP2 dup2
-#define SC_CLOSE close
-#define SC_OPEN open
-#define SC_NULL_DEVICE "/dev/null"
-#define SC_STDOUT_FILENO STDOUT_FILENO
-#endif
-
 #include <TCalcInfo.h>
 #include <TKinematics.h>
 #include <TStrangeModel.h>
+#include <stdout_capture.h>
 
 namespace strangecalc {
 
-// Send the C-level stdout (printf) to the null device for the lifetime of the object (the library prints INFO lines even
-// in silent mode). In WebAssembly stdout is a JavaScript callback that the caller controls, so nothing is redirected.
-class StdoutSilencer {
-public:
-#ifdef __EMSCRIPTEN__
-  StdoutSilencer() {}
-#else
-  StdoutSilencer() {
-    std::fflush(stdout);
-    saved_ = SC_DUP(SC_STDOUT_FILENO);
-    int null = SC_OPEN(SC_NULL_DEVICE, O_WRONLY);
-    if (null >= 0) { SC_DUP2(null, SC_STDOUT_FILENO); SC_CLOSE(null); }
-  }
-  ~StdoutSilencer() {
-    std::fflush(stdout);
-    if (saved_ >= 0) { SC_DUP2(saved_, SC_STDOUT_FILENO); SC_CLOSE(saved_); }
-  }
-private:
-  int saved_ = -1;
-#endif
-};
+// The shared core silences the library's stdout while it initialises a model and calculates. See stdout_capture.h: what the library
+// prints is captured, not discarded, and replayed to stderr if the process exits (the library's error_exit) while silenced.
+using StdoutSilencer = StdoutCapture;
 
 class CoreModel {
 public:
