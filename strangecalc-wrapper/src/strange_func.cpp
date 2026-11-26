@@ -179,6 +179,11 @@ int import_baseclass_particles(Class particles[], Observable* observ,
 
       i = findclassindex(classlabel[0]);
 
+      /* There is room for PARTICLEMAX particles in a class: check BEFORE storing the next one (a truncated or damaged file used to
+       * write one entry past the array) */
+      if(particles[i].particount >= PARTICLEMAX)
+	error_exit("More particles in a class than allowed by PARTICLEMAX\n");
+
 
       /* Scan the nickname and G,H,I;X,Y,Z,X2,Y2,Z2 values, and store them in the 
        * particles[i].partic[j] structure corresp. to partic. j in class i */
@@ -1531,6 +1536,11 @@ int findclassindex(char classlabel)
       i = classlabel - 97 + 3; 
     }
   
+  /* The label comes from a model file: every caller subscripts particles[] with the result, so an unknown or damaged label must
+   * not give an arbitrary index. */
+  if(i < 0 || i >= CLASSMAX)
+    error_exit("Unknown class label in a model file (not one of the diagram classes).\n");
+
   return i;
 }
 

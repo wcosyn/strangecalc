@@ -91,6 +91,11 @@ FormFactor* specify_ff(string ff_specification, CC cc_type, int gic)
   token = strtok (NULL," \t"); // next tokenization  
   while ( token != NULL)
     {
+      if( parameter_nr >= 15 )
+	{
+	  cerr << "ERROR in specify_ff(..): more than 15 form factor parameters in the formfactors file.\n";
+	  exit(1);
+	}
       parameters[parameter_nr++] = atof(token); // store the parameter
       token = strtok (NULL," \t"); // next tokenization
     }
@@ -99,12 +104,26 @@ FormFactor* specify_ff(string ff_specification, CC cc_type, int gic)
   /* Choose the correct form factor parameterization
    * *********************************************** */
   ffCalculator ff_parametrization;
+  /* The parametrization code and the current-conservation type come from a model file: they index the tables below */
+  if( parametrization_type < 1 || parametrization_type > NrOfParametrizations || cc_type < 0 || cc_type >= NrOfCC )
+    {
+      cerr << "ERROR in specify_ff(..): unknown form factor parametrization " << parametrization_type
+	   << " (valid: 1 to " << NrOfParametrizations << ").\n";
+      exit(1);
+    }
   /* The parametrizations are stored in a 2dim. array defined in 
    * 'FormFactorParametrization.h' */
     if(gic==0) 
       ff_parametrization = ff_parametrizations[parametrization_type-1][cc_type];
     else 
       ff_parametrization = gic_ff_parametrizations[parametrization_type-1][cc_type];
+
+  if( ff_parametrization == NULL )
+    {
+      cerr << "ERROR in specify_ff(..): form factor parametrization " << parametrization_type
+	   << " is not implemented for this current type.\n";
+      exit(1);
+    }
 
   // Allocate some dynamic memory and create the correct FormFactor object
   FormFactor* ptr_to_formfactor = new FormFactor(ff_parametrization,
@@ -241,6 +260,14 @@ int em_formfactor_specification(Observable* observ, Class particles[])
 		{
 		  getline( ff_input , ff_specification );
 		  ff_input >> ff_specification;
+
+		  // At end of file the extraction fails and empties the string, so the loop would never end
+		  if( !ff_input )
+		    {
+		      cerr << "ERROR in em_formfactor_specification(..): the formfactor file (" << ff_input_file
+			   << ") ends before the terminator 'X': the file is truncated or malformed.\n";
+		      exit(1);
+		    }
 		}
 	      
 	      // When EOF was reached before info was found -> exit
