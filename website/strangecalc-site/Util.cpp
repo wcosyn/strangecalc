@@ -1,4 +1,6 @@
 #include "Util.h"
+#include <cstdlib>
+#include <iostream>
 
 using std::string;
 
@@ -15,6 +17,14 @@ string Util::getValue(const string& s, string property)
   pos += property.length();
 
   return s.substr(pos, s.find(' ', pos) - pos);
+}
+
+
+//==============================================================================================
+void Util::fail(const string& message)
+{
+  std::cerr << "ERROR: " << message << "\n";
+  std::exit(1);
 }
 
 

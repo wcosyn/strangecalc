@@ -9,6 +9,8 @@ class Util
  public:
   static std::string column(int, std::string);
   static std::string getValue(const std::string&, std::string);
+  // Report an error in the calculator's arguments on stderr ("ERROR: ...") and exit with status 1.
+  [[noreturn]] static void fail(const std::string&);
   
   template<class T>
   static void storeItems(std::string itemString, std::vector<T>& itemList)
