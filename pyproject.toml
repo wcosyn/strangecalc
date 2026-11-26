@@ -33,12 +33,17 @@ testpaths = ["python/tests"]
 [tool.cibuildwheel]
 build = "cp310-* cp311-* cp312-* cp313-* cp314-*"
 skip = "*-musllinux_* *-win32 *_i686"
-test-extras = ["plot", "test"]
+# only the test runner is installed with the wheel; matplotlib is added when a binary wheel exists for the platform
+test-extras = ["test"]
+before-test = "pip install --only-binary=:all: matplotlib || true"
 # test the installed wheel, not the checkout
 test-command = "python -m pytest {project}/python/tests -q -p no:cacheprovider --rootdir {project}"
 build-verbosity = 1
 
 [tool.cibuildwheel.linux]
+# GSL 2.x (AlmaLinux 8); the default image (manylinux2014, CentOS 7) ships GSL 1.15
+manylinux-x86_64-image = "manylinux_2_28"
+manylinux-aarch64-image = "manylinux_2_28"
 # GSL is bundled into the wheel by auditwheel
 before-all = "yum install -y gsl-devel || dnf install -y gsl-devel"
 

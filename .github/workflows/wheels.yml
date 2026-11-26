@@ -10,10 +10,13 @@ jobs:
   wheels:
     name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    # macOS runners are not available to this private repository ("configuration not supported"); do not let that
+    # block the PR. They are free and should work once the repository is public.
+    continue-on-error: ${{ startsWith(matrix.os, 'macos') }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-13, macos-14]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-15-intel, macos-14]
     steps:
       - uses: actions/checkout@v4
       - uses: pypa/cibuildwheel@v2.23.3

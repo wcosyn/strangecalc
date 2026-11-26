@@ -1,4 +1,5 @@
-import matplotlib
+import pytest
+matplotlib = pytest.importorskip("matplotlib")
 matplotlib.use("Agg")
 import numpy as np
 
