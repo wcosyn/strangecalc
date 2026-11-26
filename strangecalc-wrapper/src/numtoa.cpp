@@ -20,6 +20,7 @@
  */
 
 #include "numtoa.h"
+#include <vector>
 
 /*!
  * Generates a unique key from an array of doubles of length 'elements'. 
@@ -29,7 +30,7 @@ void doublestochar(int elements, void * dArray, char* key)
 {
   int keylen=sizeof(double)*elements;
   char* p = (char*)dArray;
-  int nulchars[keylen];
+  std::vector<int> nulchars(keylen);
   int nuls = 0;
   int i;
   for(i=0; i < keylen; ++i)
@@ -65,7 +66,7 @@ void floatstochar(int elements, void * fArray, char* key)
 {
   int keylen = sizeof(float)*elements;
   char* p = (char*)fArray;
-  int nulchars[keylen];
+  std::vector<int> nulchars(keylen);
   int nuls = 0;
   int i;
   for(i=0; i < keylen; ++i)

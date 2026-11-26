@@ -25,6 +25,7 @@
  *
  */
 
+#include <vector>
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -57,8 +58,9 @@ FormFactor* specify_ff(string ff_specification, CC cc_type, int gic)
     parameters[i] = 0.0;
   
   // ff_specification is stored in a C-string ff_spec for tokenization
-  char ff_spec[ff_specification.size()+1];
-  strcpy( ff_spec , ff_specification.c_str() );
+  std::vector<char> ff_spec_buffer(ff_specification.begin(), ff_specification.end());
+  ff_spec_buffer.push_back('\0');
+  char* ff_spec = ff_spec_buffer.data();
   
   /* Tokenize ff_spec:
    * - the first and second token are the name and J^P of the particle

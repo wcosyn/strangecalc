@@ -19,8 +19,20 @@
  *
  */
 
-#ifndef _WIN32
+#ifdef _WIN32
+#include <io.h>
+#define SC_DUP _dup
+#define SC_DUP2 _dup2
+#define SC_CLOSE _close
+#define SC_FILENO _fileno
+#define STRANGECALC_NULL_DEVICE "NUL"
+#else
 #include <unistd.h>
+#define SC_DUP dup
+#define SC_DUP2 dup2
+#define SC_CLOSE close
+#define SC_FILENO fileno
+#define STRANGECALC_NULL_DEVICE "/dev/null"
 #endif
 #include <iostream>
 using std::cout; using std::cerr; using std::endl;
@@ -160,7 +172,7 @@ void TStrangeModel::SetStrangeModel(const char* folder, EInitVerbosity silenceOu
   fpos_t pos;
   int fd;
   std::streambuf *coutBuffer = cout.rdbuf();
-  static std::ofstream devNull( "/dev/null" ); // Will never be closed
+  static std::ofstream devNull( STRANGECALC_NULL_DEVICE ); // Will never be closed
 
   if( silenceOutput==kSilent ) {
     
@@ -168,8 +180,8 @@ void TStrangeModel::SetStrangeModel(const char* folder, EInitVerbosity silenceOu
     cout.flush();
     
     fgetpos(stdout,&pos);
-    fd = dup(fileno(stdout));
-    freopen("/dev/null","w", stdout);
+    fd = SC_DUP(SC_FILENO(stdout));
+    freopen(STRANGECALC_NULL_DEVICE,"w", stdout);
 
     cout.rdbuf( devNull.rdbuf() );
   }
@@ -183,8 +195,8 @@ void TStrangeModel::SetStrangeModel(const char* folder, EInitVerbosity silenceOu
   // Restore C-style and C++-style standard output when needed
   if( silenceOutput==kSilent ) {
 
-    dup2(fd, fileno(stdout));
-    close(fd);
+    SC_DUP2(fd, SC_FILENO(stdout));
+    SC_CLOSE(fd);
     clearerr(stdout);
     fsetpos(stdout,&pos);
 
@@ -1522,7 +1534,7 @@ double TStrangeModel::ChiSquared(const TString& isospins, const TString& dataset
   }
   else {                
     // user given
-    output = fopen( "/dev/null", "a");
+    output = fopen( STRANGECALC_NULL_DEVICE, "a");
     TObjArray *dataList = datasets.Tokenize(";");
     if( dataList->GetEntries() != observ.iso.nr_iso_channels ) {
       cerr << "WARNING in TStrangeModel::ChiSquared(const TString&,const TString&): "
