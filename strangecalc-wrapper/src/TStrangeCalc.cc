@@ -22,6 +22,7 @@
 
 #define TStrangeCalc_cxx
 
+#include "checked_io.h"
 #include "TStrangeCalc.h"
 #include <FormFactorSpecification.h>
 #include <TMatrixElement.h>
@@ -1372,11 +1373,11 @@ int TStrangeCalc::PlotParameterInfo(FILE* ofp, Class particles[])
   while(string[0] != 'c')
     {	
       fprintf(ofp, "%s", string);
-      fgets(string, 200, ifp);
+      SC_FGETS(string, 200, ifp);
     }
     
   fprintf(ofp, "%s", string);
-  fgets(string, 199, ifp);
+  SC_FGETS(string, 199, ifp);
   fprintf(ofp, "%s", string);
   fprintf(ofp, "</varinfo>\n\n");
 

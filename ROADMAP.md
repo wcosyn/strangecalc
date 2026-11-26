@@ -97,7 +97,14 @@ See [reference/](reference/README.md).
       `tools/run-sanitizers.sh` and a `sanitizers` CI job. Not covered: code no test runs (kaon capture, the ROOT layer)
 - [x] Merge the branches to `main` (pull request #1)
 - [ ] Publish the image to `ghcr.io` from CI
-- [ ] Silence or fix the remaining compiler warnings (mostly unchecked `fscanf`/`fgets` results)
+- [x] The 339 unchecked `fscanf`/`fgets` results now go through `checked_io.h` (`SC_FSCANF`, `SC_FGETS`): the return value is
+      compared with the number of conversions in the format, known at compile time, and a short read is reported when
+      `STRANGECALC_IO_REPORT` is set (behaviour unchanged otherwise). **Measuring with it on the shipped data found two data bugs**:
+      the importers size their loop by counting newline characters, so a trailing blank line made `diff.leps.06`,
+      `jlab_e93_018` and the `cxz_clas` sets store their last record a second time (73 -> 72, 10 -> 8, 190 -> 188 and 98 -> 96
+      points). Fixed (the loop stops at the end of the file); only fit data (chi-squared, plots) was affected, no calculated
+      observable. The expected output of `wrapper/test_iso2+3` moves by 0.24 % in the printed chi-squared, recorded as a patch
+      in `strangecalc-wrapper/tests/expected-patches/`. Four warnings remain (one `freopen`, three `-Wformat-overflow`)
 - [ ] Doxygen API docs from the existing `doc/Doxyfile.in` (optional)
 
 ## Phase 2: Python interface, matplotlib plotting, validation notebook

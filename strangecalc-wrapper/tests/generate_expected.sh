@@ -7,6 +7,9 @@
 # image's own g++ 4.7 against its libStrangecalc-10.3, in a bubblewrap sandbox (no root needed).
 #
 #   usage: tests/generate_expected.sh [IMAGE_MOUNT]    (default /run/media/$USER/disk)
+#
+# After regenerating, the patches in expected-patches/ are applied: they record where the 2014 library was wrong and was
+# deliberately fixed (see expected-patches/README.md).
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 IMG=${1:-/run/media/$USER/disk}
@@ -57,4 +60,6 @@ bwrap --ro-bind "$IMG" / --proc /proc --dev /dev --tmpfs /tmp --unshare-net \
   bash /tmp/inner.sh
 # drop empty stderr files and ROOT library-loading noise
 for f in "$OUT"/*.err; do grep -v 'TClassTable::Add' "$f" > "$f.tmp" || true; mv "$f.tmp" "$f"; [ -s "$f" ] || rm -f "$f"; done
+# re-apply the deliberate deviations from the 2014 library
+for p in "$HERE"/expected-patches/*.patch; do (cd "$OUT" && patch -s -p1 < "$p"); done
 ls "$OUT" | wc -l

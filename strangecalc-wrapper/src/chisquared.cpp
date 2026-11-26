@@ -19,6 +19,7 @@
  *
  */
 
+#include "checked_io.h"
 #include "version.h"
 #include <cstdio>
 #include <cstring>
@@ -78,11 +79,11 @@ int get_variable_info(Varinfo varinfo[], Class particles[],
     
   // Dump the header of the varinfo-file.
   char line[BUFFER_SIZE];
-  fgets(line, BUFFER_SIZE, ifp);
-  fgets(line, BUFFER_SIZE, ifp);
+  SC_FGETS(line, BUFFER_SIZE, ifp);
+  SC_FGETS(line, BUFFER_SIZE, ifp);
 
   // Read the class label
-  fscanf(ifp, "%s", classlabel);
+  SC_FSCANF(ifp, "%s", classlabel);
 
   /* Scroll the varinfo file until all info is stored */
   while(strcmp(classlabel, "cutoff"))
@@ -92,7 +93,7 @@ int get_variable_info(Varinfo varinfo[], Class particles[],
       match = 0;
 	
       // read nickname
-      fscanf(ifp, "%3s", tmpnickname);
+      SC_FSCANF(ifp, "%3s", tmpnickname);
       
       // When particles of this class are present in coupl.iso.*, proceed
       if(particles[i].particount != 0)
@@ -107,7 +108,7 @@ int get_variable_info(Varinfo varinfo[], Class particles[],
 		  
 		for(k = 0; k < nr_par; k++)
 		  {
-		    fscanf(ifp, "%s", ans);
+		    SC_FSCANF(ifp, "%s", ans);
 		    // fixed parameter
 		    if(!strcmp(ans, "x"))
 		      varinfo[i].partic[j][k].var = 0;
@@ -125,7 +126,7 @@ int get_variable_info(Varinfo varinfo[], Class particles[],
 			varinfo[i].partic[j][k].var = 1;
 			varinfo[i].partic[j][k].bound = 1;
 
-			fscanf(ifp, "%lf%lf", 
+			SC_FSCANF(ifp, "%lf%lf", 
 			       &varinfo[i].partic[j][k].low,
 			       &varinfo[i].partic[j][k].up);
 		      }
@@ -151,7 +152,7 @@ int get_variable_info(Varinfo varinfo[], Class particles[],
       else
 	error_exit("No matching \"coupl.iso.#\" and \"varinfo\" files!\n");
 
-      fscanf(ifp, "%s", classlabel);
+      SC_FSCANF(ifp, "%s", classlabel);
     }
 
   /* 
@@ -166,10 +167,10 @@ int get_variable_info(Varinfo varinfo[], Class particles[],
 
       // dump "cutoff" (only second time)
       if(k != 0)
-	fscanf(ifp, "%s", dump);
+	SC_FSCANF(ifp, "%s", dump);
       
       // dump "born:" or "res:"
-      fscanf(ifp, "%s%s", dump, ans);
+      SC_FSCANF(ifp, "%s%s", dump, ans);
   	  
 
       // fixed parameter
@@ -187,7 +188,7 @@ int get_variable_info(Varinfo varinfo[], Class particles[],
 	  varinfo[i].partic[0][k].var = 1;
 	  varinfo[i].partic[0][k].bound = 1;
 
-	  fscanf(ifp, "%lf%lf", 
+	  SC_FSCANF(ifp, "%lf%lf", 
 		 &varinfo[i].partic[0][k].low,
 		 &varinfo[i].partic[0][k].up);
 	  

@@ -21,6 +21,7 @@
  *
  */
 
+#include "checked_io.h"
 #include "version.h"
 #include <cstdio>
 #include <cstring>
@@ -159,7 +160,7 @@ int import_baseclass_particles(Class particles[], Observable* observ,
   /* Dump the header of the coupl.iso.*-file (7 column titles and 7 lines) */
   
   for(i=0; i<16; i++)
-    fscanf(ifp, "%s", dump);
+    SC_FSCANF(ifp, "%s", dump);
 
   
 
@@ -167,7 +168,7 @@ int import_baseclass_particles(Class particles[], Observable* observ,
    * Store the coupling constants 
    *-----------------------------*/
   
-  fscanf(ifp, "%s", classlabel);
+  SC_FSCANF(ifp, "%s", classlabel);
 
   while(strcmp(classlabel, "cutoff"))
     {
@@ -181,14 +182,14 @@ int import_baseclass_particles(Class particles[], Observable* observ,
       /* Scan the nickname and G,H,I;X,Y,Z,X2,Y2,Z2 values, and store them in the 
        * particles[i].partic[j] structure corresp. to partic. j in class i */
 
-      fscanf(ifp, "%s", particles[i].partic[particles[i].particount].nickname);
+      SC_FSCANF(ifp, "%s", particles[i].partic[particles[i].particount].nickname);
 
-      fscanf(ifp, "%le", &particles[i].partic[particles[i].particount].G);
-      fscanf(ifp, "%le", &particles[i].partic[particles[i].particount].H);
-      fscanf(ifp, "%le", &particles[i].partic[particles[i].particount].I);
-      fscanf(ifp, "%le", &particles[i].partic[particles[i].particount].X);
-      fscanf(ifp, "%le", &particles[i].partic[particles[i].particount].Y);
-      fscanf(ifp, "%le", &particles[i].partic[particles[i].particount].Z);
+      SC_FSCANF(ifp, "%le", &particles[i].partic[particles[i].particount].G);
+      SC_FSCANF(ifp, "%le", &particles[i].partic[particles[i].particount].H);
+      SC_FSCANF(ifp, "%le", &particles[i].partic[particles[i].particount].I);
+      SC_FSCANF(ifp, "%le", &particles[i].partic[particles[i].particount].X);
+      SC_FSCANF(ifp, "%le", &particles[i].partic[particles[i].particount].Y);
+      SC_FSCANF(ifp, "%le", &particles[i].partic[particles[i].particount].Z);
 
 
       /* Specify wether gauge-invariant couplings are used or not*/
@@ -207,7 +208,7 @@ int import_baseclass_particles(Class particles[], Observable* observ,
 	error_exit("More particles in a class than allowed by PARTICLEMAX\n");
       
       
-      fscanf(ifp, "%s", classlabel);
+      SC_FSCANF(ifp, "%s", classlabel);
       
     }
 
@@ -223,8 +224,8 @@ int import_baseclass_particles(Class particles[], Observable* observ,
  
   if(!strcmp(classlabel, "cutoff"))
     {
-      fscanf(ifp, "%s%lf", dump, &observ->ffac.born_cutoff);
-      fscanf(ifp, "%s%s%lf", dump, dump, &observ->ffac.res_cutoff);
+      SC_FSCANF(ifp, "%s%lf", dump, &observ->ffac.born_cutoff);
+      SC_FSCANF(ifp, "%s%s%lf", dump, dump, &observ->ffac.res_cutoff);
     }
   else
     {
@@ -270,7 +271,7 @@ int import_baseclass_particles(Class particles[], Observable* observ,
 			 "constant (0)",
 			 "rotating (1)",
 			 "non-degenerate (2)");
-		  fscanf(ifp2,"%3s",phases);
+		  SC_FSCANF(ifp2,"%3s",phases);
 		  fprintf(ofp,"%s\n",phases);
 		  
 		  Nphases = (phases[1] == ',' ? 2 : 1);
@@ -305,7 +306,7 @@ int import_baseclass_particles(Class particles[], Observable* observ,
 	    {
 	      printf("\n%s exchange in u-channel born term: constant (0) or rotating (1) phase? ",
 		     particles[2].partic[i].nickname);
-	      fscanf(ifp2,"%hd",&particles[2].partic[i].regge_phase);
+	      SC_FSCANF(ifp2,"%hd",&particles[2].partic[i].regge_phase);
 	      fprintf(ofp,"%d\n",particles[2].partic[i].regge_phase);
 	    }
 	  // Loop over all U-channel extended born terms
@@ -313,7 +314,7 @@ int import_baseclass_particles(Class particles[], Observable* observ,
 	    {
 	      printf("\n%s exchange in u-channel extended born term: constant (0) or rotating (1) phase? ",
 		     particles[3].partic[i].nickname);
-	      fscanf(ifp2,"%hd",&particles[3].partic[i].regge_phase);
+	      SC_FSCANF(ifp2,"%hd",&particles[3].partic[i].regge_phase);
 	      fprintf(ofp,"%d\n",particles[3].partic[i].regge_phase);
 	    }
 	}
@@ -636,11 +637,11 @@ int import_particle_properties(Class particles[], Observable* observ)
   /* Dump the file header (6 column titles, 6 lines) */
   
   for(i=0; i<14; i++)
-    fscanf(ifp, "%s", dump);
+    SC_FSCANF(ifp, "%s", dump);
   
 
 
-  fscanf(ifp, "%s", classlabel);
+  SC_FSCANF(ifp, "%s", classlabel);
 
   while(strcmp(classlabel, "X")) /* EOF character */
     {
@@ -650,7 +651,7 @@ int import_particle_properties(Class particles[], Observable* observ)
      
       match = 0;
 	
-      fscanf(ifp, "%s", tmpnickname);
+      SC_FSCANF(ifp, "%s", tmpnickname);
 
       
       if(particles[i].particount != 0) 
@@ -666,13 +667,13 @@ int import_particle_properties(Class particles[], Observable* observ)
 
 	    if(!strcmp(particles[i].partic[rol].nickname,tmpnickname)) 
 	      {
-		fscanf(ifp, "%s", dump);
-		fscanf(ifp, "%s", dump);
-		fscanf(ifp, "%lf", 
+		SC_FSCANF(ifp, "%s", dump);
+		SC_FSCANF(ifp, "%s", dump);
+		SC_FSCANF(ifp, "%lf", 
 		       &particles[i].partic[rol].mass);
-		fscanf(ifp, "%lf", 
+		SC_FSCANF(ifp, "%lf", 
 		       &particles[i].partic[rol].width);
-		fscanf(ifp, "%lf",
+		SC_FSCANF(ifp, "%lf",
 		       &particles[i].partic[rol].E);
 		match = 1;
 	   
@@ -688,13 +689,13 @@ int import_particle_properties(Class particles[], Observable* observ)
 	       * its mass and width (necessary for conversions, normalizations)
 	       */
 	      
-	      fscanf(ifp, "%s", dump);
-	      fscanf(ifp, "%s", dump);
-	      fscanf(ifp, "%lf", 
+	      SC_FSCANF(ifp, "%s", dump);
+	      SC_FSCANF(ifp, "%s", dump);
+	      SC_FSCANF(ifp, "%lf", 
 		     &particles[i].partic[0].mass);
-	      fscanf(ifp, "%lf", 
+	      SC_FSCANF(ifp, "%lf", 
 		     &particles[i].partic[0].width);
-	      fscanf(ifp, "%lf",
+	      SC_FSCANF(ifp, "%lf",
 		     &particles[i].partic[0].E);
 	      match = 1;
 	    }
@@ -705,11 +706,11 @@ int import_particle_properties(Class particles[], Observable* observ)
 	{
 	  /* Not in coupl.iso, no Born term: skip */
 	  for(k=0; k<5; k++)
-	    fscanf(ifp, "%s", dump);
+	    SC_FSCANF(ifp, "%s", dump);
 	}
 
 
-      fscanf(ifp, "%s", classlabel);
+      SC_FSCANF(ifp, "%s", classlabel);
     }
 
   // Finally set the spin of all particles
@@ -783,7 +784,7 @@ int magnetic_transition_ratio(Class particles[], Observable* observ)
 
   /* dump the header of the phohelamp.in-file (6 column titles, 6 lines) */
   for(i=0; i<12; i++)
-    fscanf(ifp, "%s", dump);
+    SC_FSCANF(ifp, "%s", dump);
 
   /* store this starting position */
   fgetpos( ifp, &startposition );
@@ -819,16 +820,16 @@ int magnetic_transition_ratio(Class particles[], Observable* observ)
 
 	/* Read nicknames untill we find the relevant one */
 	match = 0;
-	fscanf(ifp, "%s", dump);
+	SC_FSCANF(ifp, "%s", dump);
       
 	while( strcmp( dump, "X" ) && !match ) {
-	  fscanf(ifp, "%s%lf%lf%lf%lf", 
+	  SC_FSCANF(ifp, "%s%lf%lf%lf%lf", 
 		 tmpnickname, &a_n_1, &a_p_1, &a_n_3, &a_p_3);
 	  
 	  if(!strcmp(particles[diagram].partic[particle].nickname, tmpnickname))
 	    match=1;
 	  else
-	    fscanf(ifp, "%s", dump);
+	    SC_FSCANF(ifp, "%s", dump);
 	}
          
 	/* Calculate the correct conversion coefficient.
