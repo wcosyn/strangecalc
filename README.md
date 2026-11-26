@@ -74,8 +74,8 @@ The Python layer checks arguments itself because the C++ code answers errors wit
 |---|---|---|
 | `strangecalc-wrapper/` | The physics library `libStrangecalc` (v10.3), the CLI tools `strangecalc` and `strangeweb`, model parameter sets (`share/models`), the experimental database (`share/data`) and the test suite | `ssftrac.ugent.be/anonymous/svn/strangecalc/strangecalc-wrapper/trunk` @ r2721 (2014-10-07, last commit by tvrancx) |
 | `strangecalc-viewer/` | A ROOT GUI viewer, `strangeViewer` (not used by the website) | `.../strangecalc/strangecalc-viewer/trunk` @ r2721 |
-| `website/strangecalc-site/` | The old web front-end (HTML/JS/PHP, **do not expose**) plus the small C++ CLI `strangeCalculator` that the PHP called | `ssftrac.ugent.be/svn/tvrancx/research/strangecalc-site` @ r434 (2014-10-21) |
-| `legacy-deploy/` | A snapshot of what was actually deployed on the server: `/var/www/calc`, the Apache vhost, the doc-generation scripts from `/opt/strangecalc`, and `strangecalc-config` / `strangecalc-env.sh` | Disk image of the server (Debian 7) |
+| `website/strangecalc-site/` | The small C++ CLI `strangeCalculator` that the old PHP called (its HTML/JS/PHP front-end is in `legacy/old-site/`, **do not expose**) | `ssftrac.ugent.be/svn/tvrancx/research/strangecalc-site` @ r434 (2014-10-21) |
+| `legacy/legacy-deploy/` | A snapshot of what was actually deployed on the server: `/var/www/calc`, the Apache vhost, the doc-generation scripts from `/opt/strangecalc`, and `strangecalc-config` / `strangecalc-env.sh` | Disk image of the server (Debian 7) |
 
 The svn working copies came from `/usr/src/{wrapper,viewer}-source-dir` and `/usr/src/strangecalc-site` on the
 server disk image (`rprmodel.squashfs`). **Only the svn-versioned files were copied.** Build products, generated
