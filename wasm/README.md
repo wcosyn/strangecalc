@@ -7,8 +7,7 @@ Answer after a time-boxed spike: **yes, and it is easy.** Nothing here is produc
 
 All inside the official `emscripten/emsdk` image (emcc 7.0.1, Node 24):
 
-    mkdir -p wasm/work
-    D="docker run --rm -u $(id -u):$(id -g) -v $PWD:/src -v $PWD/wasm/work:/work -e HOME=/tmp emscripten/emsdk"
+    D=wasm/emsdk.sh                      # runs a command in the pinned emscripten/emsdk:7.0.1 container
     $D bash /src/wasm/build-gsl.sh       # GSL 2.8 as a static wasm library (about 1 minute, no patches)
     $D bash /src/wasm/build-cli.sh       # strangeCalculator for Node (NODERAWFS)
     $D bash /src/wasm/run-reference.sh   # all 107 reference cases against the 2014 binary's output

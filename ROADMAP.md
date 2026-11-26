@@ -14,7 +14,7 @@ Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-26.
 | 1. Modern build, tests, CI, container | **done**, except publishing the image |
 | 2. Python interface, matplotlib plotting, validation notebook | **in progress**: module, data readers, plotting and a first notebook are merged; wheels, thread-safety and more notebook figures are open |
 | 3. Safe web calculator | planned |
-| 4. WebAssembly, no backend (optional) | spike done: works, 107/107 reference cases; see below |
+| 4. WebAssembly, no backend (optional) | **done** (pending the PR series #3 to #7): the page calculates in the browser |
 | 5. Opening it up (license, DOI, packages) | planned; see also the repository layout section |
 
 Code state: phases 0 and 1 and the first part of phase 2 are on `main` (merged from the stacked branches
@@ -208,7 +208,10 @@ library `exit()` ends only that instance, so one instance per request in a web w
 - [x] Drive the same front-end from the worker (`web/compute.js` is a port of the API's grid and unit logic; the page
       uses WebAssembly when `wasm/strangecalc.wasm` is published and the API otherwise). Checked against the API's results
       (`web/tests/compute-node.mjs`) and in real Chrome (`web/tests/e2e.py`)
-- [ ] CI: build in the emsdk container, compare against the reference cases (Node) plus a browser smoke test, publish
+- [x] CI (`wasm` job in `ci.yml`): builds GSL and the module in the pinned emsdk container, replays the 107 reference cases
+      under Node, checks the module against native Python (210 cases) and the page logic against the API (12 requests),
+      runs the page in real Chrome, and checks that the generated files (data-file list, model catalogue) are current.
+      `pages.yml` builds the module and publishes `web/` with it to GitHub Pages; the API URL is now optional
 
 Estimate for the rest: 2 to 4 days. A cheaper alternative, **precomputed grids** served as static JSON with interpolation
 in the browser, is easy to host but limits which kinematics users can ask for, so it is less attractive.
