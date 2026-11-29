@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Write web/models.json: the model catalogue of the page in WebAssembly mode, identical to what the API's GET /models returns
 (models and isospin channels with a parameter set, the observables of each reaction, the limits). Needs the strangecalc package.
 

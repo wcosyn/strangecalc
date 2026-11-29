@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Truncated or emptied data files must give a clean error: never a hang, a crash or a runaway read.
 
 Found by tools/fuzz-readers.py. Many importers read "until the terminator" or "until the keyword"; on a file that lacks it the read

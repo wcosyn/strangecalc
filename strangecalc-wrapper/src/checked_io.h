@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // fscanf and fgets that notice short reads.
 //
 // The legacy readers of model and data files call fscanf/fgets and ignore the result, so a truncated or malformed file silently

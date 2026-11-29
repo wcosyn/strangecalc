@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Replay every reference case (output of the original 2014 binary) through the Python module."""
 import math
 

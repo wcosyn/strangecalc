@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 # WebAssembly module strangecalc.js/.wasm/.data (configure with emcmake; see wasm/README.md).
 # STRANGECALC_WASM_SHARE is a directory that is packed into the virtual file system as /share (models and the data files
 # listed in wasm/data-files.txt; wasm/build-web.sh prepares it).

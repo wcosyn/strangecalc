@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 """The array API against the original command-line engine and its error handling."""
 import numpy as np
 import pytest

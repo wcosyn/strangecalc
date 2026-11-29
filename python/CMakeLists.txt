@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Python extension module strangecalc._core (needs the ROOT-free build)
 if(STRANGECALC_WITH_ROOT)
   message(FATAL_ERROR "The Python module needs -DSTRANGECALC_WITH_ROOT=OFF")

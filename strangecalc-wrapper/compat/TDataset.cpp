@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 #include "TDataset.h"
 #include "strangecalc_path.h"
 

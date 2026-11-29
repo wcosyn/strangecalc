@@ -1,6 +1,5 @@
-# DRAFT. The author list and the licence still have to be confirmed with the authors (ROADMAP.md, phase 5); the licence is
-# deliberately not stated here yet. The papers are given by journal reference in the message because their titles are not
-# recorded in this repository.
+# DRAFT. The licence (GPL-2.0-or-later) was confirmed by the authors on 2026-11-29; the author list below still has to be
+# confirmed with them (ROADMAP.md, phase 5). The model papers are listed under `references`.
 cff-version: 1.2.0
 title: "strangecalc: the Ghent RPR and VR models for kaon and pion photo- and electroproduction"
 message: >-
@@ -9,7 +8,9 @@ message: >-
   RPR-2007: Phys. Rev. C 73, 045207 (2006), arXiv:nucl-th/0510056, and Phys. Rev. C 75, 045204 (2007), arXiv:nucl-th/0612085.
   VR-2014: Phys. Rev. C 89, 025203 (2014), arXiv:1310.7715, and Phys. Rev. C 89, 065202 (2014), arXiv:1404.4156.
   Asymmetry and amplitude conventions: Phys. Rev. C 87, 055205 (2013), arXiv:1303.2936.
+  The experimental data in share/data come from many collaborations; please also cite the original measurements (DATA_SOURCES.md).
 type: software
+license: GPL-2.0-or-later
 version: 10.3.0
 authors:
   - given-names: Tamara
@@ -31,3 +32,92 @@ keywords:
   - kaon electroproduction
   - pion photoproduction
   - Regge-plus-resonance
+references:
+  - type: article
+    authors:
+      - family-names: De Cruz
+        given-names: Lesley
+      - family-names: Ryckebusch
+        given-names: Jan
+      - family-names: Vrancx
+        given-names: Tom
+      - family-names: Vancraeyveld
+        given-names: Pieter
+    title: "A Bayesian analysis of kaon photoproduction with the Regge-plus-resonance model"
+    journal: "Phys. Rev. C"
+    volume: 86
+    start: "015212"
+    year: 2012
+    doi: 10.1103/PhysRevC.86.015212
+  - type: article
+    authors:
+      - family-names: Corthals
+        given-names: Tamara
+      - family-names: Ryckebusch
+        given-names: Jan
+      - family-names: Van Cauteren
+        given-names: Tim
+    title: "Forward-angle K+ Lambda photoproduction in a Regge-plus-resonance approach"
+    journal: "Phys. Rev. C"
+    volume: 73
+    start: "045207"
+    year: 2006
+    doi: 10.1103/PhysRevC.73.045207
+  - type: article
+    authors:
+      - family-names: Corthals
+        given-names: Tamara
+      - family-names: Ireland
+        given-names: David G.
+      - family-names: Van Cauteren
+        given-names: Tim
+      - family-names: Ryckebusch
+        given-names: Jan
+    title: "Regge-plus-resonance treatment of the p(gamma,K+)Sigma0 and p(gamma,K0)Sigma+ reactions at forward kaon angles"
+    journal: "Phys. Rev. C"
+    volume: 75
+    start: "045204"
+    year: 2007
+    doi: 10.1103/PhysRevC.75.045204
+  - type: article
+    authors:
+      - family-names: Vrancx
+        given-names: Tom
+      - family-names: Ryckebusch
+        given-names: Jan
+    title: "Charged pion electroproduction above the resonance region"
+    journal: "Phys. Rev. C"
+    volume: 89
+    start: "025203"
+    year: 2014
+    doi: 10.1103/PhysRevC.89.025203
+  - type: article
+    authors:
+      - family-names: Vrancx
+        given-names: Tom
+      - family-names: Ryckebusch
+        given-names: Jan
+      - family-names: Nys
+        given-names: Jannes
+    title: "K+ Lambda electroproduction above the resonance region"
+    journal: "Phys. Rev. C"
+    volume: 89
+    start: "065202"
+    year: 2014
+    doi: 10.1103/PhysRevC.89.065202
+  - type: article
+    authors:
+      - family-names: Vrancx
+        given-names: Tom
+      - family-names: Ryckebusch
+        given-names: Jan
+      - family-names: Van Cuyck
+        given-names: Tom
+      - family-names: Vancraeyveld
+        given-names: Pieter
+    title: "Incompleteness of complete pseudoscalar-meson photoproduction"
+    journal: "Phys. Rev. C"
+    volume: 87
+    start: "055205"
+    year: 2013
+    doi: 10.1103/PhysRevC.87.055205

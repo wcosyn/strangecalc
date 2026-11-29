@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Build the ROOT-free strangeCalculator as WebAssembly (run in the emscripten/emsdk container after build-gsl.sh).
 # Spike settings: NODERAWFS lets the program read the share/ directory from the host file system under Node.
 set -euo pipefail

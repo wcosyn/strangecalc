@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 #include "TStrangeCalc.h"
 using std::cerr;
 using std::cout;

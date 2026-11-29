@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Minimal stand-ins for the ROOT basic types and macros (spike: build without ROOT)
 #pragma once
 typedef int Int_t; typedef unsigned int UInt_t; typedef short Short_t; typedef short Version_t;

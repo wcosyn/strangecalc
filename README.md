@@ -98,8 +98,27 @@ If you use the calculator, please cite the paper(s) of the model you used:
   Phys. Rev. C 89, 065202 (2014), [arXiv:1404.4156](https://arxiv.org/abs/1404.4156)
 - asymmetry and amplitude conventions: Phys. Rev. C 87, 055205 (2013), [arXiv:1303.2936](https://arxiv.org/abs/1303.2936)
 
-[`CITATION.cff`](CITATION.cff) is a draft of the software citation; the author list and the licence are to be confirmed
-with the authors.
+The experimental data in `strangecalc-wrapper/share/data` are published measurements from many collaborations: please cite the
+original papers too. [`DATA_SOURCES.md`](DATA_SOURCES.md) lists them, and `Dataset.reference` gives the paper of each dataset.
+[`CITATION.cff`](CITATION.cff) is a draft of the software citation; the author list is still to be confirmed with the authors.
+
+## Licence
+
+strangecalc is free software under the **GNU General Public License, version 2 or (at your option) any later version**
+(GPL-2.0-or-later); the full text is in [`LICENSE`](LICENSE) and every source file carries an
+`SPDX-License-Identifier: GPL-2.0-or-later` line or the GPL header of the original authors. The licence was agreed with
+the authors. It covers the code and the model parameter sets; the experimental data belong to the collaborations that
+measured them (see `DATA_SOURCES.md`).
+
+## Acknowledgements
+
+<!-- DRAFT wording: to be reviewed by the authors before the repository is made public -->
+strangecalc was developed in the Ghent nuclear theory group (Department of Physics and Astronomy, Ghent University). The authors
+of the code are T. Corthals, L. De Cruz, D. Ireland, S. Janssen, P. Vancraeyveld and T. Vrancx (`strangecalc-wrapper/AUTHORS`); the
+models are described in the papers listed under *Citing*, with J. Ryckebusch. This port (CMake build, Python package, web
+calculator, tests) builds on the original 2014 sources and is checked against the results of the original binary. The experimental data are courtesy of the SAPHIR, CLAS, GRAAL, LEPS, CB-ELSA/TAPS, MAMI and other collaborations and
+of the papers in `DATA_SOURCES.md`; bibliographic data come from INSPIRE-HEP. [GSL](https://www.gnu.org/software/gsl/) provides the
+special functions and integration, [ROOT](https://root.cern) the optional fitting layer.
 
 ## Layout
 

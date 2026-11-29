@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Regenerate tests/expected/ from the ORIGINAL 2014 libStrangecalc on the server disk image.
 #
 # The stored *_ok files in setup_files/ are stale (they no longer match the committed data and

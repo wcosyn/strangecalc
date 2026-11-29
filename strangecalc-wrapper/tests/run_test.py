@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Replacement for the autotools tests/*.test shell scripts.
 
 Runs a test program in a scratch directory laid out like the old `tests/testSubDir`

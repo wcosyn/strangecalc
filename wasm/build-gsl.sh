@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Build GSL as a static WebAssembly library with Emscripten. Run inside the emscripten/emsdk container:
 #   docker run --rm -u $(id -u):$(id -g) -v $PWD:/src -v $PWD/wasm/work:/work emscripten/emsdk bash /src/wasm/build-gsl.sh
 set -euo pipefail

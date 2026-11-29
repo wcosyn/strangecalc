@@ -282,9 +282,11 @@ in the browser, is easy to host but limits which kinematics users can ask for, s
 
 - [ ] **Authors and licensing.** 72 of the 79 source files carry GPL-2.0-or-later headers, but the top-level
       `COPYING` referenced by the old `configure.in` is missing. Before making the repo public:
-  - [ ] confirm the license with the authors (`strangecalc-wrapper/AUTHORS`: T. Corthals, L. De Cruz, D. Ireland,
+  - [x] confirm the license with the authors: **GPL-2.0-or-later** agreed 2026-11-29 (`strangecalc-wrapper/AUTHORS`: T. Corthals, L. De Cruz, D. Ireland,
         S. Janssen, P. Vancraeyveld, T. Vrancx; plus J. Ryckebusch as group lead)
-  - [ ] add `LICENSE`, `CITATION.cff` (with the RPR and VR papers) and an acknowledgements section
+  - [x] added `LICENSE` (GPL-2 text), `SPDX-License-Identifier: GPL-2.0-or-later` lines in the 98 code files that had no header,
+        `CITATION.cff` (licence, the six model papers under `references`) and README sections *Licence* and *Acknowledgements*
+        (draft wording). Still open: the authors confirm the author list in `CITATION.cff` and the acknowledgement wording
 - [ ] Make the repository public once the authors have been contacted and acknowledged
 - [ ] Archive a release on Zenodo to get a DOI
 - [ ] Publish the Python package on PyPI and conda-forge

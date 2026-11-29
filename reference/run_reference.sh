@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Phase 0: generate reference outputs from the ORIGINAL strangeCalculator binary
 # (Debian 7 / ROOT 5.34 build) on the server disk image, without root or Docker.
 #

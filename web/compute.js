@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // The calculation behind the web page, without DOM and without WebAssembly: a port of api/strangecalc_api/compute.py
 // and the argument handling of python/strangecalc/model.py. Given a request (same JSON as POST /calculate), the model
 // catalogue (same JSON as GET /models) and an engine that evaluates one observable at points, it returns

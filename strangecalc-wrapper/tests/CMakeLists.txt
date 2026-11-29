@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Test programs (formerly tests/setup_files/Makefile.am check_PROGRAMS)
 set(SETUP ${CMAKE_CURRENT_SOURCE_DIR}/setup_files)
 set(TEST_PROGRAMS Lagrangian_test CGLN_test GaugeInvariance_test Speed_test CCBoundaries Observable_test BoundedPath_test)

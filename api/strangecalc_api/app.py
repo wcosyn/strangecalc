@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 """FastAPI application: GET /models, POST /calculate (JSON or CSV)."""
 from __future__ import annotations
 

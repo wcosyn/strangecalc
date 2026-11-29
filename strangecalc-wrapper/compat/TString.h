@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // std::string-backed stand-in for the part of ROOT's TString that strangecalc uses
 #pragma once
 #include <string>

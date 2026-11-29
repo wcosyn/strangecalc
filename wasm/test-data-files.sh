@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Guard: wasm/data-files.txt must list exactly what the library opens. Regenerates the list and fails if it changed.
 set -e
 cd "$(dirname "$0")/.."

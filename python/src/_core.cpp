@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Thin pybind11 layer over the strangecalc calculator.
 //
 // All grid handling, unit conversion and argument checking lives in Python (strangecalc/*.py).

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 # strangecalc compute API (FastAPI) on the Python package. The CLI image (Dockerfile) stays FROM scratch.
 #
 #   docker build -f Dockerfile.api -t strangecalc-api .

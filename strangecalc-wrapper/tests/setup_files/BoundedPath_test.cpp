@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Unit test of the folder limits in bounded_path.h (exit code 0 = all pass).
 #include <cstdio>
 #include <cstring>

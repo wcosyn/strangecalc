@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Write strangecalc-wrapper/share/data/sources.csv: the publications behind the experimental datasets.
 
 Every entry is fetched from INSPIRE-HEP (https://inspirehep.net, public API, no account) by its record number, so the

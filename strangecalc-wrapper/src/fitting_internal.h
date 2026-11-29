@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Declarations shared by observables.cpp and chisquared.cpp (formerly local to fitting.cpp).
 #pragma once
 #include "fitting.h"

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 """The calculator: evaluate a strangecalc model at explicit kinematic points."""
 from __future__ import annotations
 

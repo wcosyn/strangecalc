@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Pure logic of the calculator page (no DOM), shared by app.js and the Node tests.
 (function (root) {
   "use strict";
