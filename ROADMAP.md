@@ -195,7 +195,7 @@ A physics sanity check on top of the numerical regression tests: the regression 
 - [ ] Extend `notebooks/validation.ipynb`, reproducing selected plots from the model papers and overlaying the repo's
       experimental data (these are the data the models were fitted to):
       - K⁺Λ (and Σ) photoproduction: dσ/dΩ and σ vs CLAS/SAPHIR/LEPS-type data, RPR-2011 (Phys. Rev. C 86, 015212,
-        arXiv:1205.2195) and RPR-2007
+        arXiv:1205.2195, and the short version PRL 108, 182002, arXiv:1111.6511) and RPR-2007
       - polarization observables (P, Σ, T, C_x, C_z, O_x, ...) vs GRAAL/CLAS data
       - K⁺Λ electroproduction structure functions (σ_L, σ_T, σ_LT, ...) vs CLAS (the repo has the Nasseripour et al.
         data, arXiv:0801.4711)
@@ -375,8 +375,9 @@ Steps (each its own pull request, verified with the ROOT-free and the ROOT build
 
 1. Can someone at UGent confirm whether the `ssftrac` svn repository (with full history) still exists?
 2. Who will "own" the hosted service: a GitHub organisation, plus whose cloud or HF account?
-3. Which papers and figures should the validation notebook reproduce? The RPR-2011 paper is Phys. Rev. C 86, 015212
-   (arXiv:1205.2195; decided 2026-11-29; the source comment in `TMultiModel.cpp` used to name the earlier arXiv:1111.6511); the other model papers, and which of their figures best demonstrate a correct port, should be
+3. Which papers and figures should the validation notebook reproduce? RPR-2011 is cited as Phys. Rev. C 86, 015212
+   (arXiv:1205.2195) together with the earlier short version, Phys. Rev. Lett. 108, 182002 (arXiv:1111.6511) (decided 2026-11-29; the
+   source comment in `TMultiModel.cpp` names both); the other model papers, and which of their figures best demonstrate a correct port, should be
    chosen with the authors. Which observables and kinematic ranges matter most to the community also sets the
    priorities for the web calculator's defaults.
 4. Should the RPR fitting machinery be part of the public release, or only the calculator? (In the ROOT-free build
