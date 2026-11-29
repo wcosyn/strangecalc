@@ -8,7 +8,8 @@
 // error_exit and friends) the captured text is replayed to stderr first, so the reason is seen.
 //
 // Captures nest (the shared core silences, and so does TStrangeModel::SetStrangeModel): on exit all of them are replayed, outermost first.
-// In WebAssembly stdout is a JavaScript callback that the caller controls (the worker reads it), so nothing is redirected there.
+// This works in WebAssembly too (Emscripten's file system has dup/dup2 and tmpfile): the command-line build must print nothing but its
+// table, and an error then reaches the caller on stderr, which the page's worker also reads (web/compute.js libraryError).
 #pragma once
 
 #include <cstdio>
@@ -48,9 +49,6 @@ protected:
 
 class StdoutCapture {
 public:
-#ifdef __EMSCRIPTEN__
-  StdoutCapture() {}
-#else
   StdoutCapture() {
     flush();
     saved_ = SC_CAP_DUP(SC_CAP_STDOUT);
@@ -100,7 +98,6 @@ private:
   int saved_ = -1;
   std::FILE* capture_ = nullptr;
   StdoutCapture* outer_ = nullptr;
-#endif
 };
 
 }  // namespace strangecalc

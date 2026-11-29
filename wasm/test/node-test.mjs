@@ -66,7 +66,8 @@ console.log(`${cases.length - failed}/${cases.length} cases pass (${values} valu
   console.log(`${good ? "PASS" : "FAIL"} a fresh instance works after the failure`);
   if (!good) failed++;
 }
-// An error the library prints on stdout before exit(1) must be readable by the caller (the page's worker collects stdout).
+// An error the library prints on stdout before exit(1) must be readable by the caller: stdout is captured while a model loads and
+// replayed on stderr at exit (stdout_capture.h); the page's worker reads both streams (web/compute.js libraryError).
 {
   const m = await instance();
   const ff = "/share/models/rpr-2011/iso1+4/init/numinput/formfactors.proton";
@@ -74,8 +75,8 @@ console.log(`${cases.length - failed}/${cases.length} cases pass (${values} valu
   let status = null;
   try { m.sc.model_new("/share/models/rpr-2011/iso1+4/init/fit_specification", 1); }
   catch (e) { status = e && e.name === "ExitStatus" ? e.status : `other: ${e}`; }
-  const ok = status === 1 && m.stdout.some((l) => l.includes("No info about EM form factor"));
-  console.log(`${ok ? "PASS" : "FAIL"} a stdout-only library error is visible to the caller (status ${status})`);
+  const ok = status === 1 && m.stderr.some((l) => l.includes("No info about EM form factor"));
+  console.log(`${ok ? "PASS" : "FAIL"} a stdout-only library error is replayed on stderr for the caller (status ${status})`);
   if (!ok) failed++;
 }
 process.exit(failed ? 1 : 0);

@@ -8,7 +8,7 @@ This roadmap documents the 2026 revival of the code, carried out by Wim Cosyn, w
 assistant from Anthropic) doing the porting work and takes responsibility for it, including any errors introduced during the port.
 Results are pinned to the output of the original 2014 binary (`reference/`).
 
-Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-26.
+Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-29.
 
 ## Where we are
 
