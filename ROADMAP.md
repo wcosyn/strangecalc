@@ -338,8 +338,21 @@ Steps (each its own pull request, verified with the ROOT-free and the ROOT build
         `#ifndef STRANGECALC_NO_ROOT` parts of `TStrangeModel`/`TStrangeCalc` stay in the core. A ROOT build
         (`STRANGECALC_WITH_ROOT=ON`) compiles the layer from `fitting/src` and stops with an error when `fitting/` is missing; the
         ROOT-free calculator does not need it. 124 tests with and without ROOT
-- [ ] 3. Decide the rest in detail (`initial_plan.txt`, the legacy `website/` PHP, `legacy-deploy`, `reference/run_reference.sh`
-      and its tools, which need the 2014 disk image)
+- [x] 3. Decide the rest (proposal, 2026-11-29; `tools/split-manifest.py` classifies every tracked file and fails on an
+      unclassified one; `--list public` is the path list for step 4). Counts: 744 public, 76 `strangecalc-full` only, 22 private.
+  - **Private repo only (neither new repo):** `legacy/old-site` (its `submit.php` is remote command execution) and
+    `legacy/legacy-deploy` (the server configuration snapshot), `initial_plan.txt` (working notes with local paths) and
+    `.vscode/` (now untracked and ignored). They stay here as provenance.
+  - **Public:** `reference/` complete, including `run_reference.sh` and `tools/unbuf.c`: the 107 reference outputs are the ground
+    truth and the script documents how they arose, but only someone with the 2014 disk image can rerun it, which the README
+    says; `strangecalc-wrapper/tests/generate_expected.sh` likewise. `website/strangecalc-site/` (the `strangeCalculator` CLI
+    used by tests and the container), `tools/`, `notebooks/`.
+  - **To edit at step 4 (they mention things the public repo will not contain):** `README.md` (the `fitting/` and `legacy/`
+    rows and the svn provenance table), `CLAUDE.md` (structure, the CI-is-manual note, test counts), `ROADMAP.md` (split
+    section), the `legacy` guard in `ci.yml` (moot without `legacy/`), and `fitting/` mentions in CMake comments.
+  - **History (decide at step 4):** the current history contains the legacy site, `initial_plan.txt` and a personal e-mail
+    address in 64 commits. Either start the public repo from a squashed first commit, or filter the history to the public
+    paths (`git filter-repo --paths-from-file`) and map the author address.
 - [ ] 4. Create the public repository from this one after the phase 5 licence and authors steps (only the history of the shipped
       paths if the history should be trimmed)
 - [ ] 5. Create `strangecalc-full` with `strangecalc` as its `upstream` remote and move the ROOT CI there
