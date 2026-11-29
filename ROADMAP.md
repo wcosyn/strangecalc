@@ -350,11 +350,14 @@ Steps (each its own pull request, verified with the ROOT-free and the ROOT build
   - **To edit at step 4 (they mention things the public repo will not contain):** `README.md` (the `fitting/` and `legacy/`
     rows and the svn provenance table), `CLAUDE.md` (structure, the CI-is-manual note, test counts), `ROADMAP.md` (split
     section), the `legacy` guard in `ci.yml` (moot without `legacy/`), and `fitting/` mentions in CMake comments.
-  - **History (decide at step 4):** the current history contains the legacy site, `initial_plan.txt` and a personal e-mail
-    address in 64 commits. Either start the public repo from a squashed first commit, or filter the history to the public
-    paths (`git filter-repo --paths-from-file`) and map the author address.
-- [ ] 4. Create the public repository from this one after the phase 5 licence and authors steps (only the history of the shipped
-      paths if the history should be trimmed)
+  - **History (decided 2026-11-29: filter, not a fresh commit):** the current history contains the legacy site,
+    `initial_plan.txt` and a personal e-mail address in 64 commits. At step 4 filter it to the public paths
+    (`git filter-repo --paths-from-file <(tools/split-manifest.py --list public)`, run on a fresh clone, never on this
+    repository) and map the author address to the GitHub no-reply address with a mailmap. `strangecalc-full` is then built
+    from the filtered public history plus `fitting/` (its own filtered history). Filtering rewrites every commit hash, so
+    PR numbers and hashes quoted in this repository will not match the new repositories.
+- [ ] 4. Create the public repository from this one after the phase 5 licence and authors steps, from the history filtered to
+      the public paths (decision in step 3); blocked on the authors' confirmation
 - [ ] 5. Create `strangecalc-full` with `strangecalc` as its `upstream` remote and move the ROOT CI there
 
 ## Open questions for you
