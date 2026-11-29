@@ -58,9 +58,9 @@ $HOME/strangecalc/bin/strangeCalculator type=photo iso=1 model=rpr-2011 obs=totc
 
 Add `-DSTRANGECALC_STATIC=ON` for fully static executables (about 4 MB each, needs `libgsl.a`).
 
-**With ROOT** (default; adds the ROOT dictionary, `TDataset`/`TGridded`/`TAveragedObservable`, model I/O, fitting
-and plotting; needs ROOT 6.26+ with MathMore): same commands without `-DSTRANGECALC_WITH_ROOT=OFF`.
-CI builds with ROOT 6.32 and 6.38; it also builds locally with ROOT 6.40 and GCC 15.
+**With ROOT and the fitting tools** (ROOT dictionary, `TDataset`/`TGridded`/`TAveragedObservable`, model I/O, the fit program; needs
+ROOT 6.26+ with MathMore): this is not part of this repository but of **strangecalc-full**, which is this repository plus a `fitting/`
+directory. Build it there without `-DSTRANGECALC_WITH_ROOT=OFF`. Here, ROOT-free is the only supported build.
 
 Data and models are found in `<prefix>/share/strangecalc-wrapper`; set `STRANGECALC_DATA` to point the programs at
 another directory with `data/` and `models/` (the tests use the copy in `strangecalc-wrapper/share`).
@@ -72,7 +72,7 @@ docker run --rm strangecalc type=photo iso=1 model=rpr-2011 obs=totcs ang-diff=O
     energy-var=wlab,1.5,2.0,steps:3
 ```
 
-`fitting/Dockerfile.root` builds the ROOT variant (about 4 GB).
+The ROOT variant of the container (about 4 GB) is built from strangecalc-full.
 
 ## How we know the results are right
 
@@ -139,7 +139,7 @@ special functions and integration, [ROOT](https://root.cern) the optional fittin
 | Path | What it is |
 |---|---|
 | `strangecalc-wrapper/` | The physics library `libStrangecalc` (v10.3), the CLI tool `strangeweb`, the model parameter sets (`share/models`), the experimental database (`share/data`) and the library tests |
-| `website/strangecalc-site/` | The C++ command-line calculator `strangeCalculator` (the old PHP front-end is in `legacy/`) |
+| `website/strangecalc-site/` | The C++ command-line calculator `strangeCalculator` (the old PHP front-end was retired for security reasons and is not part of this repository) |
 | `core/` | `CoreModel.h`: the framework-neutral calculator core shared by the Python and WebAssembly modules |
 | `python/` | The Python package `strangecalc` (pybind11 module, data readers, matplotlib helpers, tests) |
 | `api/` | The FastAPI compute service (an alternative to the in-browser calculation) |
@@ -147,8 +147,6 @@ special functions and integration, [ROOT](https://root.cern) the optional fittin
 | `wasm/` | The WebAssembly build (Emscripten) and its tests |
 | `reference/` | Output of the **original 2014 binary** for 107 cases, with the scripts that produced it and the comparison tool |
 | `notebooks/` | The validation notebook (models against data) |
-| `fitting/` | Everything that is not the calculator: the fit driver (interactive `strangecalc` program, `simanneal`), the ROOT layer, the `.root` data, the ROOT GUI viewer and `Dockerfile.root` |
-| `legacy/` | The old website and its deployment snapshot: **history only, never deploy** |
 
 
 ### Where the sources came from
@@ -156,9 +154,7 @@ special functions and integration, [ROOT](https://root.cern) the optional fittin
 | Path | Source (svn URL @ revision) |
 |---|---|
 | `strangecalc-wrapper/` | `ssftrac.ugent.be/anonymous/svn/strangecalc/strangecalc-wrapper/trunk` @ r2721 (2014-10-07, last commit by tvrancx) |
-| `strangecalc-viewer/` | `.../strangecalc/strangecalc-viewer/trunk` @ r2721 |
-| `website/strangecalc-site/`, `legacy/old-site/` | `ssftrac.ugent.be/svn/tvrancx/research/strangecalc-site` @ r434 (2014-10-21) |
-| `legacy/legacy-deploy/` | A snapshot of the server's configuration (`/var/www/calc`, the Apache vhost, `strangecalc-config`), from the disk image of the server (Debian 7) |
+| `website/strangecalc-site/` | `ssftrac.ugent.be/svn/tvrancx/research/strangecalc-site` @ r434 (2014-10-21) |
 
 The svn working copies came from `/usr/src/{wrapper,viewer}-source-dir` and `/usr/src/strangecalc-site` on the
 server disk image (`rprmodel.squashfs`). **Only the svn-versioned files were copied.** Build products, generated

@@ -6,7 +6,7 @@
 #   docker run --rm strangecalc type=photo iso=1 model=rpr-2011 obs=totcs \
 #       ang-diff=Omega elec-norm=0 energy-var=wlab,1.5,2.0,steps:3
 #
-# (fitting/Dockerfile.root builds the same code against ROOT for the fitting tools; it is ~4 GB.)
+# (The ROOT variant for the fitting tools lives in the strangecalc-full repository.)
 
 FROM ubuntu:24.04 AS build
 RUN apt-get update \

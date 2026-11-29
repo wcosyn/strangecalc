@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 cmake_minimum_required(VERSION 3.20)
-project(GhentExclusive LANGUAGES CXX)
+project(strangecalc LANGUAGES CXX)
 
 include(GNUInstallDirs)
 option(STRANGECALC_STATIC "Static library and fully static executables (ROOT-free build only)" OFF)
@@ -14,7 +14,7 @@ set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
 # libStrangecalc, strangecalc, strangeweb and the tests
 add_subdirectory(strangecalc-wrapper)
 
-# The fit driver (`strangecalc` program). The minimal public repository does not contain fitting/, hence the EXISTS check.
+# The fit driver (`strangecalc` program) lives in fitting/, which only the strangecalc-full repository contains; hence the EXISTS check.
 option(STRANGECALC_WITH_FITTING "Build the fit driver in fitting/ (chi-squared and fitting program)" ON)
 if(STRANGECALC_WITH_FITTING AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/fitting/CMakeLists.txt)
   add_subdirectory(fitting)

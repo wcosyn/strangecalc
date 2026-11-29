@@ -1,42 +1,11 @@
 name: CI
 
-# Limited while the repository is private and split in two (ROADMAP: repo split): runs only when started by hand (Actions tab,
+# Limited while the repository is private: runs only when started by hand (Actions tab,
 # "Run workflow") until the split is complete. Everything is verified locally meanwhile (CLAUDE.md).
 on:
   workflow_dispatch:
 
 jobs:
-  build-test:
-    name: ROOT ${{ matrix.root }}
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - root: "6.32.04"
-            image: rootproject/root:6.32.04-ubuntu24.04
-          - root: "6.38.00"
-            image: rootproject/root:6.38.00-ubuntu25.10
-    container: ${{ matrix.image }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install build tools
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends cmake ninja-build g++ libgsl-dev python3
-      - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/strangecalc
-      - name: Build
-        run: cmake --build build
-      - name: Test (reference results of the original 2014 binary + wrapper tests)
-        run: ctest --test-dir build --output-on-failure -j4 --timeout 300
-      - name: Install and smoke-test the installed program
-        run: |
-          cmake --install build
-          /opt/strangecalc/bin/strangeCalculator type=photo iso=1 model=rpr-2011 obs=totcs \
-            ang-diff=Omega elec-norm=0 energy-var=wlab,1.5,2.0,steps:3 | tee out.txt
-          test "$(wc -l < out.txt)" -ge 7
-
   rootless:
     name: Without ROOT (${{ matrix.name }})
     runs-on: ${{ matrix.runner }}
@@ -156,7 +125,7 @@ jobs:
       - name: The old PHP site is never deployed or built into an image
         run: |
           # the bracket keeps this very line from matching its own pattern
-          if grep -rn "legac[y]/" .github/workflows Dockerfile fitting/Dockerfile.root Dockerfile.api .dockerignore; then
+          if grep -rn "legac[y]/" .github/workflows Dockerfile Dockerfile.api .dockerignore; then
             echo "::error::a workflow or Dockerfile refers to the legacy directory (the old, vulnerable PHP site must not be deployed)"; exit 1
           fi
       - name: Unit tests (headless Chrome)

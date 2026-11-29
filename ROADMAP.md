@@ -337,7 +337,7 @@ Steps (each its own pull request, verified with the ROOT-free and the ROOT build
       `fit_driver.cpp` (688); no code changes (every non-blank line of the original is in exactly one new file; the only
       additions are the private header `fitting_internal.h` with the shared struct and one declaration). 123/123 tests with and
       without ROOT, 136 Python tests
-- [ ] 2. Move the fit driver and the ROOT layer into `fitting/`, enabled by a CMake option, in two parts:
+- [x] 2. Move the fit driver and the ROOT layer into `fitting/`, enabled by a CMake option, in two parts:
   - [x] 2a. The fit driver: `fitting/src/{fit_driver,simanneal,strangecalc}.cpp` + `simanneal.h` and the `strangecalc_chisquared`
         test (`fitting/CMakeLists.txt`, option `STRANGECALC_WITH_FITTING`, default ON; OFF in the wheels, the container and the
         WebAssembly builds, which hold the calculator only). `insertvertex` and `store_vertex_value`, which the calculator itself
@@ -367,9 +367,10 @@ Steps (each its own pull request, verified with the ROOT-free and the ROOT build
     repository) and map the author address to the GitHub no-reply address with a mailmap. `strangecalc-full` is then built
     from the filtered public history plus `fitting/` (its own filtered history). Filtering rewrites every commit hash, so
     PR numbers and hashes quoted in this repository will not match the new repositories.
-- [ ] 4. Create the public repository from this one after the phase 5 licence and authors steps, from the history filtered to
-      the public paths (decision in step 3); blocked on the authors' confirmation
-- [ ] 5. Create `strangecalc-full` with `strangecalc` as its `upstream` remote and move the ROOT CI there
+- [x] 4. Created `strangecalc` from the history of the private development repository filtered to the public paths (2026-11-29), with the author
+      address mapped to the GitHub no-reply address. It starts **private**; making it public needs the authors' go-ahead on the author list and
+      the acknowledgements (licence already agreed)
+- [x] 5. Created `strangecalc-full` (this repository plus `fitting/`, `strangecalc` as its `upstream` remote); the ROOT CI lives there (private)
 
 ### Working with two repositories (after step 5)
 
