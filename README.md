@@ -110,6 +110,19 @@ strangecalc is free software under the **GNU General Public License, version 2 o
 the authors. It covers the code and the model parameter sets; the experimental data belong to the collaborations that
 measured them (see `DATA_SOURCES.md`).
 
+## About this port
+
+This repository revives the 2014 strangecalc code base. The revival was carried out in 2026 by Wim Cosyn, who set the goals,
+directed the work and supervised it throughout. The porting work itself (the CMake build, the tests against the original
+results, the Python package, the compute API, the web calculator and the documentation) was done with Claude Sonnet 5.5, an AI
+model from Anthropic used as a coding assistant (through Claude Code) under that supervision.
+
+Wim Cosyn takes responsibility for this work, including any errors introduced during the port. Responsibility for the physics
+models, their parameters and the experimental data remains with the original authors and the experimental collaborations; an
+error that was introduced by the port is not theirs. The port is checked against the output of the original 2014 binary
+(107 reference cases, see `reference/`) and against the original library's test output, but it has not been independently
+reviewed. If you find a discrepancy, please open an issue.
+
 ## Acknowledgements
 
 <!-- DRAFT wording: to be reviewed by the authors before the repository is made public -->
