@@ -7,6 +7,7 @@ file is now refused with "ERROR: unexpected end of file ..." (checked_io.h) or b
 data array is bounds-checked.
 """
 import os
+import shutil
 import subprocess
 import sys
 
@@ -35,9 +36,21 @@ def catalogue():
     return found
 
 
+def _link_or_copy(src, dst):
+    """Cheapest way to make ``dst`` look like ``src``: a symbolic link, else a hard link (Windows without the symlink privilege), else a copy.
+    The caller replaces files by unlinking them first, so the original is never written through a link."""
+    for make in (os.symlink, os.link):
+        try:
+            make(src, dst)
+            return
+        except (OSError, NotImplementedError):
+            pass
+    shutil.copy2(src, dst)
+
+
 def damaged_share(tmp_path, iso, name, how):
-    """A copy of the share directory (symbolic links) in which one data file is replaced by a damaged version."""
-    subprocess.run(["cp", "-rs", str(SHARE) + "/.", str(tmp_path)], check=True)
+    """A copy of the share directory (links where possible) in which one data file is replaced by a damaged version."""
+    shutil.copytree(SHARE, tmp_path, copy_function=_link_or_copy, dirs_exist_ok=True)
     matches = list((tmp_path / "data").glob(f"*/iso.{iso}/{name}")) or list((tmp_path / "data").rglob(name))
     target = matches[0]
     original = target.resolve().read_bytes()
