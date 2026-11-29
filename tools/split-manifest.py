@@ -18,7 +18,7 @@ RULES = [
     ("public", [
         "strangecalc-wrapper/", "core/", "python/", "api/", "web/", "wasm/", "website/strangecalc-site/", "reference/",
         "tools/", "notebooks/", ".github/", "CMakeLists.txt", "pyproject.toml", "Dockerfile", "Dockerfile.api",
-        ".dockerignore", ".gitignore", "README.md", "ROADMAP.md", "CLAUDE.md", "CITATION.cff"]),
+        ".dockerignore", ".gitignore", "README.md", "ROADMAP.md", "CLAUDE.md", "CITATION.cff", "DATA_SOURCES.md"]),
 ]
 
 def classify(path):

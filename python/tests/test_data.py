@@ -53,10 +53,31 @@ def test_every_catalogued_dataset_loads(iso):
         assert len(ds) > 0 and np.isfinite(ds.amplitude).all() and np.isfinite(ds.error).all()
 
 
-def test_reference_scraped_from_header():
+def test_reference_comes_from_the_curated_table():
     ref = sc.data.load(1, 102).reference            # SAPHIR 1998 total cross section
-    assert set(ref) == {"arxiv", "journal"}
-    assert "445" in ref["journal"]
+    assert ref["journal"] == "Phys.Lett.B 445 20" and ref["year"] == "1998"
+    assert ref["doi"] == "10.1016/S0370-2693(98)01393-8" and ref["basis"] == "file"
+    assert ref["sources"] == ["saphir98"]
+
+
+def test_arxiv_listing_links_to_the_published_paper():
+    ref = sc.data.load(1, 127).reference            # GRAAL 2008: the file cites arXiv:0807.3839
+    assert ref["arxiv"] == "0807.3839" and ref["journal"] == "Eur.Phys.J.A 39 149"
+
+
+@pytest.mark.parametrize("iso", sc.data.ISOSPIN_CHANNELS)
+def test_every_dataset_has_a_row_in_the_reference_table(iso):
+    """A new dataset must be given a source in share/data/references.csv (see tools/fetch-sources.py)."""
+    srcs = sc.data.sources()
+    for info in sc.data.catalogue(iso):
+        ref = sc.data.load(iso, info.id).reference
+        assert ref.get("sources"), f"dataset {info.id} of iso={iso} is not in references.csv"
+        assert all(k in srcs for k in ref["sources"])
+
+
+def test_unknown_sources_are_marked_not_guessed():
+    ref = sc.data.load(3, 109).reference            # CLAS '03 K0 Sigma+: no source named anywhere
+    assert ref["status"] == "unknown" and ref["journal"] is None and ref["basis"] == "unknown"
 
 
 @pytest.mark.parametrize("iso", sc.data.ISOSPIN_CHANNELS)

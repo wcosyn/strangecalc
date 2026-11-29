@@ -45,11 +45,15 @@ def _ylabel(observable, ang_diff):
 
 
 def citation(dataset) -> str:
-    """Short source string of a dataset for a legend: its arXiv id or journal reference if known."""
+    """Short source string of a dataset for a legend: its journal reference, else its arXiv id; ``""`` if the source is not known."""
     ref = getattr(dataset, "reference", None) or {}
+    if ref.get("journal"):
+        return f"{ref['journal']} ({ref['year']})" if ref.get("year") else str(ref["journal"])
     if ref.get("arxiv"):
         return f"arXiv:{ref['arxiv']}"
-    return ref.get("journal") or ""
+    if ref.get("status") in ("thesis", "unpublished"):
+        return "unpublished"
+    return ""
 
 
 def curve(model, observable, xvar, x, *, ax=None, label=None, **fixed):

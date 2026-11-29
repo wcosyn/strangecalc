@@ -25,4 +25,4 @@ def test_every_observable_has_a_label():
 def test_citation_in_legend():
     ds = sc.data.load(1, 102)
     ax = plot.data(ds, "wlab", cite=True)
-    assert "Phys. Lett. B 445" in ax.get_legend_handles_labels()[1][0]
+    assert "Phys.Lett.B 445 20 (1998)" in ax.get_legend_handles_labels()[1][0]
