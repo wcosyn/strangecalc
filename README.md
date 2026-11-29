@@ -11,7 +11,7 @@ this repository brings it back as a maintained code base, a Python package and a
 
 ## Use it
 
-**Web calculator** ([`web/`](web/README.md)): a static page that calculates in your browser (WebAssembly, no server) and plots
+**Web calculator** ([try it](https://wcosyn.github.io/strangecalc/), source in [`web/`](web/README.md)): a static page that calculates in your browser (WebAssembly, no server) and plots
 the result. To run it locally, build the module once (see [`wasm/README.md`](wasm/README.md)), then
 `python3 -m http.server --directory web`.
 
