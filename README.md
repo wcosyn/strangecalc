@@ -72,7 +72,7 @@ docker run --rm strangecalc type=photo iso=1 model=rpr-2011 obs=totcs ang-diff=O
     energy-var=wlab,1.5,2.0,steps:3
 ```
 
-`Dockerfile.root` builds the ROOT variant (about 4 GB).
+`fitting/Dockerfile.root` builds the ROOT variant (about 4 GB).
 
 ## How we know the results are right
 
@@ -114,8 +114,7 @@ with the authors.
 | `wasm/` | The WebAssembly build (Emscripten) and its tests |
 | `reference/` | Output of the **original 2014 binary** for 107 cases, with the scripts that produced it and the comparison tool |
 | `notebooks/` | The validation notebook (models against data) |
-| `fitting/` | The fit driver: the interactive `strangecalc` program (chi-squared and fits) and `simanneal`; not part of the calculator (CMake option `STRANGECALC_WITH_FITTING`) |
-| `strangecalc-viewer/` | A ROOT GUI viewer, `strangeViewer`: **unmaintained**, not built by CMake or CI, not used by the website; plot with `strangecalc.plot` instead |
+| `fitting/` | Everything that is not the calculator: the fit driver (interactive `strangecalc` program, `simanneal`), the ROOT layer, the `.root` data, the ROOT GUI viewer and `Dockerfile.root` |
 | `legacy/` | The old website and its deployment snapshot: **history only, never deploy** |
 
 

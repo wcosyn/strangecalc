@@ -67,12 +67,17 @@ set(STRANGECALC_SOURCES
   TCGLNDiagnostic.cpp BetaIncomplete.cpp numtoa.cpp observables.cpp dataset_import.cpp chisquared.cpp vertex.cpp io_specific.cpp
   strange_func.cpp calcMatrixElement.cpp
   FormFactorParametrization.cpp FormFactorSpecification.cpp TStrangeCalc.cc
-  TKinematics.cpp TStrangeModel.cpp TCalcInfo.cpp TMultiModel.cpp)
-# ROOT layer: experimental datasets (TTree), ROOT integrators, griddings
-set(STRANGECALC_ROOT_SOURCES TDataset.cpp TGridded.cpp TAveragedObservable.cpp)
+  TKinematics.cpp TStrangeModel.cpp TCalcInfo.cpp)
+# ROOT layer: experimental datasets (TTree), ROOT integrators, griddings. It lives in fitting/, which the minimal public
+# repository does not contain; a ROOT build needs it, the ROOT-free calculator does not.
+set(STRANGECALC_FITTING_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../fitting")
+set(STRANGECALC_ROOT_SOURCES TDataset.cpp TGridded.cpp TAveragedObservable.cpp TMultiModel.cpp)
 list(TRANSFORM STRANGECALC_SOURCES PREPEND "src/")
-list(TRANSFORM STRANGECALC_ROOT_SOURCES PREPEND "src/")
+list(TRANSFORM STRANGECALC_ROOT_SOURCES PREPEND "${STRANGECALC_FITTING_DIR}/src/")
 if(STRANGECALC_WITH_ROOT)
+  if(NOT EXISTS "${STRANGECALC_FITTING_DIR}/src/TDataset.cpp")
+    message(FATAL_ERROR "STRANGECALC_WITH_ROOT=ON needs the ROOT layer in fitting/ (not part of the minimal calculator repository)")
+  endif()
   list(APPEND STRANGECALC_SOURCES ${STRANGECALC_ROOT_SOURCES})
 else()
   list(APPEND STRANGECALC_SOURCES compat/TDataset.cpp)   # the data-folder part of TDataset
@@ -85,8 +90,10 @@ set(STRANGECALC_HEADERS
   TensorRank3.h TensorRank4.h TMatrixElementOld.h TMatrixElementCGLN.h TCGLNDiagnostic.h
   BetaIncomplete.h numtoa.h fitting.h io_specific.h strange_func.h
   calcMatrixElement.h FormFactorParametrization.h FormFactorSpecification.h TStrangeCalc.h
-  TKinematics.h TStrangeModel.h TCalcInfo.h TDataset.h TMultiModel.h TGridded.h
-  TAveragedObservable.h strangecalc_path.h)
+  TKinematics.h TStrangeModel.h TCalcInfo.h strangecalc_path.h)
+# ROOT layer headers (fitting/src), installed with the ROOT build
+set(STRANGECALC_ROOT_HEADERS TDataset.h TMultiModel.h TGridded.h TAveragedObservable.h)
+list(TRANSFORM STRANGECALC_ROOT_HEADERS PREPEND "${STRANGECALC_FITTING_DIR}/src/")
 # ROOT-free build: stand-ins for the few ROOT types the calculator classes use
 set(STRANGECALC_COMPAT_HEADERS Rtypes.h TObject.h TNamed.h TString.h TObjString.h TObjArray.h
   TBuffer.h TMath.h TGraph.h TDirectory.h TDataset.h)
@@ -110,17 +117,17 @@ target_compile_definitions(Strangecalc PRIVATE
 target_link_libraries(Strangecalc PUBLIC GSL::gsl GSL::gslcblas)
 
 if(STRANGECALC_WITH_ROOT)
+  # the ROOT layer's headers (TDataset.h, ...) are included by the calculator sources
+  target_include_directories(Strangecalc PUBLIC $<BUILD_INTERFACE:${STRANGECALC_FITTING_DIR}/src>)
   target_link_libraries(Strangecalc PUBLIC
     ROOT::Core ROOT::RIO ROOT::Hist ROOT::Tree ROOT::Graf ROOT::Gpad ROOT::Matrix
     ROOT::MathCore ROOT::MathMore ROOT::Physics ROOT::Thread)
 
   # ROOT dictionary (replaces the per-class rootcint invocations)
-  set(STRANGECALC_DICT_HEADERS
-    TKinematics.h TStrangeModel.h TCalcInfo.h TDataset.h TMultiModel.h TGridded.h
-    TAveragedObservable.h)
+  set(STRANGECALC_DICT_HEADERS TKinematics.h TStrangeModel.h TCalcInfo.h)
   list(TRANSFORM STRANGECALC_DICT_HEADERS PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/src/")
-  ROOT_GENERATE_DICTIONARY(G__Strangecalc ${STRANGECALC_DICT_HEADERS}
-    LINKDEF src/StrangecalcLinkDef.h
+  ROOT_GENERATE_DICTIONARY(G__Strangecalc ${STRANGECALC_DICT_HEADERS} ${STRANGECALC_ROOT_HEADERS}
+    LINKDEF ${STRANGECALC_FITTING_DIR}/src/StrangecalcLinkDef.h
     MODULE Strangecalc)
 else()
   # No ROOT: the calculator classes see small stand-ins for TString, TNamed, ... (compat/)
@@ -151,6 +158,7 @@ install(TARGETS Strangecalc strangeweb
 install(FILES ${STRANGECALC_HEADERS} "${CMAKE_CURRENT_BINARY_DIR}/generated/version.h"
   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/strangecalc-wrapper)
 if(STRANGECALC_WITH_ROOT)
+  install(FILES ${STRANGECALC_ROOT_HEADERS} DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/strangecalc-wrapper)
   install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libStrangecalc_rdict.pcm"
                 "${CMAKE_CURRENT_BINARY_DIR}/libStrangecalc.rootmap"
     DESTINATION ${CMAKE_INSTALL_LIBDIR})

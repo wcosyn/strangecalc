@@ -1,10 +1,6 @@
 # Test programs (formerly tests/setup_files/Makefile.am check_PROGRAMS)
 set(SETUP ${CMAKE_CURRENT_SOURCE_DIR}/setup_files)
 set(TEST_PROGRAMS Lagrangian_test CGLN_test GaugeInvariance_test Speed_test CCBoundaries Observable_test BoundedPath_test)
-# these two test ROOT file I/O of the models
-if(STRANGECALC_WITH_ROOT)
-  list(APPEND TEST_PROGRAMS TStrangeModel_test CreateTStrangeModel)
-endif()
 foreach(prog ${TEST_PROGRAMS})
   add_executable(${prog} setup_files/${prog}.cpp)
   target_link_libraries(${prog} PRIVATE Strangecalc)

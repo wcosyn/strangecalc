@@ -14,7 +14,7 @@ physics library, a CLI, a Python package, a FastAPI service and a static web cal
 
 ```bash
 # ROOT-free (the calculator; this is what Python, wheels, WebAssembly and the container use)
-cmake -S . -B build -DSTRANGECALC_WITH_ROOT=OFF && cmake --build build -j && ctest --test-dir build -j   # 124 tests
+cmake -S . -B build -DSTRANGECALC_WITH_ROOT=OFF && cmake --build build -j && ctest --test-dir build -j   # 124 tests (123 without fitting/)
 # with ROOT (fitting, TDataset, ...): source /opt/root/bin/thisroot.sh; cmake -S . -B build-root -DCMAKE_PREFIX_PATH=/opt/root
 # Python: python/tests (pytest; replays the 107 reference cases); API: api/tests; web logic: web/tests (see web/README.md)
 # WebAssembly: wasm/README.md (Docker image emscripten/emsdk:7.0.1 through wasm/emsdk.sh)
@@ -22,7 +22,7 @@ cmake -S . -B build -DSTRANGECALC_WITH_ROOT=OFF && cmake --build build -j && cte
 
 CI is **manual only for now** (`workflow_dispatch`; the repo split is in progress, so everything is verified locally); restore the `push`/`pull_request` triggers when the split is complete.
 
-Every change must keep **both** the ROOT-free and the ROOT builds at 124/123 tests. CI (`.github/workflows/`) runs both plus
+Every change must keep **both** the ROOT-free and the ROOT builds at 124 tests (123 with `-DSTRANGECALC_WITH_FITTING=OFF`). CI (`.github/workflows/`) runs both plus
 Python, wheels (Linux, macOS, Windows), API, web and WebAssembly jobs; if CI cannot run, say what was only verified locally.
 
 ## Ground truth
@@ -37,7 +37,7 @@ Python, wheels (Linux, macOS, Windows), API, web and WebAssembly jobs; if CI can
 
 ## Structure
 
-`strangecalc-wrapper/` library, tests, models and data · `fitting/` the fit driver (`strangecalc` program, `simanneal`; CMake option `STRANGECALC_WITH_FITTING`, off in wheels, container and WebAssembly; will not be in the public repo) · `core/CoreModel.h` calculator core shared by Python and WebAssembly ·
+`strangecalc-wrapper/` library, tests, models and data · `fitting/` everything that is not the calculator: the fit driver (`strangecalc` program, `simanneal`; option `STRANGECALC_WITH_FITTING`, off in wheels, container and WebAssembly), the ROOT layer (`TDataset`, `TGridded`, ..., needed by `STRANGECALC_WITH_ROOT=ON`), `.root` data, `viewer/`, `Dockerfile.root`; will not be in the public repo · `core/CoreModel.h` calculator core shared by Python and WebAssembly ·
 `python/` package · `api/` service · `web/` page (`compute.js` is a port of the API's grid logic) · `wasm/` build and tests ·
 `website/strangecalc-site/` the C++ CLI `strangeCalculator` (used by tests and the container) · `legacy/` the old PHP site:
 **history only, never build, deploy or reference it** (CI fails if a workflow or Dockerfile does) · `notebooks/` validation notebook.
