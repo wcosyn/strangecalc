@@ -1,9 +1,9 @@
 name: wheels
-# Limited while the repository is private and split in two (ROADMAP: repo split): runs only when started by hand (Actions tab,
-# "Run workflow") until the split is complete. Everything is verified locally meanwhile (CLAUDE.md).
 on:
   push:
     tags: ["v*"]
+  pull_request:
+    paths: ["pyproject.toml", "python/**", ".github/workflows/wheels.yml", "strangecalc-wrapper/**", "CMakeLists.txt"]
   workflow_dispatch:
 
 jobs:

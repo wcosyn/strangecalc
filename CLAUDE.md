@@ -20,7 +20,7 @@ cmake -S . -B build -DSTRANGECALC_WITH_ROOT=OFF && cmake --build build -j && cte
 # WebAssembly: wasm/README.md (Docker image emscripten/emsdk:7.0.1 through wasm/emsdk.sh)
 ```
 
-CI is **manual only for now** (`workflow_dispatch`) while the repository is private (macOS runners are not supported there); restore the `push`/`pull_request` triggers when it is made public, and run everything once before that.
+CI runs on pushes to `main` and on pull requests (`.github/workflows/`; the Pages workflow deploys the web calculator from `main`). Look at the run before merging.
 
 Every change must keep the ROOT-free build at 123 tests. CI (`.github/workflows/`) runs the ROOT-free builds plus
 Python, wheels (Linux, macOS, Windows), API, web and WebAssembly jobs; if CI cannot run, say what was only verified locally.
