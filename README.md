@@ -91,7 +91,8 @@ The 2014 binary was run on 107 cases that cover every model, channel and observa
 
 If you use the calculator, please cite the paper(s) of the model you used:
 
-- **RPR-2011:** Phys. Rev. C 86, 015212 (2012), [arXiv:1205.2195](https://arxiv.org/abs/1205.2195)
+- **RPR-2011:** Phys. Rev. C 86, 015212 (2012), [arXiv:1205.2195](https://arxiv.org/abs/1205.2195), and the earlier short
+  version Phys. Rev. Lett. 108, 182002 (2012), [arXiv:1111.6511](https://arxiv.org/abs/1111.6511)
 - **RPR-2007:** Phys. Rev. C 73, 045207 (2006), [arXiv:nucl-th/0510056](https://arxiv.org/abs/nucl-th/0510056), and
   Phys. Rev. C 75, 045204 (2007), [arXiv:nucl-th/0612085](https://arxiv.org/abs/nucl-th/0612085)
 - **VR-2014:** Phys. Rev. C 89, 025203 (2014), [arXiv:1310.7715](https://arxiv.org/abs/1310.7715), and
