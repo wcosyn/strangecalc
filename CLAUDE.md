@@ -20,6 +20,8 @@ cmake -S . -B build -DSTRANGECALC_WITH_ROOT=OFF && cmake --build build -j && cte
 # WebAssembly: wasm/README.md (Docker image emscripten/emsdk:7.0.1 through wasm/emsdk.sh)
 ```
 
+CI is **manual only for now** (`workflow_dispatch`; the repo split is in progress, so everything is verified locally); restore the `push`/`pull_request` triggers when the split is complete.
+
 Every change must keep **both** the ROOT-free and the ROOT builds at 124/123 tests. CI (`.github/workflows/`) runs both plus
 Python, wheels (Linux, macOS, Windows), API, web and WebAssembly jobs; if CI cannot run, say what was only verified locally.
 
