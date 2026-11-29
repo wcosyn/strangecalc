@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Classify every tracked file for the repository split (ROADMAP "Repository layout", steps 3-5).
 
   public   -> the minimal public repository `strangecalc`
@@ -18,7 +19,7 @@ RULES = [
     ("public", [
         "strangecalc-wrapper/", "core/", "python/", "api/", "web/", "wasm/", "website/strangecalc-site/", "reference/",
         "tools/", "notebooks/", ".github/", "CMakeLists.txt", "pyproject.toml", "Dockerfile", "Dockerfile.api",
-        ".dockerignore", ".gitignore", "README.md", "ROADMAP.md", "CLAUDE.md", "CITATION.cff", "DATA_SOURCES.md"]),
+        ".dockerignore", ".gitignore", "README.md", "ROADMAP.md", "CLAUDE.md", "CITATION.cff", "DATA_SOURCES.md", "LICENSE"]),
 ]
 
 def classify(path):

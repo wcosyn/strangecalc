@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Keep the C-level stdout (printf, and cout while it is synchronised with stdio) quiet for the lifetime of the object, without losing it.
 //
 // The library prints initialisation chatter on stdout even in silent mode, so callers silence it. But it also reports many ERRORS on

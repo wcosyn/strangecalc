@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Experimental datasets shipped with strangecalc (about 220 legacy text files).
 
 The files come in many formats; they are read by the library's own importers, so the numbers are

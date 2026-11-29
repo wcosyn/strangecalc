@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Regression tests: every case in manifest.tsv is re-run with the freshly built strangeCalculator
 # and compared with the output of the original 2014 binary (data/<id>.txt).
 # The tables are printed with 5 significant digits, so 1e-3 relative is far above rounding noise

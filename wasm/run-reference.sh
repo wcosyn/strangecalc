@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Replay every reference case with the WebAssembly build under Node and compare with the 2014 binary's output.
 # Run in the emscripten/emsdk container:  bash /src/wasm/run-reference.sh [pattern]
 set -u

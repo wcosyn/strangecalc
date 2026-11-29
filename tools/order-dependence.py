@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Does the library give the same answer regardless of what was computed before in the same process?
 
 The C++ library keeps global and static state. This tool takes a set of cases (every model channel, several observables,

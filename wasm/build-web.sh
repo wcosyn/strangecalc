@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Build the WebAssembly module (strangecalc.js, .wasm and .data) with Emscripten. Run in the emscripten/emsdk container after
 # build-gsl.sh:  docker run --rm -u $(id -u):$(id -g) -v $PWD:/src -v $PWD/wasm/work:/work -e HOME=/tmp emscripten/emsdk bash /src/wasm/build-web.sh
 #

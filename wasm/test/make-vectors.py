@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Test vectors for the WebAssembly module: inputs of strangecalc::CoreModel::calculate and the values the native Python
 module returns for them (so WebAssembly is pinned to Python, which is pinned to the 2014 binary by the reference tests).
 

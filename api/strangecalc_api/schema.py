@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Request validation. Everything a client sends is checked against whitelists and numeric ranges here;
 nothing user-supplied is ever put into a command line or file name."""
 from __future__ import annotations

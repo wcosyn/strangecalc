@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Run one reference case with a strangeCalculator binary and compare with reference/data/<id>.txt.
 
 usage: compare.py <strangeCalculator> <id> [--rtol 1e-6] [--atol 1e-12] [--report]

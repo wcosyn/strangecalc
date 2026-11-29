@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Framework-neutral calculator core, shared by the Python module (pybind11) and the WebAssembly module (plain C ABI).
 //
 // Evaluates one observable of a strangecalc model at explicit kinematic points. All grid handling, unit conversion and

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
 """List the experimental-data files that initialising each model opens.
 
 Initialising a model loads the datasets it was fitted to (the library builds its chi-squared data structure; the numbers

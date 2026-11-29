@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 """matplotlib helpers: model curves and experimental data on the same axes.
 
 >>> import numpy as np, strangecalc as sc

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Mutation fuzzer for the file readers: the experimental datasets and the model parameter files.
 
 Each mutant replaces ONE file of a symlink copy of the share directory by a damaged version (truncated, a line deleted or

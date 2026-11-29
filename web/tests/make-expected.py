@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Expected results for web/tests/requests.json: what the compute API (Python) returns. The web page's JavaScript
 (web/compute.js with the WebAssembly module) must reproduce them; see compute-node.mjs.
 

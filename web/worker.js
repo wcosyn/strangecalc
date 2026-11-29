@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Web worker: runs one calculation request with the WebAssembly module and posts the result.
 // One worker (and so one module instance) per request: the library calls exit() on some errors, which ends the instance.
 // Messages in: {req, catalogue}.  Messages out: {progress: 0..1} | {result: {columns, rows}} | {error: string}.

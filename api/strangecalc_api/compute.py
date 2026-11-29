@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 """The calculation itself. Runs inside a worker process (see app.py), because the C++ library keeps global
 state and calls exit() on some errors."""
 from __future__ import annotations

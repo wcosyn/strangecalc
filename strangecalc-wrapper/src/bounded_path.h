@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Limits for the folder names that enter the library from outside.
 //
 // The legacy code builds file names in fixed buffers of MAX_LOCATION_STRING (4096) bytes with strcpy/strcat chains of the form

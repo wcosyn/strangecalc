@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Run a command in the pinned Emscripten container with the repository at /src and wasm/work at /work.
 #   wasm/emsdk.sh bash /src/wasm/build-gsl.sh
 #   wasm/emsdk.sh node /src/wasm/test/node-test.mjs /work/build-web/wasm/strangecalc.js /work/vectors.json

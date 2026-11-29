@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // C entry points of the WebAssembly module (called from JavaScript through ccall/cwrap).
 //
 //   void* sc_model_new(const char* fit_specification, int iso)

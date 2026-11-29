@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Calculation engines of the page: both return a promise of {columns, rows} for a request (the JSON of POST /calculate).
 //   StrangeCalcEngine.wasm  runs in the browser, in a web worker (one per request, so a library exit() or a hang is harmless)
 //   StrangeCalcEngine.api   calls the compute API

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-or-later
 """Browser end-to-end test of the page in WebAssembly mode (real Chrome through Playwright).
 
 usage: e2e.py [--chrome /usr/bin/google-chrome]     (web/wasm/strangecalc.{js,wasm,data} must exist; needs `pip install playwright`)

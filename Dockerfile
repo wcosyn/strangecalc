@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
 # strangecalc calculator: RPR-2007/2011 and VR-2014 kaon and pion production models.
 # ROOT-free, fully static: the final image holds one 4 MB binary plus the model/data files.
 #

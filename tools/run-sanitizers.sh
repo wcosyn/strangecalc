@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Build the Python module with AddressSanitizer and UBSan and run the Python test suite under it (all model channels, all 155
 # dataset importers, the 107 reference cases). Any report aborts the run. Needs pybind11, numpy and pytest in $PYTHON.
 #
