@@ -78,25 +78,3 @@ foreach(variant consistent lorentz lorentz_gaussian n varcutoff1 varcutoff2 y)
     LOOP D E H I M N T B ARGS ../setup_files/class{}/fit_specification 1 ${variant})
 endforeach()
 
-# chi squared of the iso-1 set of coupling constants, driven through the interactive strangecalc program
-file(MAKE_DIRECTORY ${RUNROOT}/tests/strangecalc_chisquared/output/photo/iso.1)
-file(WRITE ${RUNROOT}/chisquared_input.dat
-"../setup_files/
-./output/
-../../share/data/
-s
-1
-112,115,116,117,207,209
-1
-r
-s
-g
-s
-y
-g
-n
-1
-1
-")
-strangecalc_test(strangecalc_chisquared PROG strangecalc_cli
-  STDIN ${RUNROOT}/chisquared_input.dat GREP "chi squared for")

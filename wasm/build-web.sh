@@ -12,7 +12,7 @@ while IFS= read -r f; do
   mkdir -p "/work/web-share/data/$(dirname "$f")"
   cp "/src/strangecalc-wrapper/share/data/$f" "/work/web-share/data/$f"
 done < /src/wasm/data-files.txt
-emcmake cmake -S /src -B /work/build-web -DSTRANGECALC_WITH_ROOT=OFF -DSTRANGECALC_BUILD_TESTS=OFF -DSTRANGECALC_STATIC_LIBRARY=ON \
+emcmake cmake -S /src -B /work/build-web -DSTRANGECALC_WITH_ROOT=OFF -DSTRANGECALC_WITH_FITTING=OFF -DSTRANGECALC_BUILD_TESTS=OFF -DSTRANGECALC_STATIC_LIBRARY=ON \
   -DSTRANGECALC_BUILD_WASM=ON -DSTRANGECALC_WASM_SHARE=/work/web-share -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_FIND_ROOT_PATH=/work/gsl-wasm -DGSL_ROOT_DIR=/work/gsl-wasm >/work/web-configure.log 2>&1 \
   || { tail -30 /work/web-configure.log; exit 1; }

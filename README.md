@@ -105,7 +105,7 @@ with the authors.
 
 | Path | What it is |
 |---|---|
-| `strangecalc-wrapper/` | The physics library `libStrangecalc` (v10.3), the CLI tools `strangecalc` and `strangeweb`, the model parameter sets (`share/models`), the experimental database (`share/data`) and the library tests |
+| `strangecalc-wrapper/` | The physics library `libStrangecalc` (v10.3), the CLI tool `strangeweb`, the model parameter sets (`share/models`), the experimental database (`share/data`) and the library tests |
 | `website/strangecalc-site/` | The C++ command-line calculator `strangeCalculator` (the old PHP front-end is in `legacy/`) |
 | `core/` | `CoreModel.h`: the framework-neutral calculator core shared by the Python and WebAssembly modules |
 | `python/` | The Python package `strangecalc` (pybind11 module, data readers, matplotlib helpers, tests) |
@@ -114,6 +114,7 @@ with the authors.
 | `wasm/` | The WebAssembly build (Emscripten) and its tests |
 | `reference/` | Output of the **original 2014 binary** for 107 cases, with the scripts that produced it and the comparison tool |
 | `notebooks/` | The validation notebook (models against data) |
+| `fitting/` | The fit driver: the interactive `strangecalc` program (chi-squared and fits) and `simanneal`; not part of the calculator (CMake option `STRANGECALC_WITH_FITTING`) |
 | `strangecalc-viewer/` | A ROOT GUI viewer, `strangeViewer`: **unmaintained**, not built by CMake or CI, not used by the website; plot with `strangecalc.plot` instead |
 | `legacy/` | The old website and its deployment snapshot: **history only, never deploy** |
 

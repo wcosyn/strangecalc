@@ -64,8 +64,8 @@ set(STRANGECALC_SOURCES
   TMatrixElement.cpp TMatrixElementOld.cpp TMatrixElementCGLN.cpp
   TCalculateCGLNCoeff.cpp TCalculateCGLNMatrix.cpp TCalculateConsistentCoeff.cpp
   TCurrent.cpp TCalculateDiagram.cpp TensorRank2.cpp TensorRank3.cpp TensorRank4.cpp
-  TCGLNDiagnostic.cpp BetaIncomplete.cpp numtoa.cpp observables.cpp dataset_import.cpp chisquared.cpp fit_driver.cpp io_specific.cpp
-  strange_func.cpp simanneal.cpp calcMatrixElement.cpp
+  TCGLNDiagnostic.cpp BetaIncomplete.cpp numtoa.cpp observables.cpp dataset_import.cpp chisquared.cpp vertex.cpp io_specific.cpp
+  strange_func.cpp calcMatrixElement.cpp
   FormFactorParametrization.cpp FormFactorSpecification.cpp TStrangeCalc.cc
   TKinematics.cpp TStrangeModel.cpp TCalcInfo.cpp TMultiModel.cpp)
 # ROOT layer: experimental datasets (TTree), ROOT integrators, griddings
@@ -83,7 +83,7 @@ set(STRANGECALC_HEADERS
   Matrix.h TMatrixElement.h TCachemap.h TCalculateCGLNMatrix.h TCalculateCGLNCoeff.h
   TCalculateConsistentCoeff.h TCalculateDiagram.h TCurrent.h Tensor.h TensorRank2.h
   TensorRank3.h TensorRank4.h TMatrixElementOld.h TMatrixElementCGLN.h TCGLNDiagnostic.h
-  BetaIncomplete.h numtoa.h fitting.h io_specific.h strange_func.h simanneal.h
+  BetaIncomplete.h numtoa.h fitting.h io_specific.h strange_func.h
   calcMatrixElement.h FormFactorParametrization.h FormFactorSpecification.h TStrangeCalc.h
   TKinematics.h TStrangeModel.h TCalcInfo.h TDataset.h TMultiModel.h TGridded.h
   TAveragedObservable.h strangecalc_path.h)
@@ -138,16 +138,12 @@ endif()
 # ---- command line programs ----------------------------------------------------------------
 # The target must not differ from the library target "Strangecalc" only by case (Windows and macOS file systems
 # are case-insensitive, and Visual Studio then sees a project depending on itself); the program keeps its name.
-add_executable(strangecalc_cli src/strangecalc.cpp)
-set_target_properties(strangecalc_cli PROPERTIES OUTPUT_NAME strangecalc)
-target_link_libraries(strangecalc_cli PRIVATE Strangecalc)
-
 configure_file(strangeweb/strangeweb.cpp.in "${CMAKE_CURRENT_BINARY_DIR}/generated/strangeweb.cpp" @ONLY)
 add_executable(strangeweb "${CMAKE_CURRENT_BINARY_DIR}/generated/strangeweb.cpp")
 target_link_libraries(strangeweb PRIVATE Strangecalc)
 
 # ---- install ------------------------------------------------------------------------------
-install(TARGETS Strangecalc strangecalc_cli strangeweb
+install(TARGETS Strangecalc strangeweb
   EXPORT StrangecalcTargets
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}

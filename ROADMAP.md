@@ -313,8 +313,8 @@ is not in them: it sits inside files the calculator compiles and needs. Facts, m
   which cannot be skipped without changing some results by about 0.2 %**), the observable computation `calculate_photo/
   electro/kaoncap_observable` (~3,100 lines: calculator core in a file with the wrong name), chi-squared and parameter
   bookkeeping (~900 lines, called during model setup), and the actual fit driver `fittingprocess`/`insertvertex` (~1,300).
-- `simanneal.cpp` (1,074 lines) is referenced from the fit driver in `fitting.cpp`, not from the calculator, but it is compiled
-  and linked into the ROOT-free library today. `src/strangecalc.cpp` (the `strangecalc_cli` program) is the interactive fit driver.
+- `simanneal.cpp` (1,074 lines) is referenced from the fit driver in `fitting.cpp`, not from the calculator (it was compiled
+  and linked into the ROOT-free library until step 2a). `src/strangecalc.cpp` (the `strangecalc_cli` program) is the interactive fit driver.
 
 So a clean minimal repository needs one extra, purely mechanical step before moving anything: split `fitting.cpp` by
 function into `observables.cpp`, `dataset_import.cpp`, `chisquared.cpp` and `fit_driver.cpp` (tests pin every output, so a
@@ -326,9 +326,15 @@ Steps (each its own pull request, verified with the ROOT-free and the ROOT build
       `fit_driver.cpp` (688); no code changes (every non-blank line of the original is in exactly one new file; the only
       additions are the private header `fitting_internal.h` with the shared struct and one declaration). 123/123 tests with and
       without ROOT, 136 Python tests
-- [ ] 2. Move the fit driver (`fit_driver.cpp`, `simanneal.cpp`, `strangecalc.cpp`) and the ROOT layer (`TDataset`, `TGridded`,
-      `TAveragedObservable`, `TMultiModel`, dictionary, `.root` files and builders, `strangecalc-viewer`, `Dockerfile.root`)
-      into `fitting/`, enabled by a CMake option (the ROOT-free library no longer compiles them)
+- [ ] 2. Move the fit driver and the ROOT layer into `fitting/`, enabled by a CMake option, in two parts:
+  - [x] 2a. The fit driver: `fitting/src/{fit_driver,simanneal,strangecalc}.cpp` + `simanneal.h` and the `strangecalc_chisquared`
+        test (`fitting/CMakeLists.txt`, option `STRANGECALC_WITH_FITTING`, default ON; OFF in the wheels, the container and the
+        WebAssembly builds, which hold the calculator only). `insertvertex` and `store_vertex_value`, which the calculator itself
+        calls, stay in the core as `strangecalc-wrapper/src/vertex.cpp` (they were in `fit_driver.cpp`). The calculator library no
+        longer compiles the fit driver or `simanneal`. 124 tests with and without ROOT (123 with fitting OFF), 198 Python tests
+  - [ ] 2b. The ROOT layer (`TDataset`, `TGridded`, `TAveragedObservable`, `TMultiModel`, dictionary, `.root` files and
+        builders, `strangecalc-viewer`, `Dockerfile.root`); `TStrangeModel` and `TStrangeCalc` still have ROOT-only parts
+        (`#ifndef STRANGECALC_NO_ROOT`, `TMultiModel` as a friend) that need a decision first
 - [ ] 3. Decide the rest in detail (`initial_plan.txt`, the legacy `website/` PHP, `legacy-deploy`, `reference/run_reference.sh`
       and its tools, which need the 2014 disk image)
 - [ ] 4. Create the public repository from this one after the phase 5 licence and authors steps (only the history of the shipped
