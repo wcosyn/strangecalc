@@ -1,0 +1,156 @@
+iso,id,file,source,basis,note
+1,101,diff.saphir.98,saphir98,file,
+1,102,tot.saphir.98,saphir98,file,
+1,103,rec.saphir.98,saphir98,file,
+1,104,diff.saphir.03,saphir03,inferred,
+1,105,diff.saphir.fwang.03,saphir03,inferred,
+1,106,rec.saphir.03,saphir03,inferred,
+1,107,rec.saphir.fwang.03,saphir03,inferred,"the file cites Phys. Lett. B 445, 20 (SAPHIR '98) but the description says '03"
+1,108,diff.clas-cmu.03,clas-cmu03,inferred,
+1,109,diff.clas-cmu.fwang.03,clas-cmu03,inferred,
+1,110,rec.clas-cmu.03,clas-cmu03,inferred,
+1,111,rec.clas-cmu.fwang.03,clas-cmu03,inferred,
+1,112,rec.clas-cmu.exfwang.03,clas-cmu03,inferred,
+1,113,diff.clas.05,clas05,inferred,
+1,114,diff.clas.fwang.05,clas05,inferred,
+1,115,diff.clas.exfwang.05,clas05,inferred,
+1,116,cxz_clas,clas07-cxz,inferred,
+1,117,pho.spring8.03,spring8-03,file,the file names Zegers et al. (2003) with a garbled journal reference
+1,118,diff.spring8.04,leps-sumihama06,proposed,SPring-8 (LEPS) K+ Lambda data from 2004; the file names no source
+1,119,pho.graal.05,graal06,inferred,
+1,120,pho.fwang.graal.05,graal06,inferred,
+1,121,rec.graal.05,graal06,inferred,
+1,122,rec.fwang.graal.05,graal06,inferred,
+1,123,tar.bonn.78,bonn78,file,
+1,124,diff.leps.07,leps07,file,
+1,125,diff.leps.07_cos,leps07,file,
+1,126,pho.leps.07,leps07,file,
+1,127,tar.graal.08,graal08,file,the file cites arXiv:0807.3839
+1,128,olt.graal.08,graal08,file,the file cites arXiv:0807.3839
+1,130,diff.clas.poscos.05,clas05,inferred,
+1,131,cxz_clas.poscos,clas07-cxz,inferred,
+1,132,tar.graal.poscos.08,graal08,file,the file cites arXiv:0807.3839
+1,133,olt.graal.poscos.08,graal08,file,the file cites arXiv:0807.3839
+1,134,diff.clas.09,clas09,file,the file cites arXiv:0912.4274
+1,135,rec.clas.09,clas09,file,the file cites arXiv:0912.4274
+1,136,diff.clas.poscos.09,clas09,file,the file cites arXiv:0912.4274
+1,137,rec.clas.poscos.09,clas09,file,the file cites arXiv:0912.4274
+1,138,diff.clas.exfwang.09,clas09,file,the file cites arXiv:0912.4274
+1,139,rec.clas.exfwang.09,clas09,file,the file cites arXiv:0912.4274
+1,201,cea_72,cea72,file,
+1,202,harvard_cornell_74,cornell74,file,
+1,203,harvard_cornell_77,cornell77;cornell77-sep,file,
+1,204,jlab_e93_018,jlab03,file,
+1,205,lambda-3str-2.567.dat,jlab06,file,
+1,206,lambda-3str-2.567-lt.dat,jlab06,file,
+1,207,lambda-3str-4.056.dat,jlab06,file,
+1,208,lambda-4str-epsphi.dat,jlab06,file,
+1,209,clas_E-00-112_iso-1_sigma-ltprime,clas08-ltprime,file,the file cites arXiv:0801.4711
+1,210,coman_2009_arxiv0911-3943_sigma_l+t.dat,clas10-coman,file,the file cites arXiv:0911.3943
+1,211,coman_2009_arxiv0911-3943_sigma_t.dat,clas10-coman,file,the file cites arXiv:0911.3943
+1,212,coman_2009_arxiv0911-3943_sigma_l.dat,clas10-coman,file,the file cites arXiv:0911.3943
+1,213,carman_2009_PRC79-065205_transPol_unprimed_ebeam4gev.dat,clas09-pol,file,
+1,214,carman_2009_PRC79-065205_transPol_unprimed_ebeam6gev.dat,clas09-pol,file,
+1,215,carman_2009_PRC79-065205_lt_ratio.dat,clas09-pol,file,
+1,216,cha_2000_phd_exp-E91-016_sigma_l+t.dat,cha-phd,file,"Ph.D. thesis, unpublished"
+1,217,CLAS_U-LT-TT_E=5.499,clas13,file,
+1,218,CLAS_LT'_E=5.499,clas13,file,
+1,219,CLAS_induced_Lambda_pol,clas14-induced,inferred,"the file says 'unpublished data (2014)'; published as Gabrielyan et al., PRC 90, 035202"
+1,401,diff.slac.t.69,slac69-t,file,
+1,402,diff.slac.u.69,slac69-u,file,
+1,403,pho.slac.t.79,slac79,file,
+1,404,rec.desy.t.72,desy72,file,
+1,405,diff.clas.exfwang.HE.09,clas09,file,the file cites arXiv:0912.4274
+1,406,rec.clas.exfwang.HE.09,clas09,file,the file cites arXiv:0912.4274
+1,501,Cornell_unseparated_1974-kaonHighE,cornell74,file,
+1,502,Cornell_unseparated_1977-kaonHighE,cornell77,file,
+1,503,CLAS_U-LT-TT_E=5.499-kaonHighE,clas13,file,
+1,504,CLAS_LT'_E=5.499-kaonHighE,clas13,file,
+1,505,CLAS_induced_Lambda_pol-kaonHighE,clas14-induced,inferred,"the file says 'unpublished data (2014)'; published as Gabrielyan et al., PRC 90, 035202"
+2,101,diff.saphir.98,saphir98,file,
+2,102,tot.saphir.98,saphir98,file,
+2,103,rec.saphir.98,saphir98,file,
+2,104,diff.saphir.03,saphir03,inferred,"for 106 and 107 the file cites Phys. Lett. B 445, 20 (SAPHIR '98) but the description says '03"
+2,105,diff.saphir.fwang.03,saphir03,inferred,"for 106 and 107 the file cites Phys. Lett. B 445, 20 (SAPHIR '98) but the description says '03"
+2,106,rec.saphir.03,saphir03,inferred,"for 106 and 107 the file cites Phys. Lett. B 445, 20 (SAPHIR '98) but the description says '03"
+2,107,rec.saphir.fwang.03,saphir03,inferred,"for 106 and 107 the file cites Phys. Lett. B 445, 20 (SAPHIR '98) but the description says '03"
+2,108,diff.clas-cmu.03,clas-cmu03,inferred,
+2,109,diff.clas-cmu.fwang.03,clas-cmu03,inferred,
+2,110,rec.clas-cmu.03,clas-cmu03,inferred,
+2,111,rec.clas-cmu.fwang.03,clas-cmu03,inferred,
+2,112,rec.clas-cmu.exfwang.03,clas-cmu03,inferred,
+2,113,diff.clas.05,clas05,inferred,
+2,114,diff.clas.fwang.05,clas05,inferred,
+2,115,diff.clas.exfwang.05,clas05,inferred,
+2,116,cxz_clas,clas07-cxz,inferred,
+2,117,pho.spring8.03,spring8-03,inferred,
+2,118,diff.spring8.04,leps-sumihama06,proposed,SPring-8 (LEPS) data from 2004; the file names no source
+2,119,pho.graal.05,graal06,inferred,
+2,120,pho.fwang.graal.05,graal06,inferred,
+2,121,rec.graal.05,graal06,inferred,
+2,122,rec.fwang.graal.05,graal06,inferred,
+2,123,diff.leps.06,leps-sumihama06,proposed,"CONFLICT: the file cites 'KOHRI 06 PRL 97, 082003', but that paper measures gamma n -> K+ Sigma- (it fits channel 6). The LEPS K+ Sigma0 data are in Sumihama et al., PRC 73, 035214. Authors to confirm"
+2,124,pho.leps.06,leps-sumihama06,proposed,"CONFLICT: the file cites 'KOHRI 06 PRL 97, 082003', but that paper measures gamma n -> K+ Sigma- (it fits channel 6). The LEPS K+ Sigma0 data are in Sumihama et al., PRC 73, 035214. Authors to confirm"
+2,130,diff.clas.poscos.05,clas05,inferred,
+2,131,cxz_clas.poscos,clas07-cxz,inferred,
+2,132,diff.clas.10,clas10,file,
+2,133,diff.clas.poscos.10,clas10,file,
+2,134,rec.clas.10,clas10,file,
+2,135,rec.clas.poscos.10,clas10,file,
+2,201,cea_72,cea72,file,
+2,202,harvard_cornell_74,cornell74,file,
+2,203,harvard_cornell_77,cornell77;cornell77-sep,file,
+2,204,jlab_e93_018,jlab03,file,
+2,205,sigma0-3str-2.567.dat,jlab06,file,
+2,206,sigma0-3str-2.567-lt.dat,jlab06,file,
+2,207,sigma0-3str-4.056.dat,jlab06,file,
+2,208,sigma0-4str-epsphi.dat,jlab06,file,
+2,209,carman_2009_PRC79-065205_transPol_unprimed.dat,clas09-pol,file,
+2,210,cha_2000_phd_exp-E91-016_sigma_l+t.dat,cha-phd,file,"Ph.D. thesis, unpublished"
+2,401,diff.slac.t.69,slac69-t,file,
+2,402,diff.slac.u.69,slac69-u,file,
+2,403,pho.slac.t.79,slac79,file,
+2,404,diff.clas.exfwang.HE.10,clas10,file,
+2,405,rec.clas.exfwang.HE.10,clas10,file,
+3,101,diff.saphir.99,saphir99,file,
+3,102,tot.saphir.99,saphir99,file,
+3,103,rec.saphir.99,saphir99,file,
+3,104,diff.saphir.05,saphir05,inferred,"the file cites Phys. Lett. B 464, 331 (SAPHIR '99) but the description says '05; Lawall et al. (EPJA 24, 275) is the K0 Sigma+ paper of 2005"
+3,105,diff.fwangles.saphir.05,saphir05,inferred,"the file cites Phys. Lett. B 464, 331 (SAPHIR '99) but the description says '05; Lawall et al. (EPJA 24, 275) is the K0 Sigma+ paper of 2005"
+3,106,rec.saphir.05,saphir05,file,
+3,107,rec.fwangles.saphir.05,saphir05,inferred,"the file cites Phys. Lett. B 464, 331 (SAPHIR '99) but the description says '05; Lawall et al. (EPJA 24, 275) is the K0 Sigma+ paper of 2005"
+3,108,tot.saphir.05,saphir05,file,
+3,109,diff.clas.03,clas03-k0sigma,unknown,the file names no source; McNabb et al. (CLAS '03) covers K+ Lambda and K+ Sigma0 only. Authors to identify
+3,110,diff.cbelsa-taps.07,cbelsa07,inferred,"Castelijns et al., EPJA 35, 39 (2008) is the CB-ELSA/TAPS K0 Sigma+ paper"
+3,111,tot.cbelsa-taps.07,cbelsa07,inferred,"Castelijns et al., EPJA 35, 39 (2008) is the CB-ELSA/TAPS K0 Sigma+ paper"
+3,112,rec.cbelsa-taps.07,cbelsa07,inferred,"Castelijns et al., EPJA 35, 39 (2008) is the CB-ELSA/TAPS K0 Sigma+ paper"
+3,113,diff.mami-c.2012,mami12-prelim,unknown,preliminary data; the file names no source. Authors to identify
+3,114,rec.mami-c.2012,mami12-prelim,unknown,preliminary data; the file names no source. Authors to identify
+4,101,pho.clas.09,clas09-pho-private,unpublished,
+5,101,pho.clas.09,clas09-pho-private,unpublished,
+6,101,diff.leps.06,leps-kohri06,file,
+6,102,pho.leps.06,leps-kohri06,file,
+6,103,diff.clas.2010,clas10-kmsigma,file,the file cites arXiv:0912.4833
+8,801,JLab_Fpi-1,fpi-blok08,file,
+8,802,SAID_electro-Fpi-2(Tadevosyan)-diff_phi,fpi-tadevosyan07,file,the file cites nucl-ex/0607007
+8,803,SAID_electro-Fpi-2(Horn)-diff_phi,horn-phd,file,"Ph.D. thesis, unpublished"
+8,804,JLab_Fpi-2,fpi-blok08,file,
+8,805,JLab_pi-CT_unseparated,pict-qian10,file,"the file cites arXiv:0908.1616, published as PRC 81, 055209 (2010)"
+8,806,DESY_proton-U_TT_LT,desy-brauel79,file,
+8,807,JLab-a_lu,clas-avakian04,file,
+8,808,DESY_separated_Q2=0.35_W=2.10,desy-ackermann78,file,
+8,809,DESY_separated_Q2=0.70_W=2.19,desy-brauel79,file,
+8,810,HERMES-diff_U,hermes08,file,
+8,811,JLab_pi-CT_separated,pict-horn08,file,
+8,812,SAID_electro-CEA_1973-diff_phi,cea-brown73,file,
+8,813,SAID_electro-CEA_1973-diff_LT,cea-brown73,file,
+8,814,SAID_electro-CEA_1973-diff_TT-LT,cea-brown73,file,
+8,815,SAID_electro-Cornell_1974-diff_phi,cornell-bebek74,proposed,"the file cites Phys. Rev. D 9, 5 (1974), which INSPIRE does not have; PRD 9, 1229 (Bebek et al., 1974) is the nearest match. Authors to confirm"
+8,816,SAID_electro-Cornell_1974-diff_U-TT-LT,cornell-bebek74,proposed,"the file cites Phys. Rev. D 9, 5 (1974), which INSPIRE does not have; PRD 9, 1229 (Bebek et al., 1974) is the nearest match. Authors to confirm"
+8,817,SAID_electro-Cornell_1976-diff_phi,cornell-bebek76,file,
+8,818,SAID_electro-Cornell_1976-diff_L-T,cornell-bebek76-lt,file,
+8,819,SAID_electro-Cornell_1978-diff_phi,cornell-bebek78,file,
+8,820,CLAS2013_unseparated,clas-park13,file,
+10,1001,DESY_neutron-U_TT_LT,desy-brauel79,file,
+10,1002,SAID_electro-Cornell_1976-diff_phi-neutron,cornell-bebek76,file,
+10,1003,SAID_electro-Cornell_1978-diff_phi-neutron,cornell-bebek78,file,

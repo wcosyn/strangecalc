@@ -11,6 +11,8 @@ exactly what the original ``TDataset`` and the fits used. Kinematic columns are 
 """
 from __future__ import annotations
 
+import csv
+import functools
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -41,7 +43,7 @@ _JOURNAL = re.compile(r"(?:Phys\.?\s*Rev\.?\s*(?:Lett\.?)?\s*[A-D]?\s*\d+|Phys\.
 
 
 def _reference(path: str) -> Dict[str, Optional[str]]:
-    """Best-effort paper reference scraped from the free-text header/footer of a legacy data file.
+    """Fallback for datasets that are not in references.csv: paper reference scraped from the legacy data file's text.
 
     The files have no common header format, so this finds an arXiv id and/or a journal citation
     anywhere in the file; either entry is ``None`` when the file does not mention one (about 40 %).
@@ -53,6 +55,40 @@ def _reference(path: str) -> Dict[str, Optional[str]]:
     ax = _ARXIV.search(text)
     jr = _JOURNAL.search(text)
     return {"arxiv": ax.group(1) if ax else None, "journal": " ".join(jr.group(0).split()) if jr else None}
+
+
+@functools.lru_cache(maxsize=1)
+def _tables():
+    """The curated publication tables shipped next to the data files: ``sources.csv`` (one row per paper, fetched from
+    INSPIRE-HEP by ``tools/fetch-sources.py``) and ``references.csv`` (which dataset comes from which paper)."""
+    root = _share_dir() / "data"
+    try:
+        with open(root / "sources.csv", newline="", encoding="utf-8") as f:
+            sources = {r["key"]: r for r in csv.DictReader(f)}
+        with open(root / "references.csv", newline="", encoding="utf-8") as f:
+            refs = {(int(r["iso"]), int(r["id"])): r for r in csv.DictReader(f)}
+    except OSError:
+        return {}, {}
+    return sources, refs
+
+
+def sources() -> Dict[str, Dict[str, str]]:
+    """The publications the datasets come from: ``key -> {authors, title, journal, year, doi, arxiv, inspire, status}``.
+
+    ``status`` is ``published``, ``thesis``, ``unpublished`` or ``unknown`` (source still to be identified)."""
+    return {k: dict(v) for k, v in _tables()[0].items()}
+
+
+def _curated_reference(iso: int, id: int) -> Optional[Dict[str, object]]:
+    src, refs = _tables()
+    row = refs.get((iso, id))
+    if row is None:
+        return None
+    keys = row["source"].split(";")
+    first = src[keys[0]]
+    return {"arxiv": first["arxiv"] or None, "journal": first["journal"] or None, "doi": first["doi"] or None,
+            "title": first["title"] or None, "authors": first["authors"] or None, "year": first["year"] or None,
+            "status": first["status"], "sources": keys, "basis": row["basis"], "note": row["note"] or None}
 
 
 def _locate(name: str, iso: int) -> str:
@@ -113,7 +149,9 @@ class Dataset:
     physical: np.ndarray          # bool: point inside the physical region
     meta: Dict[str, object] = field(default_factory=dict)
     kin: Dict[str, np.ndarray] = field(default_factory=dict)
-    reference: Dict[str, Optional[str]] = field(default_factory=dict)   # {"arxiv": ..., "journal": ...}
+    # the paper: arxiv, journal, doi, title, authors, year, status, sources (keys, see sources()), basis, note
+    # (basis: "file" = named in the data file, "inferred" = from the description, "proposed"/"unknown" = to confirm)
+    reference: Dict[str, object] = field(default_factory=dict)
 
     def __getattr__(self, name):
         kin = self.__dict__.get("kin", {})
@@ -200,4 +238,5 @@ def load(iso: int, id: int) -> Dataset:
             if k in raw}
     return Dataset(id, iso, info[id].description, raw["file"], raw["reaction"],
                    np.array(raw["observable"]), np.asarray(raw["amplitude"]), np.asarray(raw["error"]),
-                   np.asarray(raw["physical"]) > 0.5, meta, kin, _reference(_locate(raw["file"], iso)))
+                   np.asarray(raw["physical"]) > 0.5, meta, kin,
+                   _curated_reference(iso, id) or _reference(_locate(raw["file"], iso)))

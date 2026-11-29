@@ -16,5 +16,9 @@ GIL, which serialises all calls: threads are safe to use but give no speed-up. T
 
 ## Dataset references
 
-`Dataset.reference` holds `{"arxiv": ..., "journal": ...}` scraped from the free text of the legacy data file
-(about 65 % of the datasets mention one); `plot.data(..., cite=True)` adds it to the legend.
+Every dataset has a row in `share/data/references.csv` naming the paper it comes from, and `share/data/sources.csv` holds the
+papers (authors, title, journal, year, DOI, arXiv id, INSPIRE record), fetched from INSPIRE-HEP by `tools/fetch-sources.py`, so an
+arXiv listing carries its published reference. `Dataset.reference` has `arxiv`, `journal`, `doi`, `title`, `authors`, `year`,
+`status` and `basis`: `file` = the source is named in the data file, `inferred` = taken from the description (collaboration,
+year, reaction), `proposed` or `unknown` = still to be confirmed or identified by the authors. `sc.data.sources()` lists all
+papers; `plot.data(..., cite=True)` puts the journal reference in the legend.

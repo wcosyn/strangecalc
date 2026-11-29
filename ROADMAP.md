@@ -165,7 +165,12 @@ layer on the ROOT-free core and do all plotting with matplotlib (Plotly in the b
 ### Experimental data in Python
 
 - [x] Reader for the experimental datasets (`strangecalc.data`: `catalogue(iso)`, `load(iso, id)`, `Dataset.to_frame()`). It calls the library's own C importers, the same ones `TDataset` used, so the numbers are exactly what the fits saw, and no ROOT or `uproot` is needed. All 8 channels with data load (the original menu's dataset 129 of channels 1 and 2 selects no file and is skipped)
-- [x] Attach the paper reference to the `Dataset` (`Dataset.reference`, best effort: the headers have no common format, so 101 of 155 datasets yield an arXiv id or journal citation; the rest still need it added by hand with the authors)
+- [x] Attach the paper reference to the `Dataset`. First a best-effort scrape of the data files (101 of 155 hits, some wrong); now a
+      curated table: `share/data/references.csv` (dataset -> paper, with `basis` = file / inferred / proposed / unknown) and
+      `sources.csv` (52 papers with authors, title, journal, DOI, arXiv id, INSPIRE record, fetched from INSPIRE-HEP by
+      `tools/fetch-sources.py`, so arXiv listings carry the published reference). `DATA_SOURCES.md` is generated from them. 97
+      datasets name their paper in the file, 47 were identified from the description, **9 await the authors** (3 unknown: CLAS '03
+      and MAMI-C '12 K0 Sigma+; 6 proposed: SPring-8 '04, LEPS K+ Sigma0 whose file cites a paper on K+ Sigma-, and Bebek PRD 9 5)
 - [x] Per-dataset χ² of the model against the data (`Dataset.predict(model)`, `Dataset.chi2(model)`). It is a plain χ² on the published errors; the C++ `ChiSquared` (ROOT layer, with its polarization weighting) is not reproduced yet
 
 ### Plotting
