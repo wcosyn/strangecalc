@@ -35,7 +35,7 @@ Python, wheels (Linux, macOS, Windows), API, web and WebAssembly jobs; if CI can
 
 ## Structure
 
-`strangecalc-wrapper/` library, tests, models and data · `fitting/` the fit driver (`strangecalc` program, `simanneal`; CMake option `STRANGECALC_WITH_FITTING`, off in wheels, container and WebAssembly; will not be in the public repo) · `core/CoreModel.h` calculator core shared by Python and WebAssembly ·
+`strangecalc-wrapper/` library, tests, models and data · `fitting/` everything that is not the calculator: the fit driver (`strangecalc` program, `simanneal`; option `STRANGECALC_WITH_FITTING`, off in wheels, container and WebAssembly), the ROOT layer (`TDataset`, `TGridded`, ..., needed by `STRANGECALC_WITH_ROOT=ON`), `.root` data, `viewer/`, `Dockerfile.root`; will not be in the public repo · `core/CoreModel.h` calculator core shared by Python and WebAssembly ·
 `python/` package · `api/` service · `web/` page (`compute.js` is a port of the API's grid logic) · `wasm/` build and tests ·
 `website/strangecalc-site/` the C++ CLI `strangeCalculator` (used by tests and the container) · `legacy/` the old PHP site:
 **history only, never build, deploy or reference it** (CI fails if a workflow or Dockerfile does) · `notebooks/` validation notebook.
