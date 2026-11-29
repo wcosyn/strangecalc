@@ -4,6 +4,10 @@ Goal: a maintained, buildable code base, a Python interface with modern plotting
 the RPR and VR models that is cheap and safe to host. Ideally it runs from GitHub with as little server
 administration as possible.
 
+This roadmap documents the 2026 revival of the code, carried out by Wim Cosyn, who supervised Claude Sonnet 5.5 (an AI coding
+assistant from Anthropic) doing the porting work and takes responsibility for it, including any errors introduced during the port.
+Results are pinned to the output of the original 2014 binary (`reference/`).
+
 Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-26.
 
 ## Where we are
