@@ -17,7 +17,7 @@ COPY strangecalc-wrapper strangecalc-wrapper
 COPY website/strangecalc-site website/strangecalc-site
 COPY reference reference
 RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/strangecalc \
-        -DSTRANGECALC_WITH_ROOT=OFF -DSTRANGECALC_STATIC=ON \
+        -DSTRANGECALC_WITH_ROOT=OFF -DSTRANGECALC_WITH_FITTING=OFF -DSTRANGECALC_STATIC=ON \
  && cmake --build build \
  && ctest --test-dir build -j4 --output-on-failure \
  && cmake --install build

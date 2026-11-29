@@ -13,6 +13,12 @@ set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
 # libStrangecalc, strangecalc, strangeweb and the tests
 add_subdirectory(strangecalc-wrapper)
 
+# The fit driver (`strangecalc` program). The minimal public repository does not contain fitting/, hence the EXISTS check.
+option(STRANGECALC_WITH_FITTING "Build the fit driver in fitting/ (chi-squared and fitting program)" ON)
+if(STRANGECALC_WITH_FITTING AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/fitting/CMakeLists.txt)
+  add_subdirectory(fitting)
+endif()
+
 # strangeCalculator: the command line program the web calculator calls
 add_subdirectory(website/strangecalc-site)
 
