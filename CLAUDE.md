@@ -42,6 +42,8 @@ Python, wheels (Linux, macOS, Windows), API, web and WebAssembly jobs; if CI can
 `website/strangecalc-site/` the C++ CLI `strangeCalculator` (used by tests and the container) · `legacy/` the old PHP site:
 **history only, never build, deploy or reference it** (CI fails if a workflow or Dockerfile does) · `notebooks/` validation notebook.
 
+After the repo split (ROADMAP, "Working with two repositories"): shared code is changed only in `strangecalc`; `strangecalc-full` adds `fitting/` and syncs with `git merge upstream/main`.
+
 ## Gotchas
 
 - The C++ library keeps **global state**, is not thread-safe, and calls **`exit(1)`** on many errors (`error_exit`). Callers validate

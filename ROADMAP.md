@@ -371,6 +371,38 @@ Steps (each its own pull request, verified with the ROOT-free and the ROOT build
       the public paths (decision in step 3); blocked on the authors' confirmation
 - [ ] 5. Create `strangecalc-full` with `strangecalc` as its `upstream` remote and move the ROOT CI there
 
+### Working with two repositories (after step 5)
+
+Two normal clones, side by side (a VS Code multi-root workspace file for both is kept as `~/Git/strangecalc.code-workspace`):
+
+```
+~/Git/strangecalc/        origin = strangecalc (public)
+~/Git/strangecalc-full/   origin = strangecalc-full, upstream = strangecalc
+```
+
+| You are working on | Work in | Branch and pull request in |
+|---|---|---|
+| calculator, Python, API, web, WebAssembly, wheels, data tables, docs | `strangecalc` | `strangecalc` |
+| fit driver, ROOT layer, `.root` data, viewer (`fitting/`) | `strangecalc-full` | `strangecalc-full` |
+
+`strangecalc-full` is a complete copy of `strangecalc` plus `fitting/`, so it builds and tests everything on its own; open it when you
+need the fit program or the ROOT build (separate build directory in each clone). **Never change shared files in `strangecalc-full`**:
+make that change in `strangecalc`, merge it, then bring it over.
+
+Setup and sync of `strangecalc-full`:
+
+```bash
+git clone <url of strangecalc-full> ~/Git/strangecalc-full && cd ~/Git/strangecalc-full
+git remote add upstream <url of strangecalc>
+# after changes have been merged in strangecalc:
+git fetch upstream && git switch main && git merge upstream/main   # a merge, never a rebase; no force-push
+```
+
+`fitting/` is disjoint from everything the public repository changes, so the merge should not conflict. If it does, a shared file was
+edited in `strangecalc-full`: move that change to `strangecalc`. CI: the public repository runs the full matrix (wheels on Linux,
+macOS and Windows, API, web, WebAssembly, container); `strangecalc-full` needs only Linux with ROOT. The private `GhentExclusive`
+repository stays as the archive (history, the legacy site, working notes) and receives no further development once step 4 is done.
+
 ## Open questions for you
 
 1. Can someone at UGent confirm whether the `ssftrac` svn repository (with full history) still exists?
