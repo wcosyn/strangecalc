@@ -126,8 +126,8 @@ reviewed. If you find a discrepancy, please open an issue.
 ## Acknowledgements
 
 <!-- DRAFT wording: to be reviewed by the authors before the repository is made public -->
-strangecalc was developed in the Ghent nuclear theory group (Department of Physics and Astronomy, Ghent University). The authors
-of the code are T. Corthals, L. De Cruz, D. Ireland, S. Janssen, P. Vancraeyveld and T. Vrancx (`strangecalc-wrapper/AUTHORS`); the
+strangecalc was developed in the nuclear theory group at Ghent University (Department of Physics and Astronomy), with D. Ireland
+(University of Glasgow) as a close collaborator on parts of the project. The authors of the code are T. Corthals, L. De Cruz, D. Ireland, S. Janssen, P. Vancraeyveld and T. Vrancx (`strangecalc-wrapper/AUTHORS`); the
 models are described in the papers listed under *Citing*, with J. Ryckebusch. This port (CMake build, Python package, web
 calculator, tests) builds on the original 2014 sources and is checked against the results of the original binary. The experimental data are courtesy of the SAPHIR, CLAS, GRAAL, LEPS, CB-ELSA/TAPS, MAMI and other collaborations and
 of the papers in `DATA_SOURCES.md`; bibliographic data come from INSPIRE-HEP. [GSL](https://www.gnu.org/software/gsl/) provides the
