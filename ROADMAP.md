@@ -195,6 +195,12 @@ layer on the ROOT-free core and do all plotting with matplotlib (Plotly in the b
       dataset 502: one point carries the value of another kinematic setting; not corrected yet, it would change the fit data). HEPData
       itself has a few errors on the way (a mislabelled energy in Sumihama Table 14, swapped table descriptions for Kohri, two error typos
       and seven missing values for Bebek '78)
+- [ ] Open data questions, kept as notes in `references.csv` (shown in `DATA_SOURCES.md`; the data files are not changed until the
+      data's authors confirm): the Cornell '77 K+ Lambda point (iso 1, dataset 502), and the CLAS beam asymmetry of gamma n -> K0 Sigma0
+      (iso 5, dataset 101: the E=1.9 GeV bin and one point at 1.3 GeV differ from the plots of the thesis it comes from)
+- [x] Data file legends: ten files (`diff.clas.03`, both `mami-c.2012`, `pho.clas.09` of channels 4 and 5, `diff.clas.2010`,
+      `diff.cbelsa-taps.07`, the `dummy.*` copies) labelled column 3 "W (GeV)"; it is the photon lab energy, as the importers read it
+      (2026-11-30, comment lines only)
 - [x] Per-dataset χ² of the model against the data (`Dataset.predict(model)`, `Dataset.chi2(model)`). It is a plain χ² on the published errors; the C++ `ChiSquared` (ROOT layer, with its polarization weighting) is not reproduced yet
 
 ### Plotting
