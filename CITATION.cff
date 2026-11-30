@@ -15,19 +15,28 @@ version: 10.3.0
 authors:
   - given-names: Tamara
     family-names: Corthals
+    affiliation: "Ghent University"
+  - given-names: Wim
+    family-names: Cosyn
+    affiliation: "Florida International University"
   - given-names: Lesley
     family-names: De Cruz
+    affiliation: "Ghent University"
   - given-names: Dave
     family-names: Ireland
     affiliation: "University of Glasgow"
   - given-names: Stijn
     family-names: Janssen
+    affiliation: "Ghent University"
   - given-names: Pieter
     family-names: Vancraeyveld
+    affiliation: "Ghent University"
   - given-names: Tom
     family-names: Vrancx
+    affiliation: "Ghent University"
   - given-names: J.
     family-names: Ryckebusch
+    affiliation: "Ghent University"
 keywords:
   - kaon photoproduction
   - kaon electroproduction
