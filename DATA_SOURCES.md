@@ -24,11 +24,98 @@ All datasets are linked with basis *file* or *inferred* (or are unpublished); th
 
 ## Checked against HEPData
 
-81 of 155 datasets come from papers with a HEPData record and were compared with it: 72 equal, 6 equal-partial, 1 approximate, 1 differs, 1 equal-converted. The ones that are not simply equal:
+81 of 155 datasets come from papers with a HEPData record and were compared with it: 72 equal, 6 equal-partial, 1 approximate, 1 differs, 1 equal-converted. All of them, with the tables of the record that hold each dataset (`hepdata_tables` in `references.csv`; open
+`https://www.hepdata.net/record/ins<number>` for the table list), followed by the details of the ones that are not simply equal.
+
+| Dataset | File | HEPData tables | Result |
+|---|---|---|---|
+| iso 1, 101 | `diff.saphir.98` | ins483236 Tables 3-5 | equal |
+| iso 1, 102 | `tot.saphir.98` | ins483236 Table 1 | equal |
+| iso 1, 103 | `rec.saphir.98` | ins483236 Table 9 | equal |
+| iso 1, 104 | `diff.saphir.03` | ins626695 Tables 1-6, 8-9, 15 | equal |
+| iso 1, 105 | `diff.saphir.fwang.03` | ins626695 Tables 1-6, 8-9, 15 | equal |
+| iso 1, 106 | `rec.saphir.03` | ins626695 Tables 21-22 | equal |
+| iso 1, 107 | `rec.saphir.fwang.03` | ins626695 Tables 21-22 | equal |
+| iso 1, 116 | `cxz_clas` | ins732402 Tables 1-18 | equal |
+| iso 1, 117 | `pho.spring8.03` | ins613016 Tables 1-2, 4-9 | equal |
+| iso 1, 118 | `diff.spring8.04` | ins701097 Tables 7, 9-14 | equal |
+| iso 1, 123 | `tar.bonn.78` | ins135345 Table 1 | equal |
+| iso 1, 124 | `diff.leps.07` | ins756925 Tables 1-3 | equal |
+| iso 1, 125 | `diff.leps.07_cos` | ins756925 Table 4 | equal |
+| iso 1, 126 | `pho.leps.07` | ins756925 Table 5 | equal |
+| iso 1, 131 | `cxz_clas.poscos` | ins732402 Tables 1-18 | equal |
+| iso 1, 134 | `diff.clas.09` | ins840934 Tables 1-119, 130, 149, 164, 174, 180, 207, 227 | equal |
+| iso 1, 135 | `rec.clas.09` | ins840934 Tables 47, 80, 120-241 | equal |
+| iso 1, 136 | `diff.clas.poscos.09` | ins840934 Tables 1-119, 149, 164 | equal |
+| iso 1, 137 | `rec.clas.poscos.09` | ins840934 Tables 47, 80, 120-241 | equal |
+| iso 1, 138 | `diff.clas.exfwang.09` | ins840934 Tables 1-119 | equal |
+| iso 1, 139 | `rec.clas.exfwang.09` | ins840934 Tables 18, 47, 80, 120-241 | equal |
+| iso 1, 203 | `harvard_cornell_77` | ins4932 Table 1; ins110317 Table 2 | equal |
+| iso 1, 205 | `lambda-3str-2.567.dat` | ins732363 Tables 1-15 | equal |
+| iso 1, 206 | `lambda-3str-2.567-lt.dat` | ins732363 Tables 46-55 | equal |
+| iso 1, 207 | `lambda-3str-4.056.dat` | ins732363 Tables 16-45 | equal |
+| iso 1, 208 | `lambda-4str-epsphi.dat` | ins732363 Tables 104-107 | equal |
+| iso 1, 210 | `coman_2009_arxiv0911-3943_sigma_l+t.dat` | ins837422 Tables 4-11 | equal |
+| iso 1, 211 | `coman_2009_arxiv0911-3943_sigma_t.dat` | ins837422 Tables 2-3 | equal |
+| iso 1, 212 | `coman_2009_arxiv0911-3943_sigma_l.dat` | ins837422 Tables 2-3 | equal |
+| iso 1, 401 | `diff.slac.t.69` | ins54849 Tables 1-4 | equal |
+| iso 1, 403 | `pho.slac.t.79` | ins140543 Table 5 | equal |
+| iso 1, 404 | `rec.desy.t.72` | ins75679 Table 1 | **approximate** |
+| iso 1, 405 | `diff.clas.exfwang.HE.09` | ins840934 Tables 18, 35, 47, 80, 98-119 | equal |
+| iso 1, 406 | `rec.clas.exfwang.HE.09` | ins840934 Tables 18, 35, 47, 80, 218-241 | equal |
+| iso 1, 502 | `Cornell_unseparated_1977-kaonHighE` | ins4932 Table 1; ins110317 Table 2 | **differs** |
+| iso 2, 101 | `diff.saphir.98` | ins483236 Tables 6-8 | equal |
+| iso 2, 102 | `tot.saphir.98` | ins483236 Table 2 | equal |
+| iso 2, 103 | `rec.saphir.98` | ins483236 Table 10 | equal |
+| iso 2, 104 | `diff.saphir.03` | ins626695 Tables 11-18 | equal |
+| iso 2, 105 | `diff.saphir.fwang.03` | ins626695 Tables 11-18 | equal |
+| iso 2, 106 | `rec.saphir.03` | ins626695 Tables 23-24 | equal |
+| iso 2, 107 | `rec.saphir.fwang.03` | ins626695 Tables 23-24 | equal |
+| iso 2, 116 | `cxz_clas` | ins732402 Tables 19-34 | equal |
+| iso 2, 117 | `pho.spring8.03` | ins613016 Tables 10-18 | equal |
+| iso 2, 118 | `diff.spring8.04` | ins701097 Tables 8-14 | equal |
+| iso 2, 123 | `diff.leps.06` | ins709901 Table 1 | equal |
+| iso 2, 124 | `pho.leps.06` | ins709901 Table 3 | **equal-partial** |
+| iso 2, 131 | `cxz_clas.poscos` | ins732402 Tables 19-34 | equal |
+| iso 2, 132 | `diff.clas.10` | ins857728 Tables 34, 38, 43, 113-131 | equal |
+| iso 2, 133 | `diff.clas.poscos.10` | ins857728 Tables 122-131 | equal |
+| iso 2, 134 | `rec.clas.10` | ins857728 Tables 47, 132-149 | **equal-partial** |
+| iso 2, 135 | `rec.clas.poscos.10` | ins857728 Tables 140-149 | equal |
+| iso 2, 203 | `harvard_cornell_77` | ins110317 Table 2; ins4932 Table 2 | equal |
+| iso 2, 205 | `sigma0-3str-2.567.dat` | ins732363 Tables 56-69 | equal |
+| iso 2, 206 | `sigma0-3str-2.567-lt.dat` | ins732363 Tables 96-103 | equal |
+| iso 2, 207 | `sigma0-3str-4.056.dat` | ins732363 Tables 70-76, 84-95, 110 | **equal-partial** |
+| iso 2, 208 | `sigma0-4str-epsphi.dat` | ins732363 Tables 112-114 | equal |
+| iso 2, 401 | `diff.slac.t.69` | ins54849 Tables 6-9 | equal |
+| iso 2, 403 | `pho.slac.t.79` | ins140543 Table 5 | equal |
+| iso 2, 404 | `diff.clas.exfwang.HE.10` | ins857728 Tables 19, 126-131 | equal |
+| iso 2, 405 | `rec.clas.exfwang.HE.10` | ins857728 Tables 144-149 | equal |
+| iso 3, 101 | `diff.saphir.99` | ins512574 Table 2 | equal |
+| iso 3, 102 | `tot.saphir.99` | ins512574 Table 1 | equal |
+| iso 3, 103 | `rec.saphir.99` | ins512574 Table 3 | equal |
+| iso 3, 104 | `diff.saphir.05` | ins680746 Tables 1-12 | equal |
+| iso 3, 105 | `diff.fwangles.saphir.05` | ins680746 Tables 1-12 | equal |
+| iso 3, 106 | `rec.saphir.05` | ins680746 Table 14 | equal |
+| iso 3, 107 | `rec.fwangles.saphir.05` | ins680746 Table 14 | equal |
+| iso 3, 108 | `tot.saphir.05` | ins680746 Table 13 | equal |
+| iso 3, 113 | `diff.mami-c.2012` | ins1237227 Tables 1-2 | **equal-partial** |
+| iso 3, 114 | `rec.mami-c.2012` | ins1237227 Tables 3-4 | **equal-partial** |
+| iso 6, 101 | `diff.leps.06` | ins709901 Table 2 | equal |
+| iso 6, 102 | `pho.leps.06` | ins709901 Table 4 | equal |
+| iso 6, 103 | `diff.clas.2010` | ins841145 Tables 1-25 | **equal-converted** |
+| iso 8, 806 | `DESY_proton-U_TT_LT` | ins142872 Tables 7-8 | equal |
+| iso 8, 808 | `DESY_separated_Q2=0.35_W=2.10` | ins121358 Table 1 | equal |
+| iso 8, 809 | `DESY_separated_Q2=0.70_W=2.19` | ins142872 Table 1 | equal |
+| iso 8, 818 | `SAID_electro-Cornell_1976-diff_L-T` | ins110318 Tables 1-3 | equal |
+| iso 8, 819 | `SAID_electro-Cornell_1978-diff_phi` | ins120118 Tables 3-4, 6-22, 25-36 | **equal-partial** |
+| iso 10, 1001 | `DESY_neutron-U_TT_LT` | ins142872 Tables 15-16 | equal |
+| iso 10, 1003 | `SAID_electro-Cornell_1978-diff_phi-neutron` | ins120118 Tables 35, 37-41, 43-46 | equal |
+
+Details of the ones that are not simply equal:
 
 | Dataset | File | Result | Details |
 |---|---|---|---|
-| iso 1, 404 | `rec.desy.t.72` | **approximate** | HEPData (exact table of the paper): the file's values, read from a graph, agree within reading accuracy but have the opposite sign throughout (recoil-polarization sign convention, to be confirmed) |
+| iso 1, 404 | `rec.desy.t.72` | **approximate** | HEPData has the paper's table (one table); the file's values, read from a graph, agree with it within reading accuracy (0.00-0.03) but have the opposite sign throughout (file -0.90 ... -0.50, HEPData +0.90 ... +0.52). The file has the strangecalc/Ghent sign: the model's P at 5 GeV is negative and follows the file (notebook, part A4), so the data are usable as they are; HEPData presumably follows the 1972 paper, whose choice of the normal to the reaction plane is the opposite. Not changed; the matcher does not find it because of the sign, the table was assigned by hand |
 | iso 1, 502 | `Cornell_unseparated_1977-kaonHighE` | **differs** | HEPData: 5 of 6 points equal (4 from PRD 15, 594, 1 from PRD 15, 3082, both in nb/sr); the point W=2.65, Q2=1.98, eps=0.35 has 0.207 +- 0.019, which is the value of W=2.10, Q2=1.20, eps=0.47 in PRD 15, 3082 Table 1; the published value there is 109 +- 15 nb/sr. Not corrected yet |
 | iso 2, 124 | `pho.leps.06` | **equal-partial** | verified 2026-11-30: all 35 points (values and statistical errors) equal HEPData ins709901 (gamma p -> K+ Sigma0, measured on a deuterium target alongside gamma n -> K+ Sigma-); the paper is not only on K+ Sigma-, as an earlier note here assumed; HEPData has one more point (E=2.35 GeV, cos=0.95) that the file does not contain |
 | iso 2, 134 | `rec.clas.10` | **equal-partial** | HEPData: all points equal except the 11 of the most backward bin (cos about -0.88), which HEPData does not contain |

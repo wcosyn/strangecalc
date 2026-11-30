@@ -92,7 +92,7 @@ def _curated_reference(iso: int, id: int) -> Optional[Dict[str, object]]:
             "title": first["title"] or None, "authors": first["authors"] or None, "year": first["year"] or None,
             "status": first["status"], "sources": keys, "basis": row["basis"], "note": row["note"] or None,
             "hepdata": [f"https://www.hepdata.net/record/{src[k]['hepdata']}" for k in keys if src[k].get("hepdata")],
-            "hepdata_check": row.get("hepdata") or None}
+            "hepdata_check": row.get("hepdata") or None, "hepdata_tables": row.get("hepdata_tables") or None}
 
 
 def _locate(name: str, iso: int) -> str:
@@ -156,7 +156,8 @@ class Dataset:
     # the paper: arxiv, journal, doi, title, authors, year, status, sources (keys, see sources()), basis, note, hepdata
     # (basis: "file" = named in the data file, "inferred" = from the description, "proposed"/"unknown" = to confirm;
     # hepdata: URLs of the papers' HEPData records; hepdata_check: how the file compares with them, see DATA_SOURCES.md:
-    # "equal", "equal-partial", "equal-converted", "approximate", "differs", or None when there is no record)
+    # "equal", "equal-partial", "equal-converted", "approximate", "differs", or None when there is no record;
+    # hepdata_tables: the tables of the record that hold this dataset, e.g. "ins701097 Tables 7, 9-14")
     reference: Dict[str, object] = field(default_factory=dict)
 
     def __getattr__(self, name):

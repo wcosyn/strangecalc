@@ -68,7 +68,13 @@ for r in checked:
 out += ["## Checked against HEPData", "",
         f"{len(checked)} of {len(refs)} datasets come from papers with a HEPData record and were compared with it: "
         + ", ".join(f"{n} {k}" for k, n in sorted(counts.items(), key=lambda x: -x[1])) + ". "
-        "The ones that are not simply equal:", "", "| Dataset | File | Result | Details |", "|---|---|---|---|"]
+        "All of them, with the tables of the record that hold each dataset (`hepdata_tables` in `references.csv`; open",
+        "`https://www.hepdata.net/record/ins<number>` for the table list), followed by the details of the ones that are not simply equal.",
+        "", "| Dataset | File | HEPData tables | Result |", "|---|---|---|---|"]
+for r in checked:
+    res = r["hepdata"] if r["hepdata"] == "equal" else f"**{r['hepdata']}**"
+    out.append(f"| iso {r['iso']}, {r['id']} | `{r['file']}` | {r.get('hepdata_tables') or ''} | {res} |")
+out += ["", "Details of the ones that are not simply equal:", "", "| Dataset | File | Result | Details |", "|---|---|---|---|"]
 for r in checked:
     if r["hepdata"] != "equal":
         out.append(f"| iso {r['iso']}, {r['id']} | `{r['file']}` | **{r['hepdata']}** | {r['note']} |")

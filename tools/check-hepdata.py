@@ -12,7 +12,11 @@ Headers and comment lines with three or more numbers count as unmatched lines, s
 is a screening: the curated verdict per dataset is the ``hepdata`` column of references.csv (see DATA_SOURCES.md), which
 was set after looking at every unmatched line by hand.
 
-    tools/check-hepdata.py [--cache DIR] [--only KEY] [--show N]
+Which tables hold a dataset is reported too (the smallest set of tables that contains every matched line: HEPData often repeats
+the same rows in several tables) and, with --write-tables, stored in the ``hepdata_tables`` column of references.csv, e.g.
+"ins701097 Tables 7-14", so that every dataset can be traced to the tables to open on https://www.hepdata.net/record/ins701097.
+
+    tools/check-hepdata.py [--cache DIR] [--only KEY] [--show N] [--write-tables]
 """
 import argparse, csv, io, math, re, subprocess, sys, tarfile, time, zipfile
 from pathlib import Path
@@ -62,8 +66,8 @@ def number(x):
         return None
 
 
-def rows_of(text):
-    """(value, stat error, total error, value as printed, stat as printed) for every dependent value of a table."""
+def rows_of(text, table):
+    """(value, stat error, total error, value as printed, stat as printed, table) for every dependent value of a table."""
     rows, header = [], None
     for line in text.splitlines():
         if line.startswith("#") or not line.strip():
@@ -86,7 +90,7 @@ def rows_of(text):
                 j += 1
             errs = [e for e in errs if e[0] is not None]
             if errs:
-                rows.append((v, errs[0][0], math.sqrt(sum(e[0] ** 2 for e in errs)), row[i].strip(), errs[0][1]))
+                rows.append((v, errs[0][0], math.sqrt(sum(e[0] ** 2 for e in errs)), row[i].strip(), errs[0][1], table))
     return rows
 
 
@@ -99,7 +103,7 @@ def same(tok, x, printed=None, scale=1.0):
 
 
 def compare(path, rows):
-    """Number of data lines and, per unit scale, the lines whose value and error equal a HEPData row."""
+    """The data lines and, per unit scale, for every line the set of tables with a row equal in value and error (empty: no match)."""
     lines = [l for l in open(path, errors="replace") if len([t for t in re.split(r"[\s,;]+", l.strip()) if NUM.match(t)]) >= 3]
     result = {}
     for label, scale in SCALES.items():
@@ -109,19 +113,54 @@ def compare(path, rows):
         matched = []
         for l in lines:
             toks = [t for t in re.split(r"[\s,;]+", l.strip()) if NUM.match(t)]
-            hit = False
+            hit = set()
             for i, tok in enumerate(toks[:-1]):
                 key = round(float(tok), 2)
                 for r in index.get(key, []) + index.get(round(key - 0.01, 2), []) + index.get(round(key + 0.01, 2), []):
                     if same(tok, r[0], r[3], scale) and float(tok) != 0 and (
                             same(toks[i + 1].lstrip("+-"), r[1], r[4], scale) or same(toks[i + 1].lstrip("+-"), r[2], r[4], scale)):
-                        hit = True
-                        break
-                if hit:
-                    break
+                        hit.add(r[5])
             matched.append(hit)
         result[label] = matched
     return lines, result
+
+
+def cover(sets):
+    """Smallest (greedy) list of tables that together contain every matched line."""
+    left, chosen = [x for x in sets if x], []
+    while left:
+        counts = {}
+        for x in left:
+            for t in x:
+                counts[t] = counts.get(t, 0) + 1
+        best = max(counts, key=lambda t: (counts[t], tuple(-n for n in table_key(t))))
+        chosen.append(best)
+        left = [x for x in left if best not in x]
+    return sorted(chosen, key=table_key)
+
+
+def table_key(t):
+    record, _, name = t.partition(":")
+    m = re.fullmatch(r"Table(\d+)", name)
+    return (0, int(m.group(1))) if m else (1, 0)
+
+
+def describe(tables):
+    """['ins1:Table7', 'ins1:Table8', 'ins1:Table9'] -> 'ins1 Tables 7-9'; several records are joined with '; '."""
+    out = []
+    for record in dict.fromkeys(t.partition(":")[0] for t in tables):
+        names = [t.partition(":")[2] for t in tables if t.partition(":")[0] == record]
+        nums = sorted(int(n[5:]) for n in names if re.fullmatch(r"Table\d+", n))
+        other = [n for n in names if not re.fullmatch(r"Table\d+", n)]
+        runs = []
+        for n in nums:
+            if runs and n == runs[-1][1] + 1:
+                runs[-1][1] = n
+            else:
+                runs.append([n, n])
+        parts = [str(a) if a == b else f"{a}-{b}" for a, b in runs] + other
+        out.append(f"{record} Table{'s' if len(nums) + len(other) > 1 else ''} " + ", ".join(parts))
+    return "; ".join(out)
 
 
 def main():
@@ -129,11 +168,12 @@ def main():
     ap.add_argument("--cache", type=Path, default=ROOT / "build-hepdata-cache")
     ap.add_argument("--only", help="source key (sources.csv) to check")
     ap.add_argument("--show", type=int, default=0, help="print up to N unmatched lines per dataset")
+    ap.add_argument("--write-tables", action="store_true", help="store the tables of every compared dataset in references.csv")
     a = ap.parse_args()
     a.cache.mkdir(parents=True, exist_ok=True)
     sources = {r["key"]: r for r in csv.DictReader(open(DATA / "sources.csv", encoding="utf-8"))}
     refs = list(csv.DictReader(open(DATA / "references.csv", encoding="utf-8")))
-    tables = {}
+    tables, found = {}, {}
     for r in refs:
         keys = [k for k in r["source"].split(";") if sources[k].get("hepdata") and (not a.only or k == a.only)]
         if not keys:
@@ -141,20 +181,37 @@ def main():
         rows = []
         for k in keys:
             if k not in tables:
-                tables[k] = [row for t in download(sources[k]["hepdata"], a.cache).values() for row in rows_of(t)]
+                tables[k] = [row for t, text in download(sources[k]["hepdata"], a.cache).items()
+                             for row in rows_of(text, f"{sources[k]['hepdata']}:{t}")]
             rows += tables[k]
         files = [p for sub in ("photo", "electro", "radcap") for p in [DATA / sub / f"iso.{r['iso']}" / r["file"]] if p.is_file()]
         for path in files:
             lines, res = compare(path, rows)
-            label = max(res, key=lambda s: sum(res[s]))
-            n, m = len(lines), sum(res[label])
+            label = max(res, key=lambda s: sum(bool(x) for x in res[s]))
+            n, m = len(lines), sum(bool(x) for x in res[label])
+            used = describe(cover(res[label]))
+            found[(r["iso"], r["id"])] = used
             print(f"iso {r['iso']:>2} {r['id']:>4} {r['file']:42s} {r['source']:24s} {m:5d}/{n:<5d} lines matched{label}"
-                  f"   [curated: {r.get('hepdata') or '-'}]")
+                  f"   [curated: {r.get('hepdata') or '-'}]   {used}")
             shown = 0
             for l, ok in zip(lines, res[label]):
                 if not ok and shown < a.show:
                     print("      unmatched:", l.rstrip()[:110])
                     shown += 1
+    if a.write_tables:
+        path = DATA / "references.csv"
+        out = list(csv.DictReader(open(path, newline="", encoding="utf-8")))
+        fields = list(out[0])
+        if "hepdata_tables" not in fields:
+            fields.insert(fields.index("hepdata") + 1, "hepdata_tables")
+        for r in out:
+            r["hepdata_tables"] = found.get((r["iso"], r["id"])) or r.get("hepdata_tables", "")   # keeps hand-set entries
+        buf = io.StringIO()
+        w = csv.DictWriter(buf, fieldnames=fields, lineterminator="\n")
+        w.writeheader()
+        w.writerows(out)
+        path.write_text(buf.getvalue(), encoding="utf-8")
+        print(f"wrote hepdata_tables for {len(found)} datasets to {path.name}")
     return 0
 
 

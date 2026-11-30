@@ -180,8 +180,9 @@ papers (authors, title, journal, year, DOI, arXiv id, INSPIRE record), fetched f
 arXiv listing carries its published reference. `Dataset.reference` has `arxiv`, `journal`, `doi`, `title`, `authors`, `year`,
 `status` and `basis`: `file` = the source is named in the data file, `inferred` = taken from the description (collaboration,
 year, reaction), `proposed` or `unknown` = still to be confirmed or identified by the authors. When the paper has a HEPData record,
-`hepdata` lists its URL and `hepdata_check` says how the file compares with it (`equal`, `equal-partial`, `equal-converted`,
-`approximate` or `differs`; `tools/check-hepdata.py`, details in `DATA_SOURCES.md`). `sc.data.sources()` lists all
+`hepdata` lists its URL, `hepdata_check` says how the file compares with it (`equal`, `equal-partial`, `equal-converted`,
+`approximate` or `differs`; `tools/check-hepdata.py`, details in `DATA_SOURCES.md`) and `hepdata_tables` which tables of the record
+hold the dataset (e.g. `ins701097 Tables 7, 9-14`). `sc.data.sources()` lists all
 papers; `plot.data(..., cite=True)` puts the journal reference in the legend. Please cite the original measurements when you use their data
 (`DATA_SOURCES.md` in the repository lists them), and the model papers (see "Citing" in the main README).
 

@@ -109,6 +109,8 @@ def test_hepdata_cross_check_is_recorded():
     """references.csv records how each dataset compares with the HEPData record of its paper (tools/check-hepdata.py)."""
     ref = sc.data.load(1, 102).reference            # SAPHIR 1998 total cross section: identical to HEPData
     assert ref["hepdata_check"] == "equal" and ref["hepdata"] == ["https://www.hepdata.net/record/ins483236"]
+    assert ref["hepdata_tables"] == "ins483236 Table 1"
+    assert sc.data.load(1, 118).reference["hepdata_tables"] == "ins701097 Tables 7, 9-14"       # Sumihama et al., K+ Lambda
     ref = sc.data.load(6, 103).reference            # CLAS 2010 K+ Sigma-: dsigma/dOmega against HEPData's dsigma/dcos
     assert ref["hepdata_check"] == "equal-converted"
     allowed = {None, "equal", "equal-partial", "equal-converted", "approximate", "differs"}

@@ -1,156 +1,156 @@
-iso,id,file,source,basis,hepdata,note
-1,101,diff.saphir.98,saphir98,file,equal,
-1,102,tot.saphir.98,saphir98,file,equal,
-1,103,rec.saphir.98,saphir98,file,equal,
-1,104,diff.saphir.03,saphir03,inferred,equal,HEPData: all points equal; zero-valued points not compared
-1,105,diff.saphir.fwang.03,saphir03,inferred,equal,HEPData: all points equal; zero-valued points not compared
-1,106,rec.saphir.03,saphir03,inferred,equal,
-1,107,rec.saphir.fwang.03,saphir03,inferred,equal,"the file cites Phys. Lett. B 445, 20 (SAPHIR '98) but the description says '03"
-1,108,diff.clas-cmu.03,clas-cmu03,inferred,,
-1,109,diff.clas-cmu.fwang.03,clas-cmu03,inferred,,
-1,110,rec.clas-cmu.03,clas-cmu03,inferred,,
-1,111,rec.clas-cmu.fwang.03,clas-cmu03,inferred,,
-1,112,rec.clas-cmu.exfwang.03,clas-cmu03,inferred,,
-1,113,diff.clas.05,clas05,inferred,,
-1,114,diff.clas.fwang.05,clas05,inferred,,
-1,115,diff.clas.exfwang.05,clas05,inferred,,
-1,116,cxz_clas,clas07-cxz,inferred,equal,HEPData: all points equal; the two all-zero lines are placeholders
-1,117,pho.spring8.03,spring8-03,file,equal,the file names Zegers et al. (2003) with a garbled journal reference
-1,118,diff.spring8.04,leps-sumihama06,inferred,equal,"verified 2026-11-30: all 78 points (energy dependence and angle dependence, values and statistical errors) equal HEPData ins701097 Tables 7-14; the file labels the last angle-dependence bin E=2.325 GeV, which agrees with W=2.29 GeV in HEPData Table 14 and in the paper's figure, while HEPData's E=2.375 label is a typo; the file names no source"
-1,119,pho.graal.05,graal06,inferred,,
-1,120,pho.fwang.graal.05,graal06,inferred,,
-1,121,rec.graal.05,graal06,inferred,,
-1,122,rec.fwang.graal.05,graal06,inferred,,
-1,123,tar.bonn.78,bonn78,file,equal,
-1,124,diff.leps.07,leps07,file,equal,
-1,125,diff.leps.07_cos,leps07,file,equal,
-1,126,pho.leps.07,leps07,file,equal,
-1,127,tar.graal.08,graal08,file,,the file cites arXiv:0807.3839
-1,128,olt.graal.08,graal08,file,,the file cites arXiv:0807.3839
-1,130,diff.clas.poscos.05,clas05,inferred,,
-1,131,cxz_clas.poscos,clas07-cxz,inferred,equal,HEPData: all points equal; the two all-zero lines are placeholders
-1,132,tar.graal.poscos.08,graal08,file,,the file cites arXiv:0807.3839
-1,133,olt.graal.poscos.08,graal08,file,,the file cites arXiv:0807.3839
-1,134,diff.clas.09,clas09,file,equal,the file cites arXiv:0912.4274
-1,135,rec.clas.09,clas09,file,equal,the file cites arXiv:0912.4274
-1,136,diff.clas.poscos.09,clas09,file,equal,the file cites arXiv:0912.4274
-1,137,rec.clas.poscos.09,clas09,file,equal,the file cites arXiv:0912.4274
-1,138,diff.clas.exfwang.09,clas09,file,equal,the file cites arXiv:0912.4274
-1,139,rec.clas.exfwang.09,clas09,file,equal,the file cites arXiv:0912.4274
-1,201,cea_72,cea72,file,,
-1,202,harvard_cornell_74,cornell74,file,,
-1,203,harvard_cornell_77,cornell77;cornell77-sep,file,equal,
-1,204,jlab_e93_018,jlab03,file,,
-1,205,lambda-3str-2.567.dat,jlab06,file,equal,
-1,206,lambda-3str-2.567-lt.dat,jlab06,file,equal,
-1,207,lambda-3str-4.056.dat,jlab06,file,equal,HEPData: all points equal; the all-zero lines are placeholders
-1,208,lambda-4str-epsphi.dat,jlab06,file,equal,
-1,209,clas_E-00-112_iso-1_sigma-ltprime,clas08-ltprime,file,,the file cites arXiv:0801.4711
-1,210,coman_2009_arxiv0911-3943_sigma_l+t.dat,clas10-coman,file,equal,the file cites arXiv:0911.3943
-1,211,coman_2009_arxiv0911-3943_sigma_t.dat,clas10-coman,file,equal,the file cites arXiv:0911.3943
-1,212,coman_2009_arxiv0911-3943_sigma_l.dat,clas10-coman,file,equal,the file cites arXiv:0911.3943
-1,213,carman_2009_PRC79-065205_transPol_unprimed_ebeam4gev.dat,clas09-pol,file,,
-1,214,carman_2009_PRC79-065205_transPol_unprimed_ebeam6gev.dat,clas09-pol,file,,
-1,215,carman_2009_PRC79-065205_lt_ratio.dat,clas09-pol,file,,
-1,216,cha_2000_phd_exp-E91-016_sigma_l+t.dat,cha-phd,file,,"Ph.D. thesis, unpublished"
-1,217,CLAS_U-LT-TT_E=5.499,clas13,file,,
-1,218,CLAS_LT'_E=5.499,clas13,file,,
-1,219,CLAS_induced_Lambda_pol,clas14-induced,inferred,,"the file says 'unpublished data (2014)'; published as Gabrielyan et al., PRC 90, 035202"
-1,401,diff.slac.t.69,slac69-t,file,equal,
-1,402,diff.slac.u.69,slac69-u,file,,
-1,403,pho.slac.t.79,slac79,file,equal,
-1,404,rec.desy.t.72,desy72,file,approximate,"HEPData (exact table of the paper): the file's values, read from a graph, agree within reading accuracy but have the opposite sign throughout (recoil-polarization sign convention, to be confirmed)"
-1,405,diff.clas.exfwang.HE.09,clas09,file,equal,the file cites arXiv:0912.4274
-1,406,rec.clas.exfwang.HE.09,clas09,file,equal,the file cites arXiv:0912.4274
-1,501,Cornell_unseparated_1974-kaonHighE,cornell74,file,,
-1,502,Cornell_unseparated_1977-kaonHighE,cornell77;cornell77-sep,file,differs,"HEPData: 5 of 6 points equal (4 from PRD 15, 594, 1 from PRD 15, 3082, both in nb/sr); the point W=2.65, Q2=1.98, eps=0.35 has 0.207 +- 0.019, which is the value of W=2.10, Q2=1.20, eps=0.47 in PRD 15, 3082 Table 1; the published value there is 109 +- 15 nb/sr. Not corrected yet"
-1,503,CLAS_U-LT-TT_E=5.499-kaonHighE,clas13,file,,
-1,504,CLAS_LT'_E=5.499-kaonHighE,clas13,file,,
-1,505,CLAS_induced_Lambda_pol-kaonHighE,clas14-induced,inferred,,"the file says 'unpublished data (2014)'; published as Gabrielyan et al., PRC 90, 035202"
-2,101,diff.saphir.98,saphir98,file,equal,
-2,102,tot.saphir.98,saphir98,file,equal,
-2,103,rec.saphir.98,saphir98,file,equal,
-2,104,diff.saphir.03,saphir03,inferred,equal,"for 106 and 107 the file cites Phys. Lett. B 445, 20 (SAPHIR '98) but the description says '03; HEPData: all points equal; zero-valued points not compared"
-2,105,diff.saphir.fwang.03,saphir03,inferred,equal,"for 106 and 107 the file cites Phys. Lett. B 445, 20 (SAPHIR '98) but the description says '03; HEPData: all points equal; zero-valued points not compared"
-2,106,rec.saphir.03,saphir03,inferred,equal,"for 106 and 107 the file cites Phys. Lett. B 445, 20 (SAPHIR '98) but the description says '03"
-2,107,rec.saphir.fwang.03,saphir03,inferred,equal,"for 106 and 107 the file cites Phys. Lett. B 445, 20 (SAPHIR '98) but the description says '03"
-2,108,diff.clas-cmu.03,clas-cmu03,inferred,,
-2,109,diff.clas-cmu.fwang.03,clas-cmu03,inferred,,
-2,110,rec.clas-cmu.03,clas-cmu03,inferred,,
-2,111,rec.clas-cmu.fwang.03,clas-cmu03,inferred,,
-2,112,rec.clas-cmu.exfwang.03,clas-cmu03,inferred,,
-2,113,diff.clas.05,clas05,inferred,,
-2,114,diff.clas.fwang.05,clas05,inferred,,
-2,115,diff.clas.exfwang.05,clas05,inferred,,
-2,116,cxz_clas,clas07-cxz,inferred,equal,HEPData: all points equal; the two all-zero lines are placeholders
-2,117,pho.spring8.03,spring8-03,inferred,equal,
-2,118,diff.spring8.04,leps-sumihama06,inferred,equal,"verified 2026-11-30: all 78 points (energy dependence and angle dependence, values and statistical errors) equal HEPData ins701097 Tables 7-14; the file labels the last angle-dependence bin E=2.325 GeV, which agrees with W=2.29 GeV in HEPData Table 14 and in the paper's figure, while HEPData's E=2.375 label is a typo; the file names no source"
-2,119,pho.graal.05,graal06,inferred,,
-2,120,pho.fwang.graal.05,graal06,inferred,,
-2,121,rec.graal.05,graal06,inferred,,
-2,122,rec.fwang.graal.05,graal06,inferred,,
-2,123,diff.leps.06,leps-kohri06,file,equal,"verified 2026-11-30: all 72 points (values and statistical errors) equal HEPData ins709901 (gamma p -> K+ Sigma0, measured on a deuterium target alongside gamma n -> K+ Sigma-); the paper is not only on K+ Sigma-, as an earlier note here assumed"
-2,124,pho.leps.06,leps-kohri06,file,equal-partial,"verified 2026-11-30: all 35 points (values and statistical errors) equal HEPData ins709901 (gamma p -> K+ Sigma0, measured on a deuterium target alongside gamma n -> K+ Sigma-); the paper is not only on K+ Sigma-, as an earlier note here assumed; HEPData has one more point (E=2.35 GeV, cos=0.95) that the file does not contain"
-2,130,diff.clas.poscos.05,clas05,inferred,,
-2,131,cxz_clas.poscos,clas07-cxz,inferred,equal,HEPData: all points equal; the two all-zero lines are placeholders
-2,132,diff.clas.10,clas10,file,equal,"HEPData: all points equal (value, statistical error, total error within HEPData's rounding of the systematic error); the most forward bin is labelled cos=0.89 in the file and 0.9 on HEPData"
-2,133,diff.clas.poscos.10,clas10,file,equal,"HEPData: all points equal (value, statistical error, total error within HEPData's rounding of the systematic error); the most forward bin is labelled cos=0.89 in the file and 0.9 on HEPData"
-2,134,rec.clas.10,clas10,file,equal-partial,"HEPData: all points equal except the 11 of the most backward bin (cos about -0.88), which HEPData does not contain"
-2,135,rec.clas.poscos.10,clas10,file,equal,
-2,201,cea_72,cea72,file,,
-2,202,harvard_cornell_74,cornell74,file,,
-2,203,harvard_cornell_77,cornell77;cornell77-sep,file,equal,
-2,204,jlab_e93_018,jlab03,file,,
-2,205,sigma0-3str-2.567.dat,jlab06,file,equal,
-2,206,sigma0-3str-2.567-lt.dat,jlab06,file,equal,
-2,207,sigma0-3str-4.056.dat,jlab06,file,equal-partial,"HEPData: all points equal except the Q2=1.55 bin, which HEPData does not contain (no K+ Sigma0 tables for Q2=1.3-1.8 at 4 GeV); the all-zero lines are placeholders"
-2,208,sigma0-4str-epsphi.dat,jlab06,file,equal,
-2,209,carman_2009_PRC79-065205_transPol_unprimed.dat,clas09-pol,file,,
-2,210,cha_2000_phd_exp-E91-016_sigma_l+t.dat,cha-phd,file,,"Ph.D. thesis, unpublished"
-2,401,diff.slac.t.69,slac69-t,file,equal,
-2,402,diff.slac.u.69,slac69-u,file,,
-2,403,pho.slac.t.79,slac79,file,equal,
-2,404,diff.clas.exfwang.HE.10,clas10,file,equal,"HEPData: all points equal (value, statistical error, total error within HEPData's rounding); the most forward bin is labelled cos=0.88 in the file and 0.89 on HEPData"
-2,405,rec.clas.exfwang.HE.10,clas10,file,equal,
-3,101,diff.saphir.99,saphir99,file,equal,
-3,102,tot.saphir.99,saphir99,file,equal,
-3,103,rec.saphir.99,saphir99,file,equal,
-3,104,diff.saphir.05,saphir05,inferred,equal,"the file cites Phys. Lett. B 464, 331 (SAPHIR '99) but the description says '05; Lawall et al. (EPJA 24, 275) is the K0 Sigma+ paper of 2005; HEPData: all points equal; zero-valued points not compared"
-3,105,diff.fwangles.saphir.05,saphir05,inferred,equal,"the file cites Phys. Lett. B 464, 331 (SAPHIR '99) but the description says '05; Lawall et al. (EPJA 24, 275) is the K0 Sigma+ paper of 2005"
-3,106,rec.saphir.05,saphir05,file,equal,
-3,107,rec.fwangles.saphir.05,saphir05,inferred,equal,"the file cites Phys. Lett. B 464, 331 (SAPHIR '99) but the description says '05; Lawall et al. (EPJA 24, 275) is the K0 Sigma+ paper of 2005"
-3,108,tot.saphir.05,saphir05,file,equal,
-3,109,diff.clas.03,clas-carnahan03,file,,"the file names B. Carnahan's Ph.D. thesis (Catholic University of America, 2003); verified 2026-11-30 against its Table A.1: all 48 values equal, 47 of 48 statistical errors (E_gamma=2.05 GeV, cos=-0.1: 0.0015 in the file, 0.0016 in the thesis); column 6 is the value times the overall systematic error of its energy bin (Table 4.12). Column 3 is the photon lab energy (bin centres of 1.15-1.35, ..., 2.15-2.35 GeV; the header calls it W). McNabb et al., PRC 69, 042201 (CLAS '03) covers K+ Lambda and K+ Sigma0 only. No HEPData record"
-3,110,diff.cbelsa-taps.07,cbelsa07,inferred,,"Castelijns et al., EPJA 35, 39 (2008) is the CB-ELSA/TAPS K0 Sigma+ paper"
-3,111,tot.cbelsa-taps.07,cbelsa07,inferred,,"Castelijns et al., EPJA 35, 39 (2008) is the CB-ELSA/TAPS K0 Sigma+ paper"
-3,112,rec.cbelsa-taps.07,cbelsa07,inferred,,"Castelijns et al., EPJA 35, 39 (2008) is the CB-ELSA/TAPS K0 Sigma+ paper"
-3,113,diff.mami-c.2012,mami-aguar13,inferred,equal-partial,"the file says 'Results obtained at MAMI-C, send by S.Prakhov' (preliminary, 2012); published as Aguar-Bartolome et al., PRC 88, 044601 (2013). HEPData: the 50 points of the paper's main set (E_gamma=1125-1425 MeV in 50-MeV bins) equal the file (value and statistical error). The file has 50 more points, at E_gamma=1100, 1150, ..., 1400 MeV: the paper's additional set of 50-MeV bins shifted by 25 MeV, which it shows 'only for illustration' and says 'cannot be used in any further analysis, as its results are strongly correlated with the results of the main set' (they share half their events), so a fit to this file counts those events twice. Column 3 is the photon lab energy (the header calls it W); column 6 is 0.003 mub/sr and 4% added in quadrature, the paper's systematic uncertainty"
-3,114,rec.mami-c.2012,mami-aguar13,inferred,equal-partial,"the file says 'Results obtained at MAMI-C, send by S.Prakhov' (preliminary, 2012); published as Aguar-Bartolome et al., PRC 88, 044601 (2013). HEPData: the 50 points of the paper's main set (E_gamma=1125-1425 MeV in 50-MeV bins) equal the file (value and statistical error). The file has 50 more points, at E_gamma=1100, 1150, ..., 1400 MeV: the paper's additional set of 50-MeV bins shifted by 25 MeV, which it shows 'only for illustration' and says 'cannot be used in any further analysis, as its results are strongly correlated with the results of the main set' (they share half their events), so a fit to this file counts those events twice. Column 3 is the photon lab energy (the header calls it W); no systematic error in the file"
-4,101,pho.clas.09,clas-hassall10,inferred,,"the file says 'Data from CLAS collaboration. Communicated by Neil Hassall from Glasgow university. Unpublished.'; identified 2026-11-30 as N. Hassall's Ph.D. thesis (Glasgow 2010, CLAS g13b, linearly polarized photons of 1.3-2.3 GeV on a deuterium target), which shows these asymmetries as plots only (Figs. 6.6 and 6.8; no tables, no journal paper, no HEPData record). Digitizing the thesis figure and comparing every marker with the file: 32 of the 36 markers could be read (4 are hidden behind the model curves) and all 32 equal the file (rms difference 0.005, within the digitizing accuracy). Column 3 is the photon energy E_gamma in GeV (the six coherent-peak settings), although the header calls it W"
-5,101,pho.clas.09,clas-hassall10,inferred,,"the file says 'Data from CLAS collaboration. Communicated by Neil Hassall from Glasgow university. Unpublished.'; identified 2026-11-30 as N. Hassall's Ph.D. thesis (Glasgow 2010, CLAS g13b, linearly polarized photons of 1.3-2.3 GeV on a deuterium target), which shows these asymmetries as plots only (Figs. 6.6 and 6.8; no tables, no journal paper, no HEPData record). Digitizing the thesis figure and comparing every marker with the file: 29 of the 36 markers equal the file (rms 0.006), but the thesis plot and the file differ at E_gamma=1.3 GeV, cos=-0.25 (plot -0.21, file +0.219: same size, opposite sign) and in the whole E_gamma=1.9 GeV bin (plot -0.43, -0.34, -0.24, -0.15, -0.10, +0.10 for cos=-0.6 ... +0.8, file +0.394, +0.318, +0.114, +0.122, +0.032, -0.094; the thesis text and its model curve agree with the plot: 'largely negative over all energies'). POSSIBLE ERROR IN THE FILE, not corrected here; to be checked with the data's authors. Column 3 is the photon energy E_gamma in GeV, although the header calls it W"
-6,101,diff.leps.06,leps-kohri06,file,equal,HEPData: all points equal (HEPData's descriptions of its Tables 2 and 4 are swapped)
-6,102,pho.leps.06,leps-kohri06,file,equal,HEPData: all points equal (HEPData's descriptions of its Tables 2 and 4 are swapped)
-6,103,diff.clas.2010,clas10-kmsigma,file,equal-converted,"the file cites arXiv:0912.4833; HEPData: all 388 points equal after conversion: the file has dsigma/dOmega (mub/sr) = HEPData's dsigma/dcos / 2pi, with the total error; column 3 is the photon lab energy (read as such by the importer), although the file header calls it W"
-8,801,JLab_Fpi-1,fpi-blok08,file,,
-8,802,SAID_electro-Fpi-2(Tadevosyan)-diff_phi,fpi-tadevosyan07,file,,the file cites nucl-ex/0607007
-8,803,SAID_electro-Fpi-2(Horn)-diff_phi,horn-phd,file,,"Ph.D. thesis, unpublished"
-8,804,JLab_Fpi-2,fpi-blok08,file,,
-8,805,JLab_pi-CT_unseparated,pict-qian10,file,,"the file cites arXiv:0908.1616, published as PRC 81, 055209 (2010)"
-8,806,DESY_proton-U_TT_LT,desy-brauel79,file,equal,
-8,807,JLab-a_lu,clas-avakian04,file,,
-8,808,DESY_separated_Q2=0.35_W=2.10,desy-ackermann78,file,equal,
-8,809,DESY_separated_Q2=0.70_W=2.19,desy-brauel79,file,equal,
-8,810,HERMES-diff_U,hermes08,file,,
-8,811,JLab_pi-CT_separated,pict-horn08,file,,
-8,812,SAID_electro-CEA_1973-diff_phi,cea-brown73,file,,
-8,813,SAID_electro-CEA_1973-diff_LT,cea-brown73,file,,
-8,814,SAID_electro-CEA_1973-diff_TT-LT,cea-brown73,file,,
-8,815,SAID_electro-Cornell_1974-diff_phi,cornell-bebek74,inferred,,"the file cites 'Phys. Rev. D 9, 5 (1974)': PRD 9, 1229 is in volume 9, issue 5 (Crossref). Its abstract matches the data: exclusive e p -> e pi+ n at high epsilon, W=2.67 GeV with Q2=0.6, 1.2, 2.0 and W=2.15 GeV at Q2=1.2, and an angular scan with the LT term at W=2.67, Q2=1.2. The other Bebek papers on pi+ n (PRD 13, 25; PRL 37, 1326; PRD 17, 1693) have other kinematics or low epsilon, and the file's points are not in their HEPData records. PRD 9, 1229 has no HEPData record, so the numbers themselves are not compared"
-8,816,SAID_electro-Cornell_1974-diff_U-TT-LT,cornell-bebek74,inferred,,"the file cites 'Phys. Rev. D 9, 5 (1974)': PRD 9, 1229 is in volume 9, issue 5 (Crossref). Its abstract matches the data: exclusive e p -> e pi+ n at high epsilon, W=2.67 GeV with Q2=0.6, 1.2, 2.0 and W=2.15 GeV at Q2=1.2, and an angular scan with the LT term at W=2.67, Q2=1.2. The other Bebek papers on pi+ n (PRD 13, 25; PRL 37, 1326; PRD 17, 1693) have other kinematics or low epsilon, and the file's points are not in their HEPData records. PRD 9, 1229 has no HEPData record, so the numbers themselves are not compared"
-8,817,SAID_electro-Cornell_1976-diff_phi,cornell-bebek76,file,,
-8,818,SAID_electro-Cornell_1976-diff_L-T,cornell-bebek76-lt,file,equal,
-8,819,SAID_electro-Cornell_1978-diff_phi,cornell-bebek78,file,equal-partial,"HEPData: all points equal except 9: 7 (W about 2.10, hydrogen, 'DATA POINT 1') have no value on HEPData, and 2 have a HEPData typo (statistical error 0.8 and 0.4 where the file has 0.08 and 0.04, which agree with the 6% systematic error added in quadrature)"
-8,820,CLAS2013_unseparated,clas-park13,file,,
-10,1001,DESY_neutron-U_TT_LT,desy-brauel79,file,equal,
-10,1002,SAID_electro-Cornell_1976-diff_phi-neutron,cornell-bebek76,file,,
-10,1003,SAID_electro-Cornell_1978-diff_phi-neutron,cornell-bebek78,file,equal,
+iso,id,file,source,basis,hepdata,hepdata_tables,note
+1,101,diff.saphir.98,saphir98,file,equal,ins483236 Tables 3-5,
+1,102,tot.saphir.98,saphir98,file,equal,ins483236 Table 1,
+1,103,rec.saphir.98,saphir98,file,equal,ins483236 Table 9,
+1,104,diff.saphir.03,saphir03,inferred,equal,"ins626695 Tables 1-6, 8-9, 15",HEPData: all points equal; zero-valued points not compared
+1,105,diff.saphir.fwang.03,saphir03,inferred,equal,"ins626695 Tables 1-6, 8-9, 15",HEPData: all points equal; zero-valued points not compared
+1,106,rec.saphir.03,saphir03,inferred,equal,ins626695 Tables 21-22,
+1,107,rec.saphir.fwang.03,saphir03,inferred,equal,ins626695 Tables 21-22,"the file cites Phys. Lett. B 445, 20 (SAPHIR '98) but the description says '03"
+1,108,diff.clas-cmu.03,clas-cmu03,inferred,,,
+1,109,diff.clas-cmu.fwang.03,clas-cmu03,inferred,,,
+1,110,rec.clas-cmu.03,clas-cmu03,inferred,,,
+1,111,rec.clas-cmu.fwang.03,clas-cmu03,inferred,,,
+1,112,rec.clas-cmu.exfwang.03,clas-cmu03,inferred,,,
+1,113,diff.clas.05,clas05,inferred,,,
+1,114,diff.clas.fwang.05,clas05,inferred,,,
+1,115,diff.clas.exfwang.05,clas05,inferred,,,
+1,116,cxz_clas,clas07-cxz,inferred,equal,ins732402 Tables 1-18,HEPData: all points equal; the two all-zero lines are placeholders
+1,117,pho.spring8.03,spring8-03,file,equal,"ins613016 Tables 1-2, 4-9",the file names Zegers et al. (2003) with a garbled journal reference
+1,118,diff.spring8.04,leps-sumihama06,inferred,equal,"ins701097 Tables 7, 9-14","verified 2026-11-30: all 78 points (energy dependence and angle dependence, values and statistical errors) equal HEPData ins701097 Tables 7-14; the file labels the last angle-dependence bin E=2.325 GeV, which agrees with W=2.29 GeV in HEPData Table 14 and in the paper's figure, while HEPData's E=2.375 label is a typo; the file names no source"
+1,119,pho.graal.05,graal06,inferred,,,
+1,120,pho.fwang.graal.05,graal06,inferred,,,
+1,121,rec.graal.05,graal06,inferred,,,
+1,122,rec.fwang.graal.05,graal06,inferred,,,
+1,123,tar.bonn.78,bonn78,file,equal,ins135345 Table 1,
+1,124,diff.leps.07,leps07,file,equal,ins756925 Tables 1-3,
+1,125,diff.leps.07_cos,leps07,file,equal,ins756925 Table 4,
+1,126,pho.leps.07,leps07,file,equal,ins756925 Table 5,
+1,127,tar.graal.08,graal08,file,,,the file cites arXiv:0807.3839
+1,128,olt.graal.08,graal08,file,,,the file cites arXiv:0807.3839
+1,130,diff.clas.poscos.05,clas05,inferred,,,
+1,131,cxz_clas.poscos,clas07-cxz,inferred,equal,ins732402 Tables 1-18,HEPData: all points equal; the two all-zero lines are placeholders
+1,132,tar.graal.poscos.08,graal08,file,,,the file cites arXiv:0807.3839
+1,133,olt.graal.poscos.08,graal08,file,,,the file cites arXiv:0807.3839
+1,134,diff.clas.09,clas09,file,equal,"ins840934 Tables 1-119, 130, 149, 164, 174, 180, 207, 227",the file cites arXiv:0912.4274
+1,135,rec.clas.09,clas09,file,equal,"ins840934 Tables 47, 80, 120-241",the file cites arXiv:0912.4274
+1,136,diff.clas.poscos.09,clas09,file,equal,"ins840934 Tables 1-119, 149, 164",the file cites arXiv:0912.4274
+1,137,rec.clas.poscos.09,clas09,file,equal,"ins840934 Tables 47, 80, 120-241",the file cites arXiv:0912.4274
+1,138,diff.clas.exfwang.09,clas09,file,equal,ins840934 Tables 1-119,the file cites arXiv:0912.4274
+1,139,rec.clas.exfwang.09,clas09,file,equal,"ins840934 Tables 18, 47, 80, 120-241",the file cites arXiv:0912.4274
+1,201,cea_72,cea72,file,,,
+1,202,harvard_cornell_74,cornell74,file,,,
+1,203,harvard_cornell_77,cornell77;cornell77-sep,file,equal,ins4932 Table 1; ins110317 Table 2,
+1,204,jlab_e93_018,jlab03,file,,,
+1,205,lambda-3str-2.567.dat,jlab06,file,equal,ins732363 Tables 1-15,
+1,206,lambda-3str-2.567-lt.dat,jlab06,file,equal,ins732363 Tables 46-55,
+1,207,lambda-3str-4.056.dat,jlab06,file,equal,ins732363 Tables 16-45,HEPData: all points equal; the all-zero lines are placeholders
+1,208,lambda-4str-epsphi.dat,jlab06,file,equal,ins732363 Tables 104-107,
+1,209,clas_E-00-112_iso-1_sigma-ltprime,clas08-ltprime,file,,,the file cites arXiv:0801.4711
+1,210,coman_2009_arxiv0911-3943_sigma_l+t.dat,clas10-coman,file,equal,ins837422 Tables 4-11,the file cites arXiv:0911.3943
+1,211,coman_2009_arxiv0911-3943_sigma_t.dat,clas10-coman,file,equal,ins837422 Tables 2-3,the file cites arXiv:0911.3943
+1,212,coman_2009_arxiv0911-3943_sigma_l.dat,clas10-coman,file,equal,ins837422 Tables 2-3,the file cites arXiv:0911.3943
+1,213,carman_2009_PRC79-065205_transPol_unprimed_ebeam4gev.dat,clas09-pol,file,,,
+1,214,carman_2009_PRC79-065205_transPol_unprimed_ebeam6gev.dat,clas09-pol,file,,,
+1,215,carman_2009_PRC79-065205_lt_ratio.dat,clas09-pol,file,,,
+1,216,cha_2000_phd_exp-E91-016_sigma_l+t.dat,cha-phd,file,,,"Ph.D. thesis, unpublished"
+1,217,CLAS_U-LT-TT_E=5.499,clas13,file,,,
+1,218,CLAS_LT'_E=5.499,clas13,file,,,
+1,219,CLAS_induced_Lambda_pol,clas14-induced,inferred,,,"the file says 'unpublished data (2014)'; published as Gabrielyan et al., PRC 90, 035202"
+1,401,diff.slac.t.69,slac69-t,file,equal,ins54849 Tables 1-4,
+1,402,diff.slac.u.69,slac69-u,file,,,
+1,403,pho.slac.t.79,slac79,file,equal,ins140543 Table 5,
+1,404,rec.desy.t.72,desy72,file,approximate,ins75679 Table 1,"HEPData has the paper's table (one table); the file's values, read from a graph, agree with it within reading accuracy (0.00-0.03) but have the opposite sign throughout (file -0.90 ... -0.50, HEPData +0.90 ... +0.52). The file has the strangecalc/Ghent sign: the model's P at 5 GeV is negative and follows the file (notebook, part A4), so the data are usable as they are; HEPData presumably follows the 1972 paper, whose choice of the normal to the reaction plane is the opposite. Not changed; the matcher does not find it because of the sign, the table was assigned by hand"
+1,405,diff.clas.exfwang.HE.09,clas09,file,equal,"ins840934 Tables 18, 35, 47, 80, 98-119",the file cites arXiv:0912.4274
+1,406,rec.clas.exfwang.HE.09,clas09,file,equal,"ins840934 Tables 18, 35, 47, 80, 218-241",the file cites arXiv:0912.4274
+1,501,Cornell_unseparated_1974-kaonHighE,cornell74,file,,,
+1,502,Cornell_unseparated_1977-kaonHighE,cornell77;cornell77-sep,file,differs,ins4932 Table 1; ins110317 Table 2,"HEPData: 5 of 6 points equal (4 from PRD 15, 594, 1 from PRD 15, 3082, both in nb/sr); the point W=2.65, Q2=1.98, eps=0.35 has 0.207 +- 0.019, which is the value of W=2.10, Q2=1.20, eps=0.47 in PRD 15, 3082 Table 1; the published value there is 109 +- 15 nb/sr. Not corrected yet"
+1,503,CLAS_U-LT-TT_E=5.499-kaonHighE,clas13,file,,,
+1,504,CLAS_LT'_E=5.499-kaonHighE,clas13,file,,,
+1,505,CLAS_induced_Lambda_pol-kaonHighE,clas14-induced,inferred,,,"the file says 'unpublished data (2014)'; published as Gabrielyan et al., PRC 90, 035202"
+2,101,diff.saphir.98,saphir98,file,equal,ins483236 Tables 6-8,
+2,102,tot.saphir.98,saphir98,file,equal,ins483236 Table 2,
+2,103,rec.saphir.98,saphir98,file,equal,ins483236 Table 10,
+2,104,diff.saphir.03,saphir03,inferred,equal,ins626695 Tables 11-18,"for 106 and 107 the file cites Phys. Lett. B 445, 20 (SAPHIR '98) but the description says '03; HEPData: all points equal; zero-valued points not compared"
+2,105,diff.saphir.fwang.03,saphir03,inferred,equal,ins626695 Tables 11-18,"for 106 and 107 the file cites Phys. Lett. B 445, 20 (SAPHIR '98) but the description says '03; HEPData: all points equal; zero-valued points not compared"
+2,106,rec.saphir.03,saphir03,inferred,equal,ins626695 Tables 23-24,"for 106 and 107 the file cites Phys. Lett. B 445, 20 (SAPHIR '98) but the description says '03"
+2,107,rec.saphir.fwang.03,saphir03,inferred,equal,ins626695 Tables 23-24,"for 106 and 107 the file cites Phys. Lett. B 445, 20 (SAPHIR '98) but the description says '03"
+2,108,diff.clas-cmu.03,clas-cmu03,inferred,,,
+2,109,diff.clas-cmu.fwang.03,clas-cmu03,inferred,,,
+2,110,rec.clas-cmu.03,clas-cmu03,inferred,,,
+2,111,rec.clas-cmu.fwang.03,clas-cmu03,inferred,,,
+2,112,rec.clas-cmu.exfwang.03,clas-cmu03,inferred,,,
+2,113,diff.clas.05,clas05,inferred,,,
+2,114,diff.clas.fwang.05,clas05,inferred,,,
+2,115,diff.clas.exfwang.05,clas05,inferred,,,
+2,116,cxz_clas,clas07-cxz,inferred,equal,ins732402 Tables 19-34,HEPData: all points equal; the two all-zero lines are placeholders
+2,117,pho.spring8.03,spring8-03,inferred,equal,ins613016 Tables 10-18,
+2,118,diff.spring8.04,leps-sumihama06,inferred,equal,ins701097 Tables 8-14,"verified 2026-11-30: all 78 points (energy dependence and angle dependence, values and statistical errors) equal HEPData ins701097 Tables 7-14; the file labels the last angle-dependence bin E=2.325 GeV, which agrees with W=2.29 GeV in HEPData Table 14 and in the paper's figure, while HEPData's E=2.375 label is a typo; the file names no source"
+2,119,pho.graal.05,graal06,inferred,,,
+2,120,pho.fwang.graal.05,graal06,inferred,,,
+2,121,rec.graal.05,graal06,inferred,,,
+2,122,rec.fwang.graal.05,graal06,inferred,,,
+2,123,diff.leps.06,leps-kohri06,file,equal,ins709901 Table 1,"verified 2026-11-30: all 72 points (values and statistical errors) equal HEPData ins709901 (gamma p -> K+ Sigma0, measured on a deuterium target alongside gamma n -> K+ Sigma-); the paper is not only on K+ Sigma-, as an earlier note here assumed"
+2,124,pho.leps.06,leps-kohri06,file,equal-partial,ins709901 Table 3,"verified 2026-11-30: all 35 points (values and statistical errors) equal HEPData ins709901 (gamma p -> K+ Sigma0, measured on a deuterium target alongside gamma n -> K+ Sigma-); the paper is not only on K+ Sigma-, as an earlier note here assumed; HEPData has one more point (E=2.35 GeV, cos=0.95) that the file does not contain"
+2,130,diff.clas.poscos.05,clas05,inferred,,,
+2,131,cxz_clas.poscos,clas07-cxz,inferred,equal,ins732402 Tables 19-34,HEPData: all points equal; the two all-zero lines are placeholders
+2,132,diff.clas.10,clas10,file,equal,"ins857728 Tables 34, 38, 43, 113-131","HEPData: all points equal (value, statistical error, total error within HEPData's rounding of the systematic error); the most forward bin is labelled cos=0.89 in the file and 0.9 on HEPData"
+2,133,diff.clas.poscos.10,clas10,file,equal,ins857728 Tables 122-131,"HEPData: all points equal (value, statistical error, total error within HEPData's rounding of the systematic error); the most forward bin is labelled cos=0.89 in the file and 0.9 on HEPData"
+2,134,rec.clas.10,clas10,file,equal-partial,"ins857728 Tables 47, 132-149","HEPData: all points equal except the 11 of the most backward bin (cos about -0.88), which HEPData does not contain"
+2,135,rec.clas.poscos.10,clas10,file,equal,ins857728 Tables 140-149,
+2,201,cea_72,cea72,file,,,
+2,202,harvard_cornell_74,cornell74,file,,,
+2,203,harvard_cornell_77,cornell77;cornell77-sep,file,equal,ins110317 Table 2; ins4932 Table 2,
+2,204,jlab_e93_018,jlab03,file,,,
+2,205,sigma0-3str-2.567.dat,jlab06,file,equal,ins732363 Tables 56-69,
+2,206,sigma0-3str-2.567-lt.dat,jlab06,file,equal,ins732363 Tables 96-103,
+2,207,sigma0-3str-4.056.dat,jlab06,file,equal-partial,"ins732363 Tables 70-76, 84-95, 110","HEPData: all points equal except the Q2=1.55 bin, which HEPData does not contain (no K+ Sigma0 tables for Q2=1.3-1.8 at 4 GeV); the all-zero lines are placeholders"
+2,208,sigma0-4str-epsphi.dat,jlab06,file,equal,ins732363 Tables 112-114,
+2,209,carman_2009_PRC79-065205_transPol_unprimed.dat,clas09-pol,file,,,
+2,210,cha_2000_phd_exp-E91-016_sigma_l+t.dat,cha-phd,file,,,"Ph.D. thesis, unpublished"
+2,401,diff.slac.t.69,slac69-t,file,equal,ins54849 Tables 6-9,
+2,402,diff.slac.u.69,slac69-u,file,,,
+2,403,pho.slac.t.79,slac79,file,equal,ins140543 Table 5,
+2,404,diff.clas.exfwang.HE.10,clas10,file,equal,"ins857728 Tables 19, 126-131","HEPData: all points equal (value, statistical error, total error within HEPData's rounding); the most forward bin is labelled cos=0.88 in the file and 0.89 on HEPData"
+2,405,rec.clas.exfwang.HE.10,clas10,file,equal,ins857728 Tables 144-149,
+3,101,diff.saphir.99,saphir99,file,equal,ins512574 Table 2,
+3,102,tot.saphir.99,saphir99,file,equal,ins512574 Table 1,
+3,103,rec.saphir.99,saphir99,file,equal,ins512574 Table 3,
+3,104,diff.saphir.05,saphir05,inferred,equal,ins680746 Tables 1-12,"the file cites Phys. Lett. B 464, 331 (SAPHIR '99) but the description says '05; Lawall et al. (EPJA 24, 275) is the K0 Sigma+ paper of 2005; HEPData: all points equal; zero-valued points not compared"
+3,105,diff.fwangles.saphir.05,saphir05,inferred,equal,ins680746 Tables 1-12,"the file cites Phys. Lett. B 464, 331 (SAPHIR '99) but the description says '05; Lawall et al. (EPJA 24, 275) is the K0 Sigma+ paper of 2005"
+3,106,rec.saphir.05,saphir05,file,equal,ins680746 Table 14,
+3,107,rec.fwangles.saphir.05,saphir05,inferred,equal,ins680746 Table 14,"the file cites Phys. Lett. B 464, 331 (SAPHIR '99) but the description says '05; Lawall et al. (EPJA 24, 275) is the K0 Sigma+ paper of 2005"
+3,108,tot.saphir.05,saphir05,file,equal,ins680746 Table 13,
+3,109,diff.clas.03,clas-carnahan03,file,,,"the file names B. Carnahan's Ph.D. thesis (Catholic University of America, 2003); verified 2026-11-30 against its Table A.1: all 48 values equal, 47 of 48 statistical errors (E_gamma=2.05 GeV, cos=-0.1: 0.0015 in the file, 0.0016 in the thesis); column 6 is the value times the overall systematic error of its energy bin (Table 4.12). Column 3 is the photon lab energy (bin centres of 1.15-1.35, ..., 2.15-2.35 GeV; the header calls it W). McNabb et al., PRC 69, 042201 (CLAS '03) covers K+ Lambda and K+ Sigma0 only. No HEPData record"
+3,110,diff.cbelsa-taps.07,cbelsa07,inferred,,,"Castelijns et al., EPJA 35, 39 (2008) is the CB-ELSA/TAPS K0 Sigma+ paper"
+3,111,tot.cbelsa-taps.07,cbelsa07,inferred,,,"Castelijns et al., EPJA 35, 39 (2008) is the CB-ELSA/TAPS K0 Sigma+ paper"
+3,112,rec.cbelsa-taps.07,cbelsa07,inferred,,,"Castelijns et al., EPJA 35, 39 (2008) is the CB-ELSA/TAPS K0 Sigma+ paper"
+3,113,diff.mami-c.2012,mami-aguar13,inferred,equal-partial,ins1237227 Tables 1-2,"the file says 'Results obtained at MAMI-C, send by S.Prakhov' (preliminary, 2012); published as Aguar-Bartolome et al., PRC 88, 044601 (2013). HEPData: the 50 points of the paper's main set (E_gamma=1125-1425 MeV in 50-MeV bins) equal the file (value and statistical error). The file has 50 more points, at E_gamma=1100, 1150, ..., 1400 MeV: the paper's additional set of 50-MeV bins shifted by 25 MeV, which it shows 'only for illustration' and says 'cannot be used in any further analysis, as its results are strongly correlated with the results of the main set' (they share half their events), so a fit to this file counts those events twice. Column 3 is the photon lab energy (the header calls it W); column 6 is 0.003 mub/sr and 4% added in quadrature, the paper's systematic uncertainty"
+3,114,rec.mami-c.2012,mami-aguar13,inferred,equal-partial,ins1237227 Tables 3-4,"the file says 'Results obtained at MAMI-C, send by S.Prakhov' (preliminary, 2012); published as Aguar-Bartolome et al., PRC 88, 044601 (2013). HEPData: the 50 points of the paper's main set (E_gamma=1125-1425 MeV in 50-MeV bins) equal the file (value and statistical error). The file has 50 more points, at E_gamma=1100, 1150, ..., 1400 MeV: the paper's additional set of 50-MeV bins shifted by 25 MeV, which it shows 'only for illustration' and says 'cannot be used in any further analysis, as its results are strongly correlated with the results of the main set' (they share half their events), so a fit to this file counts those events twice. Column 3 is the photon lab energy (the header calls it W); no systematic error in the file"
+4,101,pho.clas.09,clas-hassall10,inferred,,,"the file says 'Data from CLAS collaboration. Communicated by Neil Hassall from Glasgow university. Unpublished.'; identified 2026-11-30 as N. Hassall's Ph.D. thesis (Glasgow 2010, CLAS g13b, linearly polarized photons of 1.3-2.3 GeV on a deuterium target), which shows these asymmetries as plots only (Figs. 6.6 and 6.8; no tables, no journal paper, no HEPData record). Digitizing the thesis figure and comparing every marker with the file: 32 of the 36 markers could be read (4 are hidden behind the model curves) and all 32 equal the file (rms difference 0.005, within the digitizing accuracy). Column 3 is the photon energy E_gamma in GeV (the six coherent-peak settings), although the header calls it W"
+5,101,pho.clas.09,clas-hassall10,inferred,,,"the file says 'Data from CLAS collaboration. Communicated by Neil Hassall from Glasgow university. Unpublished.'; identified 2026-11-30 as N. Hassall's Ph.D. thesis (Glasgow 2010, CLAS g13b, linearly polarized photons of 1.3-2.3 GeV on a deuterium target), which shows these asymmetries as plots only (Figs. 6.6 and 6.8; no tables, no journal paper, no HEPData record). Digitizing the thesis figure and comparing every marker with the file: 29 of the 36 markers equal the file (rms 0.006), but the thesis plot and the file differ at E_gamma=1.3 GeV, cos=-0.25 (plot -0.21, file +0.219: same size, opposite sign) and in the whole E_gamma=1.9 GeV bin (plot -0.43, -0.34, -0.24, -0.15, -0.10, +0.10 for cos=-0.6 ... +0.8, file +0.394, +0.318, +0.114, +0.122, +0.032, -0.094; the thesis text and its model curve agree with the plot: 'largely negative over all energies'). POSSIBLE ERROR IN THE FILE, not corrected here; to be checked with the data's authors. Column 3 is the photon energy E_gamma in GeV, although the header calls it W"
+6,101,diff.leps.06,leps-kohri06,file,equal,ins709901 Table 2,HEPData: all points equal (HEPData's descriptions of its Tables 2 and 4 are swapped)
+6,102,pho.leps.06,leps-kohri06,file,equal,ins709901 Table 4,HEPData: all points equal (HEPData's descriptions of its Tables 2 and 4 are swapped)
+6,103,diff.clas.2010,clas10-kmsigma,file,equal-converted,ins841145 Tables 1-25,"the file cites arXiv:0912.4833; HEPData: all 388 points equal after conversion: the file has dsigma/dOmega (mub/sr) = HEPData's dsigma/dcos / 2pi, with the total error; column 3 is the photon lab energy (read as such by the importer), although the file header calls it W"
+8,801,JLab_Fpi-1,fpi-blok08,file,,,
+8,802,SAID_electro-Fpi-2(Tadevosyan)-diff_phi,fpi-tadevosyan07,file,,,the file cites nucl-ex/0607007
+8,803,SAID_electro-Fpi-2(Horn)-diff_phi,horn-phd,file,,,"Ph.D. thesis, unpublished"
+8,804,JLab_Fpi-2,fpi-blok08,file,,,
+8,805,JLab_pi-CT_unseparated,pict-qian10,file,,,"the file cites arXiv:0908.1616, published as PRC 81, 055209 (2010)"
+8,806,DESY_proton-U_TT_LT,desy-brauel79,file,equal,ins142872 Tables 7-8,
+8,807,JLab-a_lu,clas-avakian04,file,,,
+8,808,DESY_separated_Q2=0.35_W=2.10,desy-ackermann78,file,equal,ins121358 Table 1,
+8,809,DESY_separated_Q2=0.70_W=2.19,desy-brauel79,file,equal,ins142872 Table 1,
+8,810,HERMES-diff_U,hermes08,file,,,
+8,811,JLab_pi-CT_separated,pict-horn08,file,,,
+8,812,SAID_electro-CEA_1973-diff_phi,cea-brown73,file,,,
+8,813,SAID_electro-CEA_1973-diff_LT,cea-brown73,file,,,
+8,814,SAID_electro-CEA_1973-diff_TT-LT,cea-brown73,file,,,
+8,815,SAID_electro-Cornell_1974-diff_phi,cornell-bebek74,inferred,,,"the file cites 'Phys. Rev. D 9, 5 (1974)': PRD 9, 1229 is in volume 9, issue 5 (Crossref). Its abstract matches the data: exclusive e p -> e pi+ n at high epsilon, W=2.67 GeV with Q2=0.6, 1.2, 2.0 and W=2.15 GeV at Q2=1.2, and an angular scan with the LT term at W=2.67, Q2=1.2. The other Bebek papers on pi+ n (PRD 13, 25; PRL 37, 1326; PRD 17, 1693) have other kinematics or low epsilon, and the file's points are not in their HEPData records. PRD 9, 1229 has no HEPData record, so the numbers themselves are not compared"
+8,816,SAID_electro-Cornell_1974-diff_U-TT-LT,cornell-bebek74,inferred,,,"the file cites 'Phys. Rev. D 9, 5 (1974)': PRD 9, 1229 is in volume 9, issue 5 (Crossref). Its abstract matches the data: exclusive e p -> e pi+ n at high epsilon, W=2.67 GeV with Q2=0.6, 1.2, 2.0 and W=2.15 GeV at Q2=1.2, and an angular scan with the LT term at W=2.67, Q2=1.2. The other Bebek papers on pi+ n (PRD 13, 25; PRL 37, 1326; PRD 17, 1693) have other kinematics or low epsilon, and the file's points are not in their HEPData records. PRD 9, 1229 has no HEPData record, so the numbers themselves are not compared"
+8,817,SAID_electro-Cornell_1976-diff_phi,cornell-bebek76,file,,,
+8,818,SAID_electro-Cornell_1976-diff_L-T,cornell-bebek76-lt,file,equal,ins110318 Tables 1-3,
+8,819,SAID_electro-Cornell_1978-diff_phi,cornell-bebek78,file,equal-partial,"ins120118 Tables 3-4, 6-22, 25-36","HEPData: all points equal except 9: 7 (W about 2.10, hydrogen, 'DATA POINT 1') have no value on HEPData, and 2 have a HEPData typo (statistical error 0.8 and 0.4 where the file has 0.08 and 0.04, which agree with the 6% systematic error added in quadrature)"
+8,820,CLAS2013_unseparated,clas-park13,file,,,
+10,1001,DESY_neutron-U_TT_LT,desy-brauel79,file,equal,ins142872 Tables 15-16,
+10,1002,SAID_electro-Cornell_1976-diff_phi-neutron,cornell-bebek76,file,,,
+10,1003,SAID_electro-Cornell_1978-diff_phi-neutron,cornell-bebek78,file,equal,"ins120118 Tables 35, 37-41, 43-46",

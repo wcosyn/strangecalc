@@ -187,9 +187,11 @@ layer on the ROOT-free core and do all plotting with matplotlib (Plotly in the b
       kinematics as in its abstract; no HEPData record, so the numbers are not compared)
 - [x] Cross-check the data files against HEPData (2026-11-30): 25 of the 52 papers have a HEPData record (`hepdata` column of
       `sources.csv`); their 81 datasets were compared point by point (`tools/check-hepdata.py`, every unmatched line checked by hand) and
-      the result is the `hepdata` column of `references.csv`, shown in `DATA_SOURCES.md` and `Dataset.reference`: 72 equal, 6 equal where
+      the result is the `hepdata` column of `references.csv` (and `hepdata_tables`: which tables of the record hold the dataset), shown in
+      `DATA_SOURCES.md` and `Dataset.reference`: 72 equal, 6 equal where
       both have the point (including the two MAMI-C '12 sets), 1 equal after a unit conversion (CLAS '10 K+ Sigma-: dsigma/dOmega against HEPData's dsigma/dcos), 1 read from a
-      graph (DESY '72 recoil polarization: agrees, but with the opposite sign) and **1 with a wrong point** (Cornell '77 K+ Lambda, iso 1
+      graph (DESY '72 recoil polarization: agrees within reading accuracy; opposite sign to HEPData, the file has the model's sign, so it is a
+      convention difference, not an error) and **1 with a wrong point** (Cornell '77 K+ Lambda, iso 1
       dataset 502: one point carries the value of another kinematic setting; not corrected yet, it would change the fit data). HEPData
       itself has a few errors on the way (a mislabelled energy in Sumihama Table 14, swapped table descriptions for Kohri, two error typos
       and seven missing values for Bebek '78)
