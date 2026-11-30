@@ -7,8 +7,8 @@ n(γ,π⁻)p (T. Vrancx). The calculator used to run as a web service at Ghent U
 this repository brings it back as a maintained code base, a Python package and a web calculator that needs no server.
 
 > **Status:** public since 2026-11-29, under GPL-2.0-or-later. The calculator is live at <https://wcosyn.github.io/strangecalc/>. The author
-> list in `CITATION.cff` and the acknowledgements are still to be confirmed by the authors, and nine datasets await their source
-> ([`DATA_SOURCES.md`](DATA_SOURCES.md)). See [ROADMAP.md](ROADMAP.md) for what is done and what is next.
+> list in `CITATION.cff` and the acknowledgements are still to be confirmed by the authors; the sources of the experimental data are in
+> [`DATA_SOURCES.md`](DATA_SOURCES.md). See [ROADMAP.md](ROADMAP.md) for what is done and what is next.
 
 ## Use it
 
