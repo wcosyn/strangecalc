@@ -75,7 +75,7 @@ X
 Columns:
  (1) observable
  (2) costhkcm
- (3) W (GeV)
+ (3) photon lab energy (GeV)
  (4) cross sect. (mub/sr)
  (5) total stat. error
  (6) total sys. error
