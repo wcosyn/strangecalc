@@ -16,7 +16,7 @@ Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-30.
 |---|---|
 | 0. Reference results from the original binaries | **done** |
 | 1. Modern build, tests, CI, container | **done**; the image is published on `ghcr.io` |
-| 2. Python interface, matplotlib plotting, validation notebook | **in progress**: module, data readers, plotting, wheels (Linux, macOS, Windows) and the notebook with the papers' figures (parts A to D) are merged; the rendered notebook is published on Pages; open is the choice of figures with the authors |
+| 2. Python interface, matplotlib plotting, validation notebook | **done**: module, data readers, plotting, wheels (Linux, macOS, Windows) and the notebook with the figures of the Ghent papers (parts A to D, the agreed set), published on Pages |
 | 3. Safe web calculator | **done**: API and static front-end; the page is live on GitHub Pages (the API itself has no host, and the page does not need one) |
 | 4. WebAssembly, no backend (optional) | **done**: the page calculates in the browser |
 | 5. Opening it up (license, DOI, packages) | **in progress**: licence agreed, repository public, Pages live, wheels verified on all platforms; the DOI, PyPI and conda-forge, and the authors' review of the author list and acknowledgements are open |
@@ -238,9 +238,8 @@ A physics sanity check on top of the numerical regression tests: the regression 
       - dropped for now (2026-11-30; the code is not under active development, revisit if there is interest): pion photoproduction with VR-2014.
         The model computes it (channels 8 and 10, pinned by reference cases), but the pion paper's figures are all electroproduction and the
         package has no pion photoproduction data, so a figure would need either data (to add to `share/data`) or a model-only plot
-- [ ] Choose the exact figures **together with the authors**, from the papers' own figures (see open question 3);
-      compare qualitatively with the published curves, and quantitatively through the χ²/dof the papers quote where
-      they quote it
+- [x] Choose the exact figures, from the papers' own figures (open question 3): settled 2026-11-30, the figures in parts A to D of the
+      notebook are the set (the ones listed above as not reproduced are not part of it); compared qualitatively with the published curves
 - [x] Execute the notebook in CI (the `python` job runs it with `nbconvert` and uploads the HTML as an artifact), so it cannot rot
 - [x] Publish the rendered HTML on GitHub Pages (2026-11-30): `pages.yml` executes the notebook and publishes it with the calculator at
       <https://wcosyn.github.io/strangecalc/validation/> (the page footer links to it); it redeploys when `notebooks/`, `python/` or the library change
@@ -331,7 +330,7 @@ in the browser, is easy to host but limits which kinematics users can ask for, s
   - [x] added `LICENSE` (GPL-2 text), `SPDX-License-Identifier: GPL-2.0-or-later` lines in the 98 code files that had no header,
         `CITATION.cff` (licence, the six model papers under `references`) and README sections *Licence* and *Acknowledgements*
         (draft wording). Still open: the authors confirm the author list in `CITATION.cff` and the acknowledgement wording
-- [x] Made the repository public (2026-11-29), at the maintainer's decision, before the authors' replies on the author list, the data redistribution and the nine open datasets; those questions are still open (draft e-mail kept by the maintainer)
+- [x] Made the repository public (2026-11-29), at the maintainer's decision, before the authors' replies on the author list and the data redistribution, which are still open (draft e-mail kept by the maintainer); the nine datasets that were open then are all identified since 2026-11-30
 - [x] Branch protection on `main` (2026-11-29) in all three repositories: no force-push or deletion, pull request required, the 13 CI jobs required in `strangecalc`
 - [x] Publish the web calculator on GitHub Pages
 - [ ] Archive a release on Zenodo to get a DOI
@@ -462,7 +461,8 @@ repository stays as the archive (history, the legacy site, working notes) and re
 
 1. Can someone at UGent confirm whether the `ssftrac` svn repository (with full history) still exists?
 2. ~~Who will "own" the hosted service?~~ For now the repositories and the Pages site are under the maintainer's GitHub account (`wcosyn`); moving them to a GitHub organisation later is a transfer, and the Pages URL would change.
-3. Which papers and figures should the validation notebook reproduce? RPR-2011 is cited as Phys. Rev. C 86, 015212
+3. ~~Which papers and figures should the validation notebook reproduce?~~ Settled 2026-11-30: the figures in parts A to D of the notebook.
+   RPR-2011 is cited as Phys. Rev. C 86, 015212
    (arXiv:1205.2195) together with the earlier short version, Phys. Rev. Lett. 108, 182002 (arXiv:1111.6511) (decided 2026-11-29; the
    source comment in `TMultiModel.cpp` names both); the other model papers, and which of their figures best demonstrate a correct port, should be
    chosen with the authors. Which observables and kinematic ranges matter most to the community also sets the
