@@ -31,16 +31,17 @@ ax = plot.curve(model, "diffcs", "costhkcm", np.linspace(-0.95, 0.95, 50), wlab=
 print(data.chi2(model) / len(data))
 ```
 
-The package bundles the models and the text datasets. The C++ library keeps global state, so it is not thread-safe: use
-`multiprocessing` to use several cores ([`python/README.md`](python/README.md)). `notebooks/validation.ipynb` compares
-the models with data.
+The package bundles the models and the 155 experimental datasets (each linked to its paper). **Full guide:
+[`python/README.md`](python/README.md)**: models and channels, every observable and its kinematics, electroproduction, the data readers,
+`predict` and `chi2`, plotting, errors, threads. `notebooks/validation.ipynb` compares the models with data.
 
-**Command line**: `strangeCalculator type=photo iso=1 model=rpr-2011 obs=totcs ang-diff=Omega elec-norm=0 energy-var=wlab,1.5,2.0,steps:3`
-(see the build section).
+**Command line and container**: `strangeCalculator type=photo iso=1 model=rpr-2011 obs=totcs energy-var=wlab,1.5,2.0,steps:3` prints a text
+table (the program the old website called). Arguments, variable syntax, the 13 MB container image and examples:
+[`docs/command-line.md`](docs/command-line.md).
 
-**Compute API** ([`api/`](api/)): `docker build -f Dockerfile.api -t strangecalc-api .` then
-`docker run -p 8000:8000 strangecalc-api`; `GET /models`, `POST /calculate` (JSON or CSV). The web page can use it
-instead of the in-browser calculation (`?engine=api`).
+**Compute API** ([`api/README.md`](api/README.md)): `docker build -f Dockerfile.api -t strangecalc-api .` then
+`docker run -p 8000:8000 strangecalc-api`; `GET /models`, `POST /calculate` (JSON or CSV), with a strict schema, limits, rate limiting and
+interactive docs at `/docs`. The web page can use it instead of the in-browser calculation (`?engine=api`).
 
 ## Build and test
 
@@ -143,7 +144,8 @@ special functions and integration, [ROOT](https://root.cern) the optional fittin
 | `website/strangecalc-site/` | The C++ command-line calculator `strangeCalculator` (the old PHP front-end was retired for security reasons and is not part of this repository) |
 | `core/` | `CoreModel.h`: the framework-neutral calculator core shared by the Python and WebAssembly modules |
 | `python/` | The Python package `strangecalc` (pybind11 module, data readers, matplotlib helpers, tests) |
-| `api/` | The FastAPI compute service (an alternative to the in-browser calculation) |
+| `api/` | The FastAPI compute service (an alternative to the in-browser calculation); see its README |
+| `docs/` | Guides: the command-line program and the container image |
 | `web/` | The web calculator: a static page that calculates in the browser, plus the tests of its logic |
 | `wasm/` | The WebAssembly build (Emscripten) and its tests |
 | `reference/` | Output of the **original 2014 binary** for 107 cases, with the scripts that produced it and the comparison tool |
