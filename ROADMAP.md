@@ -16,7 +16,7 @@ Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-30.
 |---|---|
 | 0. Reference results from the original binaries | **done** |
 | 1. Modern build, tests, CI, container | **done**; the image is published on `ghcr.io` |
-| 2. Python interface, matplotlib plotting, validation notebook | **in progress**: module, data readers, plotting, wheels (Linux, macOS, Windows) and the notebook with the papers' figures (parts A to D) are merged; the rendered notebook is published on Pages; open is the choice of figures with the authors |
+| 2. Python interface, matplotlib plotting, validation notebook | **done**: module, data readers, plotting, wheels (Linux, macOS, Windows) and the notebook with the figures of the Ghent papers (parts A to D, the agreed set), published on Pages |
 | 3. Safe web calculator | **done**: API and static front-end; the page is live on GitHub Pages (the API itself has no host, and the page does not need one) |
 | 4. WebAssembly, no backend (optional) | **done**: the page calculates in the browser |
 | 5. Opening it up (license, DOI, packages) | **in progress**: licence agreed, repository public, Pages live, wheels verified on all platforms; the DOI, PyPI and conda-forge, and the authors' review of the author list and acknowledgements are open |
@@ -174,9 +174,33 @@ layer on the ROOT-free core and do all plotting with matplotlib (Plotly in the b
 - [x] Attach the paper reference to the `Dataset`. First a best-effort scrape of the data files (101 of 155 hits, some wrong); now a
       curated table: `share/data/references.csv` (dataset -> paper, with `basis` = file / inferred / proposed / unknown) and
       `sources.csv` (52 papers with authors, title, journal, DOI, arXiv id, INSPIRE record, fetched from INSPIRE-HEP by
-      `tools/fetch-sources.py`, so arXiv listings carry the published reference). `DATA_SOURCES.md` is generated from them. 97
-      datasets name their paper in the file, 47 were identified from the description, **9 await the authors** (3 unknown: CLAS '03
-      and MAMI-C '12 K0 Sigma+; 6 proposed: SPring-8 '04, LEPS K+ Sigma0 whose file cites a paper on K+ Sigma-, and Bebek PRD 9 5)
+      `tools/fetch-sources.py`, so arXiv listings carry the published reference). `DATA_SOURCES.md` is generated from them. 100
+      datasets name their paper in the file, 55 were identified from the description, **none awaits the authors any
+      more**. The CLAS beam asymmetries of channels 4 and 5 (`pho.clas.09`, 'unpublished, communicated by N. Hassall') are in N. Hassall's
+      Glasgow Ph.D. thesis (2010), as plots only; the plots equal the files except for **7 of the 36 K0 Sigma0 points** (1.3 GeV, cos=-0.25 with
+      the opposite sign, and the whole 1.9 GeV bin; recorded as a possible error in the file, not corrected). Settled on 2026-11-30: the K0 Sigma+ sets, CLAS '03 = B. Carnahan's Ph.D. thesis (named in the file; all 48 values equal its
+      Table A.1) and MAMI-C '12 = the preliminary version of Aguar-Bartolome et al., PRC 88, 044601 (main set equal to HEPData, plus a
+      second, shifted set of energy bins that the paper says must not be used in fits because it is correlated with the main set; not
+      used by the shipped models, which load only the CLAS '03 set in channel 3); `diff.spring8.04` (channels 1 and 2) is Sumihama et al., PRC 73, 035214,
+      the K+ Sigma0 `diff.leps.06`/`pho.leps.06` are Kohri et al., PRL 97, 082003, as the files say (that paper also measured
+      gamma p -> K+ Sigma0), and the Cornell 1974 pi+ n files are Bebek et al., PRD 9, 1229 (the files' "PRD 9, 5" is volume 9, issue 5;
+      kinematics as in its abstract; no HEPData record, so the numbers are not compared)
+- [x] Cross-check the data files against HEPData (2026-11-30): 25 of the 52 papers have a HEPData record (`hepdata` column of
+      `sources.csv`); their 81 datasets were compared point by point (`tools/check-hepdata.py`, every unmatched line checked by hand) and
+      the result is the `hepdata` column of `references.csv` (and `hepdata_tables`: which tables of the record hold the dataset), shown in
+      `DATA_SOURCES.md` and `Dataset.reference`: 72 equal, 6 equal where
+      both have the point (including the two MAMI-C '12 sets), 1 equal after a unit conversion (CLAS '10 K+ Sigma-: dsigma/dOmega against HEPData's dsigma/dcos), 1 read from a
+      graph (DESY '72 recoil polarization: agrees within reading accuracy; opposite sign to HEPData, the file has the model's sign, so it is a
+      convention difference, not an error) and **1 with a wrong point** (Cornell '77 K+ Lambda, iso 1
+      dataset 502: one point carries the value of another kinematic setting; not corrected yet, it would change the fit data). HEPData
+      itself has a few errors on the way (a mislabelled energy in Sumihama Table 14, swapped table descriptions for Kohri, two error typos
+      and seven missing values for Bebek '78)
+- [ ] Open data questions, kept as notes in `references.csv` (shown in `DATA_SOURCES.md`; the data files are not changed until the
+      data's authors confirm): the Cornell '77 K+ Lambda point (iso 1, dataset 502), and the CLAS beam asymmetry of gamma n -> K0 Sigma0
+      (iso 5, dataset 101: the E=1.9 GeV bin and one point at 1.3 GeV differ from the plots of the thesis it comes from)
+- [x] Data file legends: ten files (`diff.clas.03`, both `mami-c.2012`, `pho.clas.09` of channels 4 and 5, `diff.clas.2010`,
+      `diff.cbelsa-taps.07`, the `dummy.*` copies) labelled column 3 "W (GeV)"; it is the photon lab energy, as the importers read it
+      (2026-11-30, comment lines only)
 - [x] Per-dataset χ² of the model against the data (`Dataset.predict(model)`, `Dataset.chi2(model)`). It is a plain χ² on the published errors; the C++ `ChiSquared` (ROOT layer, with its polarization weighting) is not reproduced yet
 
 ### Plotting
@@ -214,9 +238,8 @@ A physics sanity check on top of the numerical regression tests: the regression 
       - dropped for now (2026-11-30; the code is not under active development, revisit if there is interest): pion photoproduction with VR-2014.
         The model computes it (channels 8 and 10, pinned by reference cases), but the pion paper's figures are all electroproduction and the
         package has no pion photoproduction data, so a figure would need either data (to add to `share/data`) or a model-only plot
-- [ ] Choose the exact figures **together with the authors**, from the papers' own figures (see open question 3);
-      compare qualitatively with the published curves, and quantitatively through the χ²/dof the papers quote where
-      they quote it
+- [x] Choose the exact figures, from the papers' own figures (open question 3): settled 2026-11-30, the figures in parts A to D of the
+      notebook are the set (the ones listed above as not reproduced are not part of it); compared qualitatively with the published curves
 - [x] Execute the notebook in CI (the `python` job runs it with `nbconvert` and uploads the HTML as an artifact), so it cannot rot
 - [x] Publish the rendered HTML on GitHub Pages (2026-11-30): `pages.yml` executes the notebook and publishes it with the calculator at
       <https://wcosyn.github.io/strangecalc/validation/> (the page footer links to it); it redeploys when `notebooks/`, `python/` or the library change
@@ -307,7 +330,7 @@ in the browser, is easy to host but limits which kinematics users can ask for, s
   - [x] added `LICENSE` (GPL-2 text), `SPDX-License-Identifier: GPL-2.0-or-later` lines in the 98 code files that had no header,
         `CITATION.cff` (licence, the six model papers under `references`) and README sections *Licence* and *Acknowledgements*
         (draft wording). Still open: the authors confirm the author list in `CITATION.cff` and the acknowledgement wording
-- [x] Made the repository public (2026-11-29), at the maintainer's decision, before the authors' replies on the author list, the data redistribution and the nine open datasets; those questions are still open (draft e-mail kept by the maintainer)
+- [x] Made the repository public (2026-11-29), at the maintainer's decision, before the authors' replies on the author list and the data redistribution, which are still open (draft e-mail kept by the maintainer); the nine datasets that were open then are all identified since 2026-11-30
 - [x] Branch protection on `main` (2026-11-29) in all three repositories: no force-push or deletion, pull request required, the 13 CI jobs required in `strangecalc`
 - [x] Publish the web calculator on GitHub Pages
 - [ ] Archive a release on Zenodo to get a DOI
@@ -438,7 +461,8 @@ repository stays as the archive (history, the legacy site, working notes) and re
 
 1. Can someone at UGent confirm whether the `ssftrac` svn repository (with full history) still exists?
 2. ~~Who will "own" the hosted service?~~ For now the repositories and the Pages site are under the maintainer's GitHub account (`wcosyn`); moving them to a GitHub organisation later is a transfer, and the Pages URL would change.
-3. Which papers and figures should the validation notebook reproduce? RPR-2011 is cited as Phys. Rev. C 86, 015212
+3. ~~Which papers and figures should the validation notebook reproduce?~~ Settled 2026-11-30: the figures in parts A to D of the notebook.
+   RPR-2011 is cited as Phys. Rev. C 86, 015212
    (arXiv:1205.2195) together with the earlier short version, Phys. Rev. Lett. 108, 182002 (arXiv:1111.6511) (decided 2026-11-29; the
    source comment in `TMultiModel.cpp` names both); the other model papers, and which of their figures best demonstrate a correct port, should be
    chosen with the authors. Which observables and kinematic ranges matter most to the community also sets the
