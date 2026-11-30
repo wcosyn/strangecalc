@@ -16,7 +16,7 @@ Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-30.
 |---|---|
 | 0. Reference results from the original binaries | **done** |
 | 1. Modern build, tests, CI, container | **done**; the image is published on `ghcr.io` |
-| 2. Python interface, matplotlib plotting, validation notebook | **in progress**: module, data readers, plotting, wheels (Linux, macOS, Windows) and the notebook with the papers' figures (parts A to D) are merged; the rendered notebook is published on Pages; open are pion photoproduction with VR-2014 and the choice of figures with the authors |
+| 2. Python interface, matplotlib plotting, validation notebook | **in progress**: module, data readers, plotting, wheels (Linux, macOS, Windows) and the notebook with the papers' figures (parts A to D) are merged; the rendered notebook is published on Pages; open is the choice of figures with the authors |
 | 3. Safe web calculator | **done**: API and static front-end; the page is live on GitHub Pages (the API itself has no host, and the page does not need one) |
 | 4. WebAssembly, no backend (optional) | **done**: the page calculates in the browser |
 | 5. Opening it up (license, DOI, packages) | **in progress**: licence agreed, repository public, Pages live, wheels verified on all platforms; the DOI, PyPI and conda-forge, and the authors' review of the author list and acknowledgements are open |
@@ -211,9 +211,9 @@ A physics sanity check on top of the numerical regression tests: the regression 
         Fig. 8), none of which is part of the package
       - found on the way: in VR-2014 Fig. 4 the printed σ_LT curve is the one with `elec_norm=0` although the data files declare convention 1;
         `regge-2007` equals `rpr-2007-background` exactly, `regge-2011` is the paper's Regge-2011 and differs from `rpr-2011-background`
-      - still open: pion photoproduction with VR-2014. The model computes it (channels 8 and 10, pinned by reference cases), but the pion paper's
-        figures are all electroproduction and the package has no pion photoproduction data, so a figure needs either data (to add to
-        `share/data`) or a model-only plot chosen with the authors
+      - dropped for now (2026-11-30; the code is not under active development, revisit if there is interest): pion photoproduction with VR-2014.
+        The model computes it (channels 8 and 10, pinned by reference cases), but the pion paper's figures are all electroproduction and the
+        package has no pion photoproduction data, so a figure would need either data (to add to `share/data`) or a model-only plot
 - [ ] Choose the exact figures **together with the authors**, from the papers' own figures (see open question 3);
       compare qualitatively with the published curves, and quantitatively through the χ²/dof the papers quote where
       they quote it
