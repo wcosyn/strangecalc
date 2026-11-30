@@ -92,6 +92,12 @@ The 2014 binary was run on 107 cases that cover every model, channel and observa
 
 `strangecalc-wrapper/tests/expected/` holds output of the original 2014 library for the library tests.
 
+Besides the numerical regression tests, a physics check compares the models with the data and redraws the figures of the Ghent
+papers (RPR-2011, RPR-2007, VR-2014): the validation notebook, executed in CI and published as an HTML report at
+<https://wcosyn.github.io/strangecalc/validation/> (source: `notebooks/validation.ipynb`). The data files themselves were
+compared point by point with the HEPData records of their papers (`tools/check-hepdata.py`); the results are in
+[`DATA_SOURCES.md`](DATA_SOURCES.md).
+
 ## Citing
 
 If you use the calculator, please cite the paper(s) of the model you used:
