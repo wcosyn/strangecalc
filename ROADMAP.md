@@ -174,9 +174,11 @@ layer on the ROOT-free core and do all plotting with matplotlib (Plotly in the b
 - [x] Attach the paper reference to the `Dataset`. First a best-effort scrape of the data files (101 of 155 hits, some wrong); now a
       curated table: `share/data/references.csv` (dataset -> paper, with `basis` = file / inferred / proposed / unknown) and
       `sources.csv` (52 papers with authors, title, journal, DOI, arXiv id, INSPIRE record, fetched from INSPIRE-HEP by
-      `tools/fetch-sources.py`, so arXiv listings carry the published reference). `DATA_SOURCES.md` is generated from them. 97
-      datasets name their paper in the file, 47 were identified from the description, **9 await the authors** (3 unknown: CLAS '03
-      and MAMI-C '12 K0 Sigma+; 6 proposed: SPring-8 '04, LEPS K+ Sigma0 whose file cites a paper on K+ Sigma-, and Bebek PRD 9 5)
+      `tools/fetch-sources.py`, so arXiv listings carry the published reference). `DATA_SOURCES.md` is generated from them. 99
+      datasets name their paper in the file, 49 were identified from the description, 2 are unpublished, **5 await the authors** (3 unknown:
+      CLAS '03 and MAMI-C '12 K0 Sigma+; 2 proposed: Bebek PRD 9 5). Four LEPS sets were settled on 2026-11-30 by comparing every point with
+      HEPData: `diff.spring8.04` (channels 1 and 2) is Sumihama et al., PRC 73, 035214, and the K+ Sigma0 `diff.leps.06`/`pho.leps.06` are
+      Kohri et al., PRL 97, 082003, as the files say (that paper also measured gamma p -> K+ Sigma0, not only K+ Sigma-)
 - [x] Per-dataset χ² of the model against the data (`Dataset.predict(model)`, `Dataset.chi2(model)`). It is a plain χ² on the published errors; the C++ `ChiSquared` (ROOT layer, with its polarization weighting) is not reproduced yet
 
 ### Plotting

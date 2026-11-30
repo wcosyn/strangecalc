@@ -16,7 +16,7 @@ iso,id,file,source,basis,note
 1,115,diff.clas.exfwang.05,clas05,inferred,
 1,116,cxz_clas,clas07-cxz,inferred,
 1,117,pho.spring8.03,spring8-03,file,the file names Zegers et al. (2003) with a garbled journal reference
-1,118,diff.spring8.04,leps-sumihama06,proposed,SPring-8 (LEPS) K+ Lambda data from 2004; the file names no source
+1,118,diff.spring8.04,leps-sumihama06,inferred,"verified 2026-11-30: all 78 points (energy dependence and angle dependence, values and statistical errors) equal HEPData ins701097 Tables 7-14; the file labels the last angle-dependence bin E=2.325 GeV, which agrees with W=2.29 GeV in HEPData Table 14 and in the paper's figure, while HEPData's E=2.375 label is a typo; the file names no source"
 1,119,pho.graal.05,graal06,inferred,
 1,120,pho.fwang.graal.05,graal06,inferred,
 1,121,rec.graal.05,graal06,inferred,
@@ -84,13 +84,13 @@ iso,id,file,source,basis,note
 2,115,diff.clas.exfwang.05,clas05,inferred,
 2,116,cxz_clas,clas07-cxz,inferred,
 2,117,pho.spring8.03,spring8-03,inferred,
-2,118,diff.spring8.04,leps-sumihama06,proposed,SPring-8 (LEPS) data from 2004; the file names no source
+2,118,diff.spring8.04,leps-sumihama06,inferred,"verified 2026-11-30: all 78 points (energy dependence and angle dependence, values and statistical errors) equal HEPData ins701097 Tables 7-14; the file labels the last angle-dependence bin E=2.325 GeV, which agrees with W=2.29 GeV in HEPData Table 14 and in the paper's figure, while HEPData's E=2.375 label is a typo; the file names no source"
 2,119,pho.graal.05,graal06,inferred,
 2,120,pho.fwang.graal.05,graal06,inferred,
 2,121,rec.graal.05,graal06,inferred,
 2,122,rec.fwang.graal.05,graal06,inferred,
-2,123,diff.leps.06,leps-sumihama06,proposed,"CONFLICT: the file cites 'KOHRI 06 PRL 97, 082003', but that paper measures gamma n -> K+ Sigma- (it fits channel 6). The LEPS K+ Sigma0 data are in Sumihama et al., PRC 73, 035214. Authors to confirm"
-2,124,pho.leps.06,leps-sumihama06,proposed,"CONFLICT: the file cites 'KOHRI 06 PRL 97, 082003', but that paper measures gamma n -> K+ Sigma- (it fits channel 6). The LEPS K+ Sigma0 data are in Sumihama et al., PRC 73, 035214. Authors to confirm"
+2,123,diff.leps.06,leps-kohri06,file,"verified 2026-11-30: all 72 points (values and statistical errors) equal HEPData ins709901 (gamma p -> K+ Sigma0, measured on a deuterium target alongside gamma n -> K+ Sigma-); the paper is not only on K+ Sigma-, as an earlier note here assumed"
+2,124,pho.leps.06,leps-kohri06,file,"verified 2026-11-30: all 35 points (values and statistical errors) equal HEPData ins709901 (gamma p -> K+ Sigma0, measured on a deuterium target alongside gamma n -> K+ Sigma-); the paper is not only on K+ Sigma-, as an earlier note here assumed; HEPData has one more point (E=2.35 GeV, cos=0.95) that the file does not contain"
 2,130,diff.clas.poscos.05,clas05,inferred,
 2,131,cxz_clas.poscos,clas07-cxz,inferred,
 2,132,diff.clas.10,clas10,file,
