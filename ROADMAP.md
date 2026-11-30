@@ -416,7 +416,7 @@ git remote set-url --push upstream NO_PUSH_use_strangecalc_repo
 gh repo set-default wcosyn/strangecalc-full   # otherwise gh targets the public repository (it prefers a remote named upstream)
 
 # after changes have been merged in strangecalc: main is protected, so the merge goes through a pull request
-git fetch upstream origin
+git fetch --multiple upstream origin
 git switch -c sync-<topic> origin/main
 git merge upstream/main                  # a merge, never a rebase; no force-push
 git push -u origin sync-<topic>          # open a PR to main; the two ROOT jobs of ci-root.yml must pass
