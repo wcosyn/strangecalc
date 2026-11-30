@@ -7,8 +7,8 @@ n(γ,π⁻)p (T. Vrancx). The calculator used to run as a web service at Ghent U
 this repository brings it back as a maintained code base, a Python package and a web calculator that needs no server.
 
 > **Status:** public since 2026-11-29, under GPL-2.0-or-later. The calculator is live at <https://wcosyn.github.io/strangecalc/>. The author
-> list in `CITATION.cff` and the acknowledgements are still to be confirmed by the authors; the sources of the experimental data are in
-> [`DATA_SOURCES.md`](DATA_SOURCES.md). See [ROADMAP.md](ROADMAP.md) for what is done and what is next.
+> list in `CITATION.cff` and the acknowledgements were confirmed by the authors on 2026-11-30 (J. Ryckebusch for the Ghent authors); the sources of
+> the experimental data are in [`DATA_SOURCES.md`](DATA_SOURCES.md). See [ROADMAP.md](ROADMAP.md) for what is done and what is next.
 
 ## Use it
 
@@ -112,7 +112,7 @@ If you use the calculator, please cite the paper(s) of the model you used:
 
 The experimental data in `strangecalc-wrapper/share/data` are published measurements from many collaborations: please cite the
 original papers too. [`DATA_SOURCES.md`](DATA_SOURCES.md) lists them, and `Dataset.reference` gives the paper of each dataset.
-[`CITATION.cff`](CITATION.cff) is a draft of the software citation; the author list is still to be confirmed with the authors.
+[`CITATION.cff`](CITATION.cff) is the software citation; its author list was confirmed by the authors (2026-11-30).
 
 ## Licence
 
@@ -137,12 +137,16 @@ reviewed. If you find a discrepancy, please open an issue.
 
 ## Acknowledgements
 
-<!-- DRAFT wording: to be reviewed by the authors -->
 strangecalc was developed in the nuclear theory group at Ghent University (Department of Physics and Astronomy), with D. Ireland
 (University of Glasgow) as a close collaborator on parts of the project. The authors of the code are T. Corthals, L. De Cruz, D. Ireland, S. Janssen, P. Vancraeyveld and T. Vrancx (`strangecalc-wrapper/AUTHORS`); the
 models are described in the papers listed under *Citing*, with J. Ryckebusch. This port (CMake build, Python package, web
-calculator, tests) builds on the original 2014 sources and is checked against the results of the original binary. The experimental data are courtesy of the SAPHIR, CLAS, GRAAL, LEPS, CB-ELSA/TAPS, MAMI and other collaborations and
-of the papers in `DATA_SOURCES.md`; bibliographic data come from INSPIRE-HEP. [GSL](https://www.gnu.org/software/gsl/) provides the
+calculator, tests) builds on the original 2014 sources and is checked against the results of the original binary. The 2026 revival was
+carried out by W. Cosyn at Florida International University and is supported by the U.S. National Science Foundation under grant
+PHY-2239274. The experimental data are courtesy of the SAPHIR, CLAS, GRAAL, LEPS, CB-ELSA/TAPS, MAMI and other collaborations and
+of the papers in `DATA_SOURCES.md`; we thank N. Hassall (University of Glasgow) for the CLAS photon beam asymmetries of the neutron channels,
+S. Prakhov for the preliminary MAMI-C K⁰Σ⁺ data (published as Aguar-Bartolomé et al., Phys. Rev. C 88, 044601) and B. Carnahan, whose
+Ph.D. thesis holds the CLAS '03 K⁰Σ⁺ data. Bibliographic data come from INSPIRE-HEP, and [HEPData](https://www.hepdata.net) provided the tables
+the data files were compared with. [GSL](https://www.gnu.org/software/gsl/) provides the
 special functions and integration, [ROOT](https://root.cern) the optional fitting layer.
 
 ## Layout

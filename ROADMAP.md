@@ -19,7 +19,7 @@ Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-30.
 | 2. Python interface, matplotlib plotting, validation notebook | **done**: module, data readers, plotting, wheels (Linux, macOS, Windows) and the notebook with the figures of the Ghent papers (parts A to D, the agreed set), published on Pages |
 | 3. Safe web calculator | **done**: API and static front-end; the page is live on GitHub Pages (the API itself has no host, and the page does not need one) |
 | 4. WebAssembly, no backend (optional) | **done**: the page calculates in the browser |
-| 5. Opening it up (license, DOI, packages) | **in progress**: licence agreed, repository public, Pages live, wheels verified on all platforms; the DOI, PyPI and conda-forge, and the authors' review of the author list and acknowledgements are open |
+| 5. Opening it up (license, DOI, packages) | **in progress**: licence agreed, repository public, Pages live, wheels verified on all platforms; author list and acknowledgements confirmed by the authors; the DOI, PyPI and conda-forge are open |
 
 Code state: phases 0 and 1 and the first part of phase 2 are on `main` (merged from the stacked branches
 `phase1-modern-build` → `spike-no-root` → `rootless-core` → `python-interface` in pull request #1). All 11 CI jobs
@@ -142,7 +142,7 @@ See [reference/](reference/README.md).
       observable. The expected output of `wrapper/test_iso2+3` moves by 0.24 % in the printed chi-squared, recorded as a patch
       in `strangecalc-wrapper/tests/expected-patches/`. The last four warnings (an unchecked `freopen` and three `sprintf` calls that could overflow a 4096-byte path buffer; now
       `snprintf` with a clear error) are fixed too: the ROOT-free and the ROOT builds compile without any warning
-- [ ] Doxygen API docs from the existing `doc/Doxyfile.in` (optional)
+- ~~Doxygen API docs from the existing `doc/Doxyfile.in`~~ not planned (maintainer's decision, 2026-11-30; the Python and HTTP API guides cover the users)
 
 ## Phase 2: Python interface, matplotlib plotting, validation notebook
 
@@ -279,7 +279,7 @@ Split the site into a **static front-end** and a **tiny compute API**:
     messages when no point is physical; the two electroproduction normalization conventions are spelled out (they differ by √2)
 - [x] Deploy the page automatically: `.github/workflows/pages.yml` publishes `web/` with the WebAssembly module to GitHub Pages on every
       push to `main` that touches it (live: <https://wcosyn.github.io/strangecalc/>, checked with the browser test against the live URL)
-- [ ] Host the API (optional now: the page calculates in the browser; the repository variable `STRANGECALC_API_URL` would add it as a fallback)
+- ~~Host the API~~ not planned (maintainer's decision, 2026-11-30): the page calculates in the browser, `pip install` and the container cover the other uses; the image `Dockerfile.api` is there for anyone who wants to host it (the repository variable `STRANGECALC_API_URL` adds a hosted API to the page as a fallback)
 - [x] Retire the old PHP: it is not part of this repository (kept only in the private archive), never deploy it
 
 Hosting options for the API container, easiest first:
@@ -329,8 +329,8 @@ in the browser, is easy to host but limits which kinematics users can ask for, s
         S. Janssen, P. Vancraeyveld, T. Vrancx; plus J. Ryckebusch as group lead)
   - [x] added `LICENSE` (GPL-2 text), `SPDX-License-Identifier: GPL-2.0-or-later` lines in the 98 code files that had no header,
         `CITATION.cff` (licence, the six model papers under `references`) and README sections *Licence* and *Acknowledgements*
-        (draft wording). The maintainer (W. Cosyn, FIU) was added as first author and contact, with affiliations and the e-mail addresses of W. Cosyn and J. Ryckebusch, on 2026-11-30 (ORCID iD of W. Cosyn added the same day). Still open: the authors confirm the author list in `CITATION.cff` and the acknowledgement wording
-- [x] Made the repository public (2026-11-29), at the maintainer's decision, before the authors' replies on the author list and the data redistribution, which are still open (draft e-mail kept by the maintainer); the nine datasets that were open then are all identified since 2026-11-30
+        (drafted wording). The maintainer (W. Cosyn, FIU) was added as first author and contact, with affiliations, the e-mail addresses of W. Cosyn and J. Ryckebusch and the ORCID iD of W. Cosyn, on 2026-11-30. The author list and the acknowledgement wording (with the NSF grant PHY-2239274, the data providers and HEPData) were confirmed by the authors on 2026-11-30 (J. Ryckebusch for the Ghent authors; no reply from D. Ireland is recorded)
+- [x] Made the repository public (2026-11-29), at the maintainer's decision, before the authors' replies; the author list and the acknowledgements were confirmed on 2026-11-30, the question of redistributing the experimental data is still open (draft e-mail kept by the maintainer); the nine datasets that were open then are all identified since 2026-11-30
 - [x] Branch protection on `main` (2026-11-29) in all three repositories: no force-push or deletion, pull request required, the 13 CI jobs required in `strangecalc`
 - [x] Publish the web calculator on GitHub Pages
 - [ ] Archive a release on Zenodo to get a DOI
@@ -411,7 +411,7 @@ Steps (each its own pull request, verified with the ROOT-free and the ROOT build
     PR numbers and hashes quoted in this repository will not match the new repositories.
 - [x] 4. Created `strangecalc` from the history of the private development repository filtered to the public paths (2026-11-29), with the author
       address mapped to the GitHub no-reply address. It started **private** and was made public the same day
-      (phase 5); the authors' confirmation of the author list and the acknowledgements is still open (licence already agreed)
+      (phase 5); the author list and the acknowledgements were confirmed by the authors on 2026-11-30 (licence agreed 2026-11-29)
 - [x] 5. Created `strangecalc-full` (this repository plus `fitting/`, `strangecalc` as its `upstream` remote); the ROOT CI lives there (private; its first run passed on ROOT 6.32 and 6.38)
 
 ### Working with two repositories (after step 5)
