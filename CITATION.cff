@@ -12,13 +12,15 @@ message: >-
 type: software
 license: GPL-2.0-or-later
 version: 10.3.0
+# The maintainer (W. Cosyn) comes first and is the contact; the other authors are in alphabetical order, with J. Ryckebusch (group lead) last.
 authors:
-  - given-names: Tamara
-    family-names: Corthals
-    affiliation: "Ghent University"
   - given-names: Wim
     family-names: Cosyn
     affiliation: "Florida International University"
+    email: wcosyn@fiu.edu
+  - given-names: Tamara
+    family-names: Corthals
+    affiliation: "Ghent University"
   - given-names: Lesley
     family-names: De Cruz
     affiliation: "Ghent University"
@@ -37,6 +39,12 @@ authors:
   - given-names: J.
     family-names: Ryckebusch
     affiliation: "Ghent University"
+    email: jan.ryckebusch@ugent.be
+contact:
+  - given-names: Wim
+    family-names: Cosyn
+    affiliation: "Florida International University"
+    email: wcosyn@fiu.edu
 keywords:
   - kaon photoproduction
   - kaon electroproduction

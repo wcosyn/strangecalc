@@ -306,7 +306,7 @@ in the browser, is easy to host but limits which kinematics users can ask for, s
         S. Janssen, P. Vancraeyveld, T. Vrancx; plus J. Ryckebusch as group lead)
   - [x] added `LICENSE` (GPL-2 text), `SPDX-License-Identifier: GPL-2.0-or-later` lines in the 98 code files that had no header,
         `CITATION.cff` (licence, the six model papers under `references`) and README sections *Licence* and *Acknowledgements*
-        (draft wording). The maintainer (W. Cosyn, FIU) was added to the author list, with affiliations, on 2026-11-30. Still open: the authors confirm the author list in `CITATION.cff` and the acknowledgement wording
+        (draft wording). The maintainer (W. Cosyn, FIU) was added as first author and contact, with affiliations and the e-mail addresses of W. Cosyn and J. Ryckebusch, on 2026-11-30 (ORCID iD to follow). Still open: the authors confirm the author list in `CITATION.cff` and the acknowledgement wording
 - [x] Made the repository public (2026-11-29), at the maintainer's decision, before the authors' replies on the author list, the data redistribution and the nine open datasets; those questions are still open (draft e-mail kept by the maintainer)
 - [x] Branch protection on `main` (2026-11-29) in all three repositories: no force-push or deletion, pull request required, the 13 CI jobs required in `strangecalc`
 - [x] Publish the web calculator on GitHub Pages
