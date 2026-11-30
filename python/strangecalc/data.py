@@ -74,9 +74,10 @@ def _tables():
 
 
 def sources() -> Dict[str, Dict[str, str]]:
-    """The publications the datasets come from: ``key -> {authors, title, journal, year, doi, arxiv, inspire, status}``.
+    """The publications the datasets come from: ``key -> {authors, title, journal, year, doi, arxiv, inspire, status, hepdata}``.
 
-    ``status`` is ``published``, ``thesis``, ``unpublished`` or ``unknown`` (source still to be identified)."""
+    ``status`` is ``published``, ``thesis``, ``unpublished`` or ``unknown`` (source still to be identified); ``hepdata`` is the
+    paper's HEPData record (``ins<number>``, https://www.hepdata.net/record/ins<number>) or empty when there is none."""
     return {k: dict(v) for k, v in _tables()[0].items()}
 
 
@@ -89,7 +90,9 @@ def _curated_reference(iso: int, id: int) -> Optional[Dict[str, object]]:
     first = src[keys[0]]
     return {"arxiv": first["arxiv"] or None, "journal": first["journal"] or None, "doi": first["doi"] or None,
             "title": first["title"] or None, "authors": first["authors"] or None, "year": first["year"] or None,
-            "status": first["status"], "sources": keys, "basis": row["basis"], "note": row["note"] or None}
+            "status": first["status"], "sources": keys, "basis": row["basis"], "note": row["note"] or None,
+            "hepdata": [f"https://www.hepdata.net/record/{src[k]['hepdata']}" for k in keys if src[k].get("hepdata")],
+            "hepdata_check": row.get("hepdata") or None}
 
 
 def _locate(name: str, iso: int) -> str:
@@ -150,8 +153,10 @@ class Dataset:
     physical: np.ndarray          # bool: point inside the physical region
     meta: Dict[str, object] = field(default_factory=dict)
     kin: Dict[str, np.ndarray] = field(default_factory=dict)
-    # the paper: arxiv, journal, doi, title, authors, year, status, sources (keys, see sources()), basis, note
-    # (basis: "file" = named in the data file, "inferred" = from the description, "proposed"/"unknown" = to confirm)
+    # the paper: arxiv, journal, doi, title, authors, year, status, sources (keys, see sources()), basis, note, hepdata
+    # (basis: "file" = named in the data file, "inferred" = from the description, "proposed"/"unknown" = to confirm;
+    # hepdata: URLs of the papers' HEPData records; hepdata_check: how the file compares with them, see DATA_SOURCES.md:
+    # "equal", "equal-partial", "equal-converted", "approximate", "differs", or None when there is no record)
     reference: Dict[str, object] = field(default_factory=dict)
 
     def __getattr__(self, name):

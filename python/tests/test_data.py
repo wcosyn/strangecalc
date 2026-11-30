@@ -92,3 +92,17 @@ def test_no_phantom_last_point(iso):
         same = (ds.observable[-1] == ds.observable[-2] and ds.amplitude[-1] == ds.amplitude[-2]
                 and ds.error[-1] == ds.error[-2] and all(v[-1] == v[-2] for v in ds.kin.values()))
         assert not same, f"{iso}/{info.id} {ds.file}: the last point is duplicated"
+
+
+def test_hepdata_cross_check_is_recorded():
+    """references.csv records how each dataset compares with the HEPData record of its paper (tools/check-hepdata.py)."""
+    ref = sc.data.load(1, 102).reference            # SAPHIR 1998 total cross section: identical to HEPData
+    assert ref["hepdata_check"] == "equal" and ref["hepdata"] == ["https://www.hepdata.net/record/ins483236"]
+    ref = sc.data.load(6, 103).reference            # CLAS 2010 K+ Sigma-: dsigma/dOmega against HEPData's dsigma/dcos
+    assert ref["hepdata_check"] == "equal-converted"
+    allowed = {None, "equal", "equal-partial", "equal-converted", "approximate", "differs"}
+    for iso in sc.data.ISOSPIN_CHANNELS:
+        for info in sc.data.catalogue(iso):
+            ref = sc.data.load(iso, info.id).reference
+            assert ref["hepdata_check"] in allowed
+            assert bool(ref["hepdata_check"]) == bool(ref["hepdata"]), (iso, info.id)

@@ -12,7 +12,7 @@ unpublished data) are listed by hand in MANUAL.
 
 references.csv (dataset -> source key) is curated by hand; this tool does not touch it.
 """
-import csv, json, sys, time, urllib.request
+import csv, json, subprocess, sys, time, urllib.request
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "strangecalc-wrapper/share/data/sources.csv"
@@ -48,13 +48,26 @@ MANUAL = [
 # INSPIRE lacks the journal reference for these records; it is taken from the DOI, which resolves to it
 JOURNAL_OVERRIDE = {"leps07": ("Phys.Rev.C 76 042201", "2007")}
 
-FIELDS = ["key", "inspire", "authors", "title", "journal", "year", "doi", "arxiv", "status"]
+FIELDS = ["key", "inspire", "authors", "title", "journal", "year", "doi", "arxiv", "status", "hepdata"]
 
 
 def fetch(recid):
     url = f"https://inspirehep.net/api/literature/{recid}?fields=titles,authors,collaborations,arxiv_eprints,dois,publication_info,preprint_date,earliest_date"
     req = urllib.request.Request(url, headers={"User-Agent": "strangecalc-reference-lookup"})
     return json.load(urllib.request.urlopen(req, timeout=30))["metadata"]
+
+
+def hepdata(recid):
+    """The HEPData record of an INSPIRE record ("ins<recid>"), or "" when HEPData has none (checked by tools/check-hepdata.py)."""
+    # through curl: HEPData answers Python's urllib with 403 Forbidden
+    r = subprocess.run(["curl", "-sL", "-w", "\n%{http_code}", f"https://www.hepdata.net/record/ins{recid}?format=json"],
+                       capture_output=True, text=True, check=True, timeout=120)
+    body, _, code = r.stdout.rpartition("\n")
+    if code == "404":
+        return ""
+    if code != "200":
+        raise RuntimeError(f"HEPData answered {code} for ins{recid}")
+    return f"ins{recid}" if json.loads(body).get("data_tables") else ""
 
 
 def row(key, recid, m):
@@ -73,7 +86,7 @@ def row(key, recid, m):
         journal, year = JOURNAL_OVERRIDE[key]
     return {"key": key, "inspire": recid, "authors": authors, "title": m["titles"][0]["title"], "journal": journal,
             "year": year, "doi": (m.get("dois") or [{}])[0].get("value", ""),
-            "arxiv": (m.get("arxiv_eprints") or [{}])[0].get("value", ""), "status": "published"}
+            "arxiv": (m.get("arxiv_eprints") or [{}])[0].get("value", ""), "status": "published", "hepdata": hepdata(recid)}
 
 
 def main():
@@ -87,7 +100,7 @@ def main():
         time.sleep(0.3)
     for key, authors, title, year, status in MANUAL:
         rows.append({"key": key, "inspire": "", "authors": authors, "title": title, "journal": "", "year": year,
-                     "doi": "", "arxiv": "", "status": status})
+                     "doi": "", "arxiv": "", "status": status, "hepdata": ""})
     with open(OUT, "w", newline="") as f:
         w = csv.DictWriter(f, FIELDS, lineterminator="\n")
         w.writeheader()

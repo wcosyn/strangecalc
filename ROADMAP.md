@@ -175,10 +175,19 @@ layer on the ROOT-free core and do all plotting with matplotlib (Plotly in the b
       curated table: `share/data/references.csv` (dataset -> paper, with `basis` = file / inferred / proposed / unknown) and
       `sources.csv` (52 papers with authors, title, journal, DOI, arXiv id, INSPIRE record, fetched from INSPIRE-HEP by
       `tools/fetch-sources.py`, so arXiv listings carry the published reference). `DATA_SOURCES.md` is generated from them. 99
-      datasets name their paper in the file, 49 were identified from the description, 2 are unpublished, **5 await the authors** (3 unknown:
-      CLAS '03 and MAMI-C '12 K0 Sigma+; 2 proposed: Bebek PRD 9 5). Four LEPS sets were settled on 2026-11-30 by comparing every point with
-      HEPData: `diff.spring8.04` (channels 1 and 2) is Sumihama et al., PRC 73, 035214, and the K+ Sigma0 `diff.leps.06`/`pho.leps.06` are
-      Kohri et al., PRL 97, 082003, as the files say (that paper also measured gamma p -> K+ Sigma0, not only K+ Sigma-)
+      datasets name their paper in the file, 51 were identified from the description, 2 are unpublished, **3 await the authors** (unknown:
+      CLAS '03 and MAMI-C '12 K0 Sigma+). Settled on 2026-11-30: `diff.spring8.04` (channels 1 and 2) is Sumihama et al., PRC 73, 035214,
+      the K+ Sigma0 `diff.leps.06`/`pho.leps.06` are Kohri et al., PRL 97, 082003, as the files say (that paper also measured
+      gamma p -> K+ Sigma0), and the Cornell 1974 pi+ n files are Bebek et al., PRD 9, 1229 (the files' "PRD 9, 5" is volume 9, issue 5;
+      kinematics as in its abstract; no HEPData record, so the numbers are not compared)
+- [x] Cross-check the data files against HEPData (2026-11-30): 24 of the 52 papers have a HEPData record (`hepdata` column of
+      `sources.csv`); their 79 datasets were compared point by point (`tools/check-hepdata.py`, every unmatched line checked by hand) and
+      the result is the `hepdata` column of `references.csv`, shown in `DATA_SOURCES.md` and `Dataset.reference`: 72 equal, 4 equal where
+      both have the point, 1 equal after a unit conversion (CLAS '10 K+ Sigma-: dsigma/dOmega against HEPData's dsigma/dcos), 1 read from a
+      graph (DESY '72 recoil polarization: agrees, but with the opposite sign) and **1 with a wrong point** (Cornell '77 K+ Lambda, iso 1
+      dataset 502: one point carries the value of another kinematic setting; not corrected yet, it would change the fit data). HEPData
+      itself has a few errors on the way (a mislabelled energy in Sumihama Table 14, swapped table descriptions for Kohri, two error typos
+      and seven missing values for Bebek '78)
 - [x] Per-dataset χ² of the model against the data (`Dataset.predict(model)`, `Dataset.chi2(model)`). It is a plain χ² on the published errors; the C++ `ChiSquared` (ROOT layer, with its polarization weighting) is not reproduced yet
 
 ### Plotting
