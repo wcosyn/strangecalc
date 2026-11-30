@@ -413,6 +413,7 @@ Setup and sync of `strangecalc-full`:
 git clone https://github.com/wcosyn/strangecalc-full.git <dir>/strangecalc-full && cd <dir>/strangecalc-full
 git remote add upstream https://github.com/wcosyn/strangecalc.git
 git remote set-url --push upstream NO_PUSH_use_strangecalc_repo
+gh repo set-default wcosyn/strangecalc-full   # otherwise gh targets the public repository (it prefers a remote named upstream)
 
 # after changes have been merged in strangecalc: main is protected, so the merge goes through a pull request
 git fetch upstream origin
