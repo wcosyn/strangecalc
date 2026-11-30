@@ -7,7 +7,7 @@ what is done and planned (keep the roadmap current when you finish something).
 
 The Ghent **strangecalc** code (RPR-2007/2011 and VR-2014 models for kaon and pion photo- and electroproduction): a C++
 physics library, a CLI, a Python package, a FastAPI service and a static web calculator that runs the model in the browser
-(WebAssembly). The repository is **private**; do not make it public or publish packages without the authors' confirmation
+(WebAssembly). The repository is **public** (since 2026-11-29; GPL-2.0-or-later, agreed with the authors). Do not publish packages (PyPI, conda-forge) or a DOI release without the maintainer's confirmation; the author list and acknowledgements still await the authors
 (licence and acknowledgements, ROADMAP phase 5).
 
 ## Build and test (run these before opening a PR)
@@ -67,7 +67,7 @@ This is the **public calculator repository**; it was split off the private devel
 - The library prints some errors on **stdout** before `exit(1)`. While a model loads, stdout is captured (`strangecalc-wrapper/src/stdout_capture.h`, used by
   `TStrangeModel::SetStrangeModel` and the core) and replayed to stderr on `exit()`, never discarded, on every platform **including WebAssembly** (there the capture was once a no-op,
   so the command-line build printed the library's banner and prompts and failed the reference replay); the page's worker reads stderr
-  and stdout and `libraryError` (`web/compute.js`) picks the message. A bare `exit(1)` without a message is a bug.
+  and stdout and `libraryError` (`web/compute.js`) picks the message. A bare `exit(1)` without a message is a bug. The web module must be linked with `-sEXIT_RUNTIME=1` (`wasm/CMakeLists.txt`), or the `atexit` replay never runs; rebuild `wasm/work/build-web` from scratch after changing link flags (CMake caches `CMAKE_EXE_LINKER_FLAGS`).
 - The file readers are fuzzed (`tools/fuzz-readers.py`, ideally with the sanitizer build): a truncated or damaged data or model file must give
   an `ERROR:` message, never a hang or a crash. Loops that read "until a terminator" need an end-of-file exit (`checked_io.h` guards the
   wrapped `fscanf`/`fgets` calls; C++ stream loops need their own), and every write into `datapoints[]` goes through `SC_DP()`.

@@ -48,9 +48,17 @@ reaches JavaScript as an `ExitStatus` that leaves other instances usable, and th
   (all models) and `data-files.json` (per model channel, for lazy loading if the list ever grows).
 - Timings inside headless Chrome were not measured (virtual time); instantiation looked like milliseconds.
 
-## What a full phase 4 still needs (my estimate: 2 to 4 days)
+## Status: phase 4 is done
 
-1. A worker wrapper: one instance per request, chunked requests for progress and cancelling, errors mapped like the API's.
-2. Replace the `fetch` in `web/app.js` by the worker (the form and plots stay); reimplement the API's validation in `calc.js`.
-5. CI: build GSL and the module in the emsdk container, run the 107 cases under Node and a browser smoke test, publish with Pages.
-6. Keep the compute API as an optional alternative (HTTP access for non-Python users), or retire it.
+All of it is in place and live at <https://wcosyn.github.io/strangecalc/>: the worker wrapper (one instance per request, chunked requests for
+progress and cancelling), the page driven by the worker (`web/compute.js` ports the API's validation and grid logic), CI in the emsdk container
+(the 107 reference cases under Node, the module against native Python, the page in real Chrome), and publication with Pages on every push to
+`main`. The compute API is kept as an optional alternative for non-Python users.
+
+Two details that matter if you change the build:
+
+- **The module must be linked with `-sEXIT_RUNTIME=1`** (`wasm/CMakeLists.txt`). The library calls `exit(1)` on bad input and prints some
+  of its reasons on stdout, which `stdout_capture.h` captures while a model loads; the captured text is replayed on stderr by an `atexit`
+  handler, and without `EXIT_RUNTIME` Emscripten never runs it, so the message is lost. `wasm/test/node-test.mjs` checks this.
+- **Rebuild from a clean build directory** when you change link flags: CMake keeps `CMAKE_EXE_LINKER_FLAGS` in its cache, and a stale value
+  once hid the bug above locally while CI's clean build failed.
