@@ -18,6 +18,7 @@ authors:
     family-names: Cosyn
     affiliation: "Florida International University"
     email: wcosyn@fiu.edu
+    orcid: "https://orcid.org/0000-0002-9312-8569"
   - given-names: Tamara
     family-names: Corthals
     affiliation: "Ghent University"
@@ -45,6 +46,7 @@ contact:
     family-names: Cosyn
     affiliation: "Florida International University"
     email: wcosyn@fiu.edu
+    orcid: "https://orcid.org/0000-0002-9312-8569"
 keywords:
   - kaon photoproduction
   - kaon electroproduction
