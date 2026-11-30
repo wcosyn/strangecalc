@@ -8,7 +8,7 @@ This roadmap documents the 2026 revival of the code, carried out by Wim Cosyn, w
 assistant from Anthropic) doing the porting work and takes responsibility for it, including any errors introduced during the port.
 Results are pinned to the output of the original 2014 binary (`reference/`).
 
-Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-29.
+Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-30.
 
 ## Where we are
 
@@ -16,9 +16,9 @@ Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-29.
 |---|---|
 | 0. Reference results from the original binaries | **done** |
 | 1. Modern build, tests, CI, container | **done**, except publishing the image |
-| 2. Python interface, matplotlib plotting, validation notebook | **in progress**: module, data readers, plotting and a first notebook are merged; wheels, thread-safety and more notebook figures are open |
+| 2. Python interface, matplotlib plotting, validation notebook | **in progress**: module, data readers, plotting, wheels (Linux, macOS, Windows) and the notebook with the papers' figures (parts A to D) are merged; open are pion photoproduction with VR-2014, the choice of figures with the authors and publishing the rendered notebook |
 | 3. Safe web calculator | **done**: API and static front-end; the page is live on GitHub Pages (the API itself has no host, and the page does not need one) |
-| 4. WebAssembly, no backend (optional) | **done** (pending the PR series #3 to #7): the page calculates in the browser |
+| 4. WebAssembly, no backend (optional) | **done**: the page calculates in the browser |
 | 5. Opening it up (license, DOI, packages) | **in progress**: licence agreed, repository public, Pages live, wheels verified on all platforms; the DOI, PyPI and conda-forge, and the authors' review of the author list and acknowledgements are open |
 
 Code state: phases 0 and 1 and the first part of phase 2 are on `main` (merged from the stacked branches
@@ -65,7 +65,7 @@ See [reference/](reference/README.md).
       calculator turned out to need ROOT only for strings, a tokenizer and (unused) file serialization;
       `strangecalc-wrapper/compat/` holds the small stand-ins and the sources carry ~35 lines of guards
 - [x] **Fully static executables:** `-DSTRANGECALC_STATIC=ON` (~4 MB each)
-- [x] **Tests in CTest:** 124 tests: the 107 reference cases compared against the original 2014 binary, and 17
+- [x] **Tests in CTest:** 124 tests at the time (since the split the public repository's ROOT-free build has 123: the `strangecalc_chisquared` test moved to `fitting/` in `strangecalc-full`): the 107 reference cases compared against the original 2014 binary, and 17
       library tests (ported from the old shell scripts) compared against the original library. All pass with
       ROOT, without ROOT, static, and through the container
 - [x] **GitHub Actions:** ROOT 6.32 and 6.38, ROOT-free dynamic, static, FMA (x86-64-v3) and arm64, and the Docker image
@@ -382,17 +382,19 @@ Steps (each its own pull request, verified with the ROOT-free and the ROOT build
     from the filtered public history plus `fitting/` (its own filtered history). Filtering rewrites every commit hash, so
     PR numbers and hashes quoted in this repository will not match the new repositories.
 - [x] 4. Created `strangecalc` from the history of the private development repository filtered to the public paths (2026-11-29), with the author
-      address mapped to the GitHub no-reply address. It starts **private**; making it public needs the authors' go-ahead on the author list and
-      the acknowledgements (licence already agreed)
+      address mapped to the GitHub no-reply address. It started **private** and was made public the same day
+      (phase 5); the authors' confirmation of the author list and the acknowledgements is still open (licence already agreed)
 - [x] 5. Created `strangecalc-full` (this repository plus `fitting/`, `strangecalc` as its `upstream` remote); the ROOT CI lives there (private; its first run passed on ROOT 6.32 and 6.38)
 
 ### Working with two repositories (after step 5)
 
-Two normal clones, side by side (a VS Code multi-root workspace file for both is kept as `~/Git/strangecalc.code-workspace`):
+Two normal clones, side by side in one parent folder (its location differs between machines; `<dir>` below). A VS Code workspace file
+in `<dir>` that opens the parent folder shows both clones (and the archive, if cloned there) in Source Control:
 
 ```
-~/Git/strangecalc/        origin = strangecalc (public)
-~/Git/strangecalc-full/   origin = strangecalc-full, upstream = strangecalc
+<dir>/strangecalc/        origin = strangecalc (public)
+<dir>/strangecalc-full/   origin = strangecalc-full, upstream = strangecalc (fetch only)
+<dir>/GhentExclusive/     origin = GhentExclusive (archive, optional)
 ```
 
 | You are working on | Work in | Branch and pull request in |
@@ -407,11 +409,20 @@ make that change in `strangecalc`, merge it, then bring it over.
 Setup and sync of `strangecalc-full`:
 
 ```bash
-git clone <url of strangecalc-full> ~/Git/strangecalc-full && cd ~/Git/strangecalc-full
-git remote add upstream <url of strangecalc>
-# after changes have been merged in strangecalc:
-git fetch upstream && git switch main && git merge upstream/main   # a merge, never a rebase; no force-push
+# once per clone (git clone creates only origin); the push URL is disabled so nothing private can be pushed to the public repository
+git clone https://github.com/wcosyn/strangecalc-full.git <dir>/strangecalc-full && cd <dir>/strangecalc-full
+git remote add upstream https://github.com/wcosyn/strangecalc.git
+git remote set-url --push upstream NO_PUSH_use_strangecalc_repo
+gh repo set-default wcosyn/strangecalc-full   # otherwise gh targets the public repository (it prefers a remote named upstream)
+
+# after changes have been merged in strangecalc: main is protected, so the merge goes through a pull request
+git fetch upstream origin
+git switch -c sync-<topic> origin/main
+git merge upstream/main                  # a merge, never a rebase; no force-push
+git push -u origin sync-<topic>          # open a PR to main; the two ROOT jobs of ci-root.yml must pass
 ```
+
+Merge the sync PR with a merge commit (not squash or rebase), so the upstream commits keep their hashes and the next sync stays clean.
 
 `fitting/` is disjoint from everything the public repository changes, so the merge should not conflict. If it does, a shared file was
 edited in `strangecalc-full`: move that change to `strangecalc`. CI: the public repository runs the full matrix (wheels on Linux,
