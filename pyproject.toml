@@ -49,9 +49,13 @@ manylinux-aarch64-image = "manylinux_2_28"
 before-all = "yum install -y gsl-devel || dnf install -y gsl-devel"
 
 [tool.cibuildwheel.macos]
-# the Homebrew GSL bottle targets macOS 14, so the wheels do too
+# the wheels link the Homebrew GSL, whose bottle targets the macOS of the runner: 14 for the Intel runner, 15 for the Apple-silicon runner
 before-all = "brew install gsl"
 environment = { MACOSX_DEPLOYMENT_TARGET = "14.0" }
+
+[[tool.cibuildwheel.overrides]]
+select = "*-macosx_arm64"
+environment = { MACOSX_DEPLOYMENT_TARGET = "15.0" }
 
 [tool.cibuildwheel.windows]
 # GSL from vcpkg (preinstalled on the GitHub runners); delvewheel bundles the DLLs into the wheel

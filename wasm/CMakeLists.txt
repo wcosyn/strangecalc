@@ -19,6 +19,8 @@ target_link_options(strangecalc_wasm PRIVATE
   -sMODULARIZE=1 -sEXPORT_NAME=createStrangeCalc
   -sENVIRONMENT=web,worker,node
   -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=8388608
+  # exit() (the library's error exit) must run the atexit handlers: stdout_capture.h replays the captured library message on stderr there
+  -sEXIT_RUNTIME=1
   "-sEXPORTED_FUNCTIONS=_sc_model_new,_sc_calculate,_sc_model_free,_malloc,_free"
   "-sEXPORTED_RUNTIME_METHODS=ccall,cwrap,ENV,FS,HEAPF64,UTF8ToString,stringToUTF8,lengthBytesUTF8")
 if(STRANGECALC_WASM_SHARE)

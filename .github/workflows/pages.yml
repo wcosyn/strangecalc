@@ -2,8 +2,11 @@ name: pages
 # Publishes web/ to GitHub Pages together with the WebAssembly module, so the calculator runs entirely in the visitor's
 # browser and nothing needs hosting. Enable Pages with "GitHub Actions" as the source.
 # Optional: set the repository variable STRANGECALC_API_URL to also offer the compute API as a fallback.
-# Manual only for now (the repository is private and Pages is not enabled; see ROADMAP phase 5).
 on:
+  push:
+    branches: [main]
+    paths: ["web/**", "wasm/**", "core/**", "strangecalc-wrapper/**", "website/strangecalc-site/**", "CMakeLists.txt",
+            ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
