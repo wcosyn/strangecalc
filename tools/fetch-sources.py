@@ -26,7 +26,7 @@ SEEDS = {
     "desy72": 75679,
     # photoproduction, K0Sigma+ and gamma n -> K+Sigma-
     "saphir99": 512574, "saphir05": 680746, "cbelsa07": 744724, "leps-kohri06": 709901, "clas10-kmsigma": 841145,
-    "clas-carnahan03": 638165, "mami-aguar13": 1237227,
+    "clas-carnahan03": 638165, "mami-aguar13": 1237227, "clas-hassall10": 1288431,
     # K electroproduction
     "cea72": 75506, "cornell74": 94698, "cornell77": 110317, "cornell77-sep": 4932, "jlab03": 601359, "jlab06": 732363,
     "clas08-ltprime": 778469, "clas10-coman": 837422, "clas09-pol": 818424, "clas13": 1205887, "clas14-induced": 1300687,
@@ -41,7 +41,6 @@ SEEDS = {
 MANUAL = [
     ("cha-phd", "Cha, J.", "Ph.D. thesis on JLab experiment E91-016 (K electroproduction), as named in the data file", "2000", "thesis"),
     ("horn-phd", "Horn, T.", "Ph.D. thesis, University of Maryland (Fpi-2 data), as named in the data file", "2006", "thesis"),
-    ("clas09-pho-private", "CLAS Collaboration", "Photon beam asymmetry data marked 'for our eyes only' (2009), unpublished", "2009", "unpublished"),
 ]
 
 # INSPIRE lacks the journal reference for these records; it is taken from the DOI, which resolves to it
@@ -49,7 +48,8 @@ JOURNAL_OVERRIDE = {"leps07": ("Phys.Rev.C 76 042201", "2007")}
 
 # INSPIRE records that are theses: key -> (journal column, year); INSPIRE lists the supervisor as a second author, so only
 # the first name is kept
-THESES = {"clas-carnahan03": ("Ph.D. thesis, Catholic University of America", "2003")}
+THESES = {"clas-carnahan03": ("Ph.D. thesis, Catholic University of America", "2003"),
+          "clas-hassall10": ("Ph.D. thesis, University of Glasgow", "2010")}
 
 FIELDS = ["key", "inspire", "authors", "title", "journal", "year", "doi", "arxiv", "status", "hepdata"]
 

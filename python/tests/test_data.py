@@ -76,6 +76,14 @@ def test_every_dataset_has_a_row_in_the_reference_table(iso):
         assert all(k in srcs for k in ref["sources"])
 
 
+def test_clas_beam_asymmetries_are_the_hassall_thesis():
+    """The 'unpublished' CLAS beam asymmetries of the neutron channels (identified 2026-11-30 by digitizing the thesis plots)."""
+    for iso in (4, 5):
+        ref = sc.data.load(iso, 101).reference
+        assert ref["sources"] == ["clas-hassall10"] and ref["status"] == "thesis" and ref["hepdata"] == []
+    assert "POSSIBLE ERROR" in sc.data.load(5, 101).reference["note"]
+
+
 def test_k0_sigma_sources():
     """The K0 Sigma+ sets once listed as unknown (identified 2026-11-30 against the thesis and HEPData)."""
     ref = sc.data.load(3, 109).reference            # CLAS '03: the Ph.D. thesis named in the file

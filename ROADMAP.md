@@ -175,8 +175,10 @@ layer on the ROOT-free core and do all plotting with matplotlib (Plotly in the b
       curated table: `share/data/references.csv` (dataset -> paper, with `basis` = file / inferred / proposed / unknown) and
       `sources.csv` (52 papers with authors, title, journal, DOI, arXiv id, INSPIRE record, fetched from INSPIRE-HEP by
       `tools/fetch-sources.py`, so arXiv listings carry the published reference). `DATA_SOURCES.md` is generated from them. 100
-      datasets name their paper in the file, 53 were identified from the description, 2 are unpublished, **none awaits the authors any
-      more**. Settled on 2026-11-30: the K0 Sigma+ sets, CLAS '03 = B. Carnahan's Ph.D. thesis (named in the file; all 48 values equal its
+      datasets name their paper in the file, 55 were identified from the description, **none awaits the authors any
+      more**. The CLAS beam asymmetries of channels 4 and 5 (`pho.clas.09`, 'unpublished, communicated by N. Hassall') are in N. Hassall's
+      Glasgow Ph.D. thesis (2010), as plots only; the plots equal the files except for **7 of the 36 K0 Sigma0 points** (1.3 GeV, cos=-0.25 with
+      the opposite sign, and the whole 1.9 GeV bin; recorded as a possible error in the file, not corrected). Settled on 2026-11-30: the K0 Sigma+ sets, CLAS '03 = B. Carnahan's Ph.D. thesis (named in the file; all 48 values equal its
       Table A.1) and MAMI-C '12 = the preliminary version of Aguar-Bartolome et al., PRC 88, 044601 (main set equal to HEPData, plus a
       second, shifted set of energy bins that the paper says must not be used in fits because it is correlated with the main set; not
       used by the shipped models, which load only the CLAS '03 set in channel 3); `diff.spring8.04` (channels 1 and 2) is Sumihama et al., PRC 73, 035214,

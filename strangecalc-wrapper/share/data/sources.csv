@@ -23,6 +23,7 @@ leps-kohri06,709901,"Kohri, H. et al.",Differential cross section and photon bea
 clas10-kmsigma,841145,"Pereira, S.Anefalos et al. (CLAS Collaboration)",Differential cross section of gamma n to K+ Sigma- on bound neutrons with incident photons from 1.1 to 3.6 GeV,Phys.Lett.B 688 289,2010,10.1016/j.physletb.2010.04.028,0912.4833,published,ins841145
 clas-carnahan03,638165,"Carnahan, Bryan",Strangeness photoproduction in the $\gamma p \to K^0 \Sigma^+$ reaction,"Ph.D. thesis, Catholic University of America",2003,10.2172/824935,,thesis,
 mami-aguar13,1237227,"Aguar-Bartolome, P. et al. (A2 Collaboration)",Measurement of the $\gamma p \to K^{0} \Sigma^{+}$ reaction with the Crystal Ball/TAPS detectors at the Mainz Microtron,Phys.Rev.C 88 044601,2013,10.1103/PhysRevC.88.044601,1306.1243,published,ins1237227
+clas-hassall10,1288431,"Hassall, Neil",Spin Observables in Kaon Photoproduction from the Neutron in a Deuterium Target with CLAS,"Ph.D. thesis, University of Glasgow",2010,,,thesis,
 cea72,75506,"Brown, C.N. et al.",Coincidence measurements of single k+ electroproduction,Phys.Rev.Lett. 28 1086,1972,10.1103/PhysRevLett.28.1086,,published,
 cornell74,94698,"Bebek, C.J. et al.",Electroproduction of $K^+$ mesons in the forward direction. (talk),Phys.Rev.Lett. 32 21,1974,10.1103/PhysRevLett.32.21,,published,
 cornell77,110317,"Bebek, C.J. et al.",Electroproduction of $K^+$ mesons along the virtual photon direction,Phys.Rev.D 15 594,1977,10.1103/PhysRevD.15.594,,published,ins110317
@@ -50,4 +51,3 @@ cornell-bebek76-lt,110318,"Bebek, C.J. et al.",Scalar transverse separation for 
 cornell-bebek78,120118,"Bebek, C.J. et al.",Electroproduction of single pions at low epsilon and a measurement of the pion form-factor up to $q^2$ = 10-GeV$^2$,Phys.Rev.D 17 1693,1978,10.1103/PhysRevD.17.1693,,published,ins120118
 cha-phd,,"Cha, J.","Ph.D. thesis on JLab experiment E91-016 (K electroproduction), as named in the data file",,2000,,,thesis,
 horn-phd,,"Horn, T.","Ph.D. thesis, University of Maryland (Fpi-2 data), as named in the data file",,2006,,,thesis,
-clas09-pho-private,,CLAS Collaboration,"Photon beam asymmetry data marked 'for our eyes only' (2009), unpublished",,2009,,,unpublished,

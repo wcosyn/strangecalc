@@ -20,7 +20,7 @@ equal after a unit conversion; **approximate** = the file was read from a graph 
 
 None: every dataset is linked to its paper (or marked unpublished).
 
-All datasets are linked with basis *file* or *inferred* (or are unpublished); the *inferred* ones (53) are worth a quick look as well.
+All datasets are linked with basis *file* or *inferred* (or are unpublished); the *inferred* ones (55) are worth a quick look as well.
 
 ## Checked against HEPData
 
@@ -66,6 +66,7 @@ All datasets are linked with basis *file* or *inferred* (or are unpublished); th
 | Pereira, S.Anefalos et al. (CLAS Collaboration), *Differential cross section of gamma n to K+ Sigma- on bound neutrons with incident photons from 1.1 to 3.6 GeV*, Phys.Lett.B 688 289 (2010) | iso 6: 103 | [doi:10.1016/j.physletb.2010.04.028](https://doi.org/10.1016/j.physletb.2010.04.028), [arXiv:0912.4833](https://arxiv.org/abs/0912.4833), [INSPIRE](https://inspirehep.net/literature/841145), [HEPData](https://www.hepdata.net/record/ins841145) |
 | Carnahan, Bryan, Strangeness photoproduction in the $\gamma p \to K^0 \Sigma^+$ reaction (2003), *thesis* | iso 3: 109 | [doi:10.2172/824935](https://doi.org/10.2172/824935), [INSPIRE](https://inspirehep.net/literature/638165) |
 | Aguar-Bartolome, P. et al. (A2 Collaboration), *Measurement of the $\gamma p \to K^{0} \Sigma^{+}$ reaction with the Crystal Ball/TAPS detectors at the Mainz Microtron*, Phys.Rev.C 88 044601 (2013) | iso 3: 113, 114 | [doi:10.1103/PhysRevC.88.044601](https://doi.org/10.1103/PhysRevC.88.044601), [arXiv:1306.1243](https://arxiv.org/abs/1306.1243), [INSPIRE](https://inspirehep.net/literature/1237227), [HEPData](https://www.hepdata.net/record/ins1237227) |
+| Hassall, Neil, Spin Observables in Kaon Photoproduction from the Neutron in a Deuterium Target with CLAS (2010), *thesis* | iso 4: 101; iso 5: 101 | [INSPIRE](https://inspirehep.net/literature/1288431) |
 | Brown, C.N. et al., *Coincidence measurements of single k+ electroproduction*, Phys.Rev.Lett. 28 1086 (1972) | iso 1: 201; iso 2: 201 | [doi:10.1103/PhysRevLett.28.1086](https://doi.org/10.1103/PhysRevLett.28.1086), [INSPIRE](https://inspirehep.net/literature/75506) |
 | Bebek, C.J. et al., *Electroproduction of $K^+$ mesons in the forward direction. (talk)*, Phys.Rev.Lett. 32 21 (1974) | iso 1: 202, 501; iso 2: 202 | [doi:10.1103/PhysRevLett.32.21](https://doi.org/10.1103/PhysRevLett.32.21), [INSPIRE](https://inspirehep.net/literature/94698) |
 | Bebek, C.J. et al., *Electroproduction of $K^+$ mesons along the virtual photon direction*, Phys.Rev.D 15 594 (1977) | iso 1: 203, 502; iso 2: 203 | [doi:10.1103/PhysRevD.15.594](https://doi.org/10.1103/PhysRevD.15.594), [INSPIRE](https://inspirehep.net/literature/110317), [HEPData](https://www.hepdata.net/record/ins110317) |
@@ -93,4 +94,3 @@ All datasets are linked with basis *file* or *inferred* (or are unpublished); th
 | Bebek, C.J. et al., *Electroproduction of single pions at low epsilon and a measurement of the pion form-factor up to $q^2$ = 10-GeV$^2$*, Phys.Rev.D 17 1693 (1978) | iso 8: 819; iso 10: 1003 | [doi:10.1103/PhysRevD.17.1693](https://doi.org/10.1103/PhysRevD.17.1693), [INSPIRE](https://inspirehep.net/literature/120118), [HEPData](https://www.hepdata.net/record/ins120118) |
 | Cha, J., Ph.D. thesis on JLab experiment E91-016 (K electroproduction), as named in the data file (2000), *thesis* | iso 1: 216; iso 2: 210 |  |
 | Horn, T., Ph.D. thesis, University of Maryland (Fpi-2 data), as named in the data file (2006), *thesis* | iso 8: 803 |  |
-| CLAS Collaboration, Photon beam asymmetry data marked 'for our eyes only' (2009), unpublished (2009), *unpublished* | iso 4: 101; iso 5: 101 |  |
