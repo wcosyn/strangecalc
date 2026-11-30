@@ -170,7 +170,8 @@ ax.legend()
 - `plot.data(dataset, xvar, observable=None, ax=None, label=None, mask=None, cite=False, **style)`: only physical points; `style` goes to
   `errorbar`. `cite=True` adds the journal reference to the legend label.
 - The helpers draw one dataset at a time and do not choose datasets for you: pick one and a `mask` that fixes the other variables to
-  the value of your curve, as above. `notebooks/validation.ipynb` shows a fuller comparison of the models with the data and a χ² table.
+  the value of your curve, as above. `notebooks/validation.ipynb` shows fuller comparisons of the models with the data, a χ² table, and
+  redraws figures of the Ghent papers with exactly these helpers.
 
 ## Dataset references
 

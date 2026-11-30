@@ -77,5 +77,10 @@ This is the **public calculator repository**; it was split off the private devel
 
 - One pull request per major step; stack branches when steps depend on each other, and **check each PR's base branch** after
   creating or retargeting it. Do not merge a PR unless asked. Do not force-push without explicit permission.
+- **`main` is protected** (since 2026-11-29): no direct pushes, no force-pushes, no deletion; every change is a pull request whose 13 `ci.yml` jobs must
+  pass (Compute API, Docker image, Python 3.10/3.12/3.14, Sanitizers, WebAssembly, Web front-end, the five "Without ROOT" variants). The `wheels` workflow is
+  not required but look at it when Python or library files change. Admin bypass exists for emergencies; do not use it (`gh pr merge --admin`) without asking.
+  Renaming a CI job or matrix label breaks the required check until the protection is updated (`gh api -X PUT repos/wcosyn/strangecalc/branches/main/protection`).
+  `gh pr edit --base` fails here (Projects classic); retarget with `gh api -X PATCH repos/wcosyn/strangecalc/pulls/N -f base=main`.
 - Report plainly what was verified, what was only verified locally, and what was not run.
 - Never expose or restore the old PHP site; any new web code must avoid building shell commands from user input.

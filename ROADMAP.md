@@ -192,7 +192,7 @@ A physics sanity check on top of the numerical regression tests: the regression 
 2014 binary, the notebook shows the models still describe the data and the published figures.
 
 - [x] First version of `notebooks/validation.ipynb`: p(γ,K⁺)Λ σ vs SAPHIR 1998, dσ/dΩ vs CLAS 2009 at six energies, Σ vs GRAAL 2006, and a χ²/N table over all K⁺Λ photoproduction datasets, for RPR-2011, RPR-2007 and the background-only model
-- [x] Figures of the Ghent papers in `notebooks/validation.ipynb` (parts A to C), each drawn with the models of the package, at the kinematics of the
+- [x] Figures of the Ghent papers in `notebooks/validation.ipynb` (parts A to D), each drawn with the models of the package, at the kinematics of the
       printed figure and with the same data sets, and checked by eye against the paper:
       - RPR-2011 (PRC 86, 015212): Fig. 11 (dσ/dΩ at nine energies, RPR-2011 and Regge-2011), Fig. 12 (Σ, P, T), Fig. 13 (C_x, C_z, O_x', O_z'),
         Fig. 5 (Σ at 16 GeV and P at 5 GeV, SLAC and DESY), Fig. 14 (σ_T + εσ_L, CEA and Cornell; ε = 0.85 and cos θ = 1
@@ -303,6 +303,7 @@ in the browser, is easy to host but limits which kinematics users can ask for, s
         `CITATION.cff` (licence, the six model papers under `references`) and README sections *Licence* and *Acknowledgements*
         (draft wording). Still open: the authors confirm the author list in `CITATION.cff` and the acknowledgement wording
 - [x] Made the repository public (2026-11-29), at the maintainer's decision, before the authors' replies on the author list, the data redistribution and the nine open datasets; those questions are still open (draft e-mail kept by the maintainer)
+- [x] Branch protection on `main` (2026-11-29) in all three repositories: no force-push or deletion, pull request required, the 13 CI jobs required in `strangecalc`
 - [x] Publish the web calculator on GitHub Pages
 - [ ] Archive a release on Zenodo to get a DOI
 - [ ] Publish the Python package on PyPI and conda-forge

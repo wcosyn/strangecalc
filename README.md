@@ -33,7 +33,8 @@ print(data.chi2(model) / len(data))
 
 The package bundles the models and the 155 experimental datasets (each linked to its paper). **Full guide:
 [`python/README.md`](python/README.md)**: models and channels, every observable and its kinematics, electroproduction, the data readers,
-`predict` and `chi2`, plotting, errors, threads. `notebooks/validation.ipynb` compares the models with data.
+`predict` and `chi2`, plotting, errors, threads. `notebooks/validation.ipynb` checks the models against the data and redraws about twenty-five model-versus-data figures of the Ghent papers
+(RPR-2011, RPR-2007, VR-2014); CI executes it.
 
 **Command line and container**: `strangeCalculator type=photo iso=1 model=rpr-2011 obs=totcs energy-var=wlab,1.5,2.0,steps:3` prints a text
 table (the program the old website called). Arguments, variable syntax, the 13 MB container image and examples:
