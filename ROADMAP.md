@@ -195,11 +195,12 @@ A physics sanity check on top of the numerical regression tests: the regression 
 - [x] Figures of the Ghent papers in `notebooks/validation.ipynb` (parts A to C), each drawn with the models of the package, at the kinematics of the
       printed figure and with the same data sets, and checked by eye against the paper:
       - RPR-2011 (PRC 86, 015212): Fig. 11 (dσ/dΩ at nine energies, RPR-2011 and Regge-2011), Fig. 12 (Σ, P, T), Fig. 13 (C_x, C_z, O_x', O_z'),
-        Fig. 5 (Σ at 16 GeV and P at 5 GeV, SLAC and DESY), Fig. 15 (σ_T and σ_L in electroproduction, CLAS)
+        Fig. 5 (Σ at 16 GeV and P at 5 GeV, SLAC and DESY), Fig. 14 (σ_T + εσ_L, CEA and Cornell; ε = 0.85 and cos θ = 1
+        inferred from the data files and the printed curves, and the left panel's "Q² = 2.9" is Q² = 0.29), Fig. 15 (σ_T and σ_L in electroproduction, CLAS)
       - RPR-2007 (PRC 73, 045207 and PRC 75, 045204): forward-angle dσ/dt at 5 to 16 GeV for K⁺Λ and K⁺Σ⁰, Σ at 16 GeV, P at 5 GeV, and the energy
         dependence of dσ/dΩ in cos θ bins (K⁺Λ and K⁺Σ⁰, CLAS)
       - VR-2014 (PRC 89, 025203): Fig. 4 (Q² dependence at forward angles, CEA), Fig. 5 (DESY, π⁺ and π⁻), Fig. 6 (σ_L, σ_T, σ_TT, σ_LT, JLab)
-      - not reproduced: RPR-2011 Fig. 14 (the paper does not state ε) and Fig. 16 (frame conventions of the transferred polarization to be mapped),
+      - not reproduced: RPR-2011 Fig. 16 (frame conventions of the transferred polarization to be mapped),
         the variant comparisons of the RPR-2007 papers (one parameter set per channel ships), and the K⁺Λ electroproduction paper
         (PRC 89, 065202), for which no separated high-energy data exist
       - found on the way: in VR-2014 Fig. 4 the printed σ_LT curve is the one with `elec_norm=0` although the data files declare convention 1;
