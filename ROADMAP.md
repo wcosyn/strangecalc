@@ -192,14 +192,24 @@ A physics sanity check on top of the numerical regression tests: the regression 
 2014 binary, the notebook shows the models still describe the data and the published figures.
 
 - [x] First version of `notebooks/validation.ipynb`: p(γ,K⁺)Λ σ vs SAPHIR 1998, dσ/dΩ vs CLAS 2009 at six energies, Σ vs GRAAL 2006, and a χ²/N table over all K⁺Λ photoproduction datasets, for RPR-2011, RPR-2007 and the background-only model
-- [ ] Extend `notebooks/validation.ipynb`, reproducing selected plots from the model papers and overlaying the repo's
-      experimental data (these are the data the models were fitted to):
-      - K⁺Λ (and Σ) photoproduction: dσ/dΩ and σ vs CLAS/SAPHIR/LEPS-type data, RPR-2011 (Phys. Rev. C 86, 015212,
-        arXiv:1205.2195, and the short version PRL 108, 182002, arXiv:1111.6511) and RPR-2007
-      - polarization observables (P, Σ, T, C_x, C_z, O_x, ...) vs GRAAL/CLAS data
-      - K⁺Λ electroproduction structure functions (σ_L, σ_T, σ_LT, ...) vs CLAS (the repo has the Nasseripour et al.
-        data, arXiv:0801.4711)
-      - pion photoproduction p(γ,π⁺)n and n(γ,π⁻)p with VR-2014
+- [x] Figures of the Ghent papers in `notebooks/validation.ipynb` (parts A to D), each drawn with the models of the package, at the kinematics of the
+      printed figure and with the same data sets, and checked by eye against the paper:
+      - RPR-2011 (PRC 86, 015212): Fig. 11 (dσ/dΩ at nine energies, RPR-2011 and Regge-2011), Fig. 12 (Σ, P, T), Fig. 13 (C_x, C_z, O_x', O_z'),
+        Fig. 5 (Σ at 16 GeV and P at 5 GeV, SLAC and DESY), Fig. 14 (σ_T + εσ_L, CEA and Cornell; ε = 0.85 and cos θ = 1
+        inferred from the data files and the printed curves, and the left panel's "Q² = 2.9" is Q² = 0.29), Fig. 15 (σ_T and σ_L in electroproduction, CLAS)
+      - RPR-2007 (PRC 73, 045207 and PRC 75, 045204): forward-angle dσ/dt at 5 to 16 GeV for K⁺Λ and K⁺Σ⁰, Σ at 16 GeV, P at 5 GeV, and the energy
+        dependence of dσ/dΩ in cos θ bins (K⁺Λ and K⁺Σ⁰, CLAS)
+      - VR-2014 pions (PRC 89, 025203): Fig. 4 (Q² dependence at forward angles, CEA), Fig. 5 (DESY, π⁺ and π⁻), Fig. 6 (σ_L, σ_T, σ_TT, σ_LT, JLab), Fig. 7 (model-only
+        predictions for the Fπ experiment at 12 GeV) and Fig. 8 (dσ_U/dt at high −t against CLAS '13, 20 settings, ε from the data file)
+      - VR-2014 K⁺Λ (PRC 89, 065202): Figs. 1 and 2 (dσ/dΩ and P against W above 2.6 GeV, CLAS), Fig. 4 (Cornell), Fig. 5 (CLAS '13 σ_U, σ_LT, σ_TT, σ_LT'; the
+        data files hold dσ/dΩ, converted to dσ/dt), and the model-only predictions of Figs. 6 and 7 (Fig. 3 is a diagram)
+      - not reproduced: RPR-2011 Fig. 16 (frame conventions of the transferred polarization to be mapped),
+        the variant comparisons of the RPR-2007 papers (one parameter set per channel ships), and the dotted "VR without R-P" variant of the
+        VR-2014 K⁺Λ Figs. 4 and 5, the KM and cKM models of the pion paper, and the VR model with a strong hadronic form factor (dash-dotted curve of its
+        Fig. 8), none of which is part of the package
+      - found on the way: in VR-2014 Fig. 4 the printed σ_LT curve is the one with `elec_norm=0` although the data files declare convention 1;
+        `regge-2007` equals `rpr-2007-background` exactly, `regge-2011` is the paper's Regge-2011 and differs from `rpr-2011-background`
+      - still open: pion photoproduction with VR-2014
 - [ ] Choose the exact figures **together with the authors**, from the papers' own figures (see open question 3);
       compare qualitatively with the published curves, and quantitatively through the χ²/dof the papers quote where
       they quote it
@@ -293,6 +303,7 @@ in the browser, is easy to host but limits which kinematics users can ask for, s
         `CITATION.cff` (licence, the six model papers under `references`) and README sections *Licence* and *Acknowledgements*
         (draft wording). Still open: the authors confirm the author list in `CITATION.cff` and the acknowledgement wording
 - [x] Made the repository public (2026-11-29), at the maintainer's decision, before the authors' replies on the author list, the data redistribution and the nine open datasets; those questions are still open (draft e-mail kept by the maintainer)
+- [x] Branch protection on `main` (2026-11-29) in all three repositories: no force-push or deletion, pull request required, the 13 CI jobs required in `strangecalc`
 - [x] Publish the web calculator on GitHub Pages
 - [ ] Archive a release on Zenodo to get a DOI
 - [ ] Publish the Python package on PyPI and conda-forge
