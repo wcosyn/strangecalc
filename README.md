@@ -6,8 +6,9 @@ J. Ryckebusch et al.), and the **VR-2014** Vrancx–Ryckebusch model for K⁺Λ 
 n(γ,π⁻)p (T. Vrancx). The calculator used to run as a web service at Ghent University until the server was taken offline;
 this repository brings it back as a maintained code base, a Python package and a web calculator that needs no server.
 
-> **Status:** private for now. The source files carry GPL-2.0-or-later headers, but the repository will only be made public
-> after the authors have been contacted and acknowledged. See [ROADMAP.md](ROADMAP.md) for what is done and what is next.
+> **Status:** public since 2026-11-29, under GPL-2.0-or-later. The calculator is live at <https://wcosyn.github.io/strangecalc/>. The author
+> list in `CITATION.cff` and the acknowledgements are still to be confirmed by the authors, and nine datasets await their source
+> ([`DATA_SOURCES.md`](DATA_SOURCES.md)). See [ROADMAP.md](ROADMAP.md) for what is done and what is next.
 
 ## Use it
 
@@ -126,7 +127,7 @@ reviewed. If you find a discrepancy, please open an issue.
 
 ## Acknowledgements
 
-<!-- DRAFT wording: to be reviewed by the authors before the repository is made public -->
+<!-- DRAFT wording: to be reviewed by the authors -->
 strangecalc was developed in the nuclear theory group at Ghent University (Department of Physics and Astronomy), with D. Ireland
 (University of Glasgow) as a close collaborator on parts of the project. The authors of the code are T. Corthals, L. De Cruz, D. Ireland, S. Janssen, P. Vancraeyveld and T. Vrancx (`strangecalc-wrapper/AUTHORS`); the
 models are described in the papers listed under *Citing*, with J. Ryckebusch. This port (CMake build, Python package, web

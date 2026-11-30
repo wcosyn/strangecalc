@@ -17,14 +17,14 @@ Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-29.
 | 0. Reference results from the original binaries | **done** |
 | 1. Modern build, tests, CI, container | **done**, except publishing the image |
 | 2. Python interface, matplotlib plotting, validation notebook | **in progress**: module, data readers, plotting and a first notebook are merged; wheels, thread-safety and more notebook figures are open |
-| 3. Safe web calculator | planned |
+| 3. Safe web calculator | **done**: API and static front-end; the page is live on GitHub Pages (the API itself has no host, and the page does not need one) |
 | 4. WebAssembly, no backend (optional) | **done** (pending the PR series #3 to #7): the page calculates in the browser |
-| 5. Opening it up (license, DOI, packages) | planned; see also the repository layout section |
+| 5. Opening it up (license, DOI, packages) | **in progress**: licence agreed, repository public, Pages live, wheels verified on all platforms; the DOI, PyPI and conda-forge, and the authors' review of the author list and acknowledgements are open |
 
 Code state: phases 0 and 1 and the first part of phase 2 are on `main` (merged from the stacked branches
 `phase1-modern-build` → `spike-no-root` → `rootless-core` → `python-interface` in pull request #1). All 11 CI jobs
 were green (ROOT 6.32/6.38; ROOT-free dynamic, static, FMA, unsigned char, arm64; Docker; Python 3.10/3.12/3.14).
-The repository is private.
+The repository is public (since 2026-11-29) and CI runs on every push to `main` and every pull request (19 jobs, all green on 2026-11-29).
 
 ## Starting point (2014 state, for reference)
 
@@ -164,7 +164,7 @@ layer on the ROOT-free core and do all plotting with matplotlib (Plotly in the b
 - [x] Bundle `share/` in the wheel (models and the text datasets, not the ROOT files); `STRANGECALC_DATA` defaults to the packaged copy
 - [x] pytest suite (`python/tests`, 133 tests) that replays `reference/manifest.tsv` through the Python API and compares with the same
       tolerances as the CTest cases, so Python, CLI and the original binary are all pinned to one another
-- [x] Wheels with `cibuildwheel` for Linux (x86-64, arm64), macOS (Intel verified in CI; Apple silicon is wired up but the runner is not available to a private repository, so unverified) and Windows (x86-64, MSVC, GSL from vcpkg, DLLs bundled by delvewheel), CPython 3.10 to 3.14, the pytest suite run against each wheel (`.github/workflows/wheels.yml`). Linux builds use manylinux_2_28 (GSL 2.x). macOS wheels need macOS 14 or newer (the Homebrew GSL bottle's target). Publish later (phase 5)
+- [x] Wheels with `cibuildwheel` for Linux (x86-64, arm64), macOS (Intel and Apple silicon, both verified in CI on 2026-11-29; the Apple-silicon wheel targets macOS 15 because it links the runner's Homebrew GSL) and Windows (x86-64, MSVC, GSL from vcpkg, DLLs bundled by delvewheel), CPython 3.10 to 3.14, the pytest suite run against each wheel (`.github/workflows/wheels.yml`). Linux builds use manylinux_2_28 (GSL 2.x). macOS wheels need macOS 14 or newer (the Homebrew GSL bottle's target). Publish later (phase 5)
 
 ### Experimental data in Python
 
@@ -239,9 +239,10 @@ Split the site into a **static front-end** and a **tiny compute API**:
     (E<sub>γ*</sub>: lab = ν, cm), which the library treats consistently; each kinematic block says that its radio buttons are
     alternative ways to give one quantity (so they cannot conflict) and a live summary states what is plotted against what; clear
     messages when no point is physical; the two electroproduction normalization conventions are spelled out (they differ by √2)
-- [ ] Deploy both automatically from GitHub Actions: `.github/workflows/pages.yml` publishes `web/` (needs the
-      repository variable `STRANGECALC_API_URL` and Pages enabled); the API still needs a host and a deploy step
-- [ ] Retire the old PHP: keep it in `website/` only as history, never deploy it
+- [x] Deploy the page automatically: `.github/workflows/pages.yml` publishes `web/` with the WebAssembly module to GitHub Pages on every
+      push to `main` that touches it (live: <https://wcosyn.github.io/strangecalc/>, checked with the browser test against the live URL)
+- [ ] Host the API (optional now: the page calculates in the browser; the repository variable `STRANGECALC_API_URL` would add it as a fallback)
+- [x] Retire the old PHP: it is not part of this repository (kept only in the private archive), never deploy it
 
 Hosting options for the API container, easiest first:
 
@@ -284,24 +285,26 @@ in the browser, is easy to host but limits which kinematics users can ask for, s
 
 ## Phase 5: Opening it up
 
-- [ ] **Authors and licensing.** 72 of the 79 source files carry GPL-2.0-or-later headers, but the top-level
-      `COPYING` referenced by the old `configure.in` is missing. Before making the repo public:
+- [x] **Authors and licensing.** The authors' source files carried GPL-2.0-or-later headers but the top-level `COPYING` referenced by the
+      old `configure.in` was missing. Done before going public:
   - [x] confirm the license with the authors: **GPL-2.0-or-later** agreed 2026-11-29 (`strangecalc-wrapper/AUTHORS`: T. Corthals, L. De Cruz, D. Ireland,
         S. Janssen, P. Vancraeyveld, T. Vrancx; plus J. Ryckebusch as group lead)
   - [x] added `LICENSE` (GPL-2 text), `SPDX-License-Identifier: GPL-2.0-or-later` lines in the 98 code files that had no header,
         `CITATION.cff` (licence, the six model papers under `references`) and README sections *Licence* and *Acknowledgements*
         (draft wording). Still open: the authors confirm the author list in `CITATION.cff` and the acknowledgement wording
-- [ ] Make the repository public once the authors have been contacted and acknowledged
+- [x] Made the repository public (2026-11-29), at the maintainer's decision, before the authors' replies on the author list, the data redistribution and the nine open datasets; those questions are still open (draft e-mail kept by the maintainer)
+- [x] Publish the web calculator on GitHub Pages
 - [ ] Archive a release on Zenodo to get a DOI
 - [ ] Publish the Python package on PyPI and conda-forge
-- [ ] Decide whether to keep `strangecalc-viewer` (a ROOT GUI the website doesn't use); archive it if matplotlib
-      plotting replaces it
+- [x] Decide whether to keep `strangecalc-viewer` (a ROOT GUI the website doesn't use): it lives only in `strangecalc-full` (`fitting/viewer`),
+      unmaintained; matplotlib and the web page replace it here
 - [ ] If the `ssftrac.ugent.be` svn repository was backed up at UGent, restore the history with `git svn` /
       `svn2git` (nice to have, not essential)
 
-## Repository layout: a minimal public repo and a full one (planned, not started)
+## Repository layout: a minimal public repo and a full one (done 2026-11-29)
 
-The public release should hold only the calculator; the fitting machinery lives in a separate full version.
+The public release holds only the calculator; the fitting machinery lives in a separate full version. Both repositories exist
+(`wcosyn/strangecalc`, public, and `wcosyn/strangecalc-full`, private); the steps below are how they were made.
 
 - **`strangecalc` (public, primary):** ROOT-free core, CLI, Python package, compute API, web front-end, wheels, the 107
   reference cases, models and text data. Releases, PyPI, the Docker images and GitHub Pages all belong here.
@@ -370,7 +373,7 @@ Steps (each its own pull request, verified with the ROOT-free and the ROOT build
 - [x] 4. Created `strangecalc` from the history of the private development repository filtered to the public paths (2026-11-29), with the author
       address mapped to the GitHub no-reply address. It starts **private**; making it public needs the authors' go-ahead on the author list and
       the acknowledgements (licence already agreed)
-- [x] 5. Created `strangecalc-full` (this repository plus `fitting/`, `strangecalc` as its `upstream` remote); the ROOT CI lives there (private)
+- [x] 5. Created `strangecalc-full` (this repository plus `fitting/`, `strangecalc` as its `upstream` remote); the ROOT CI lives there (private; its first run passed on ROOT 6.32 and 6.38)
 
 ### Working with two repositories (after step 5)
 
@@ -407,13 +410,12 @@ repository stays as the archive (history, the legacy site, working notes) and re
 ## Open questions for you
 
 1. Can someone at UGent confirm whether the `ssftrac` svn repository (with full history) still exists?
-2. Who will "own" the hosted service: a GitHub organisation, plus whose cloud or HF account?
+2. ~~Who will "own" the hosted service?~~ For now the repositories and the Pages site are under the maintainer's GitHub account (`wcosyn`); moving them to a GitHub organisation later is a transfer, and the Pages URL would change.
 3. Which papers and figures should the validation notebook reproduce? RPR-2011 is cited as Phys. Rev. C 86, 015212
    (arXiv:1205.2195) together with the earlier short version, Phys. Rev. Lett. 108, 182002 (arXiv:1111.6511) (decided 2026-11-29; the
    source comment in `TMultiModel.cpp` names both); the other model papers, and which of their figures best demonstrate a correct port, should be
    chosen with the authors. Which observables and kinematic ranges matter most to the community also sets the
    priorities for the web calculator's defaults.
-4. Should the RPR fitting machinery be part of the public release, or only the calculator? (In the ROOT-free build
-   it is already absent; fitting stays in the ROOT build.)
+4. ~~Should the RPR fitting machinery be part of the public release?~~ No: the public repository is the calculator; fitting lives in the separate `strangecalc-full` repository (private for now).
 5. Python API naming and scope: is a thin calculator API enough, or should it also expose fitting and the
    experimental database?
