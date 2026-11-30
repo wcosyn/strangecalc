@@ -34,10 +34,11 @@ print(data.chi2(model) / len(data))
 The package bundles the models and the 155 experimental datasets (each linked to its paper). **Full guide:
 [`python/README.md`](python/README.md)**: models and channels, every observable and its kinematics, electroproduction, the data readers,
 `predict` and `chi2`, plotting, errors, threads. `notebooks/validation.ipynb` checks the models against the data and redraws about twenty-five model-versus-data figures of the Ghent papers
-(RPR-2011, RPR-2007, VR-2014); CI executes it.
+(RPR-2011, RPR-2007, VR-2014); CI executes it, and the rendered report is published with the calculator:
+<https://wcosyn.github.io/strangecalc/validation/>.
 
 **Command line and container**: `strangeCalculator type=photo iso=1 model=rpr-2011 obs=totcs energy-var=wlab,1.5,2.0,steps:3` prints a text
-table (the program the old website called). Arguments, variable syntax, the 13 MB container image and examples:
+table (the program the old website called). Arguments, variable syntax, the 13 MB container image (`ghcr.io/wcosyn/strangecalc`) and examples:
 [`docs/command-line.md`](docs/command-line.md).
 
 **Compute API** ([`api/README.md`](api/README.md)): `docker build -f Dockerfile.api -t strangecalc-api .` then
@@ -68,10 +69,11 @@ directory. Build it there without `-DSTRANGECALC_WITH_ROOT=OFF`. Here, ROOT-free
 Data and models are found in `<prefix>/share/strangecalc-wrapper`; set `STRANGECALC_DATA` to point the programs at
 another directory with `data/` and `models/` (the tests use the copy in `strangecalc-wrapper/share`).
 
-**Container:** `docker build -t strangecalc .` makes a 13 MB `FROM scratch` image (static, ROOT-free):
+**Container:** a 13 MB `FROM scratch` image (static, ROOT-free) is published as `ghcr.io/wcosyn/strangecalc` (`:latest` follows `main`);
+`docker build -t strangecalc .` builds the same image locally:
 
 ```bash
-docker run --rm strangecalc type=photo iso=1 model=rpr-2011 obs=totcs ang-diff=Omega elec-norm=0 \
+docker run --rm ghcr.io/wcosyn/strangecalc type=photo iso=1 model=rpr-2011 obs=totcs ang-diff=Omega elec-norm=0 \
     energy-var=wlab,1.5,2.0,steps:3
 ```
 
