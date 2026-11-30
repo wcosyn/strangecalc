@@ -37,7 +37,8 @@ available as its CI artifacts (GitHub login required); a release on PyPI is plan
 | `"rpr-2011"`, `"rpr-2011-background"` | 1 | RPR-2011 for p(γ,K⁺)Λ; the second is its Regge background without resonances |
 | `"rpr-2007"`, `"rpr-2007-background"` | 1, 2, 3 | RPR-2007 for K⁺Λ, K⁺Σ⁰, K⁰Σ⁺; and the background-only version |
 | `"VR-2014"` | 1, 8, 10 | Vrancx–Ryckebusch high-energy model: K⁺Λ (1), p(γ,π⁺)n (8), n(γ,π⁻)p (10) |
-| `"regge-2007"`, `"regge-2011"` | 1, 2, 3 and 1 | Regge parameter sets shipped with the code (their exact definition is not documented in this repository yet) |
+| `"regge-2011"` | 1 | the Regge background model "Regge-2011" of the RPR-2011 paper (the dashed curves of its figures); it is not the same as `"rpr-2011-background"` |
+| `"regge-2007"` | 1, 2, 3 | gives exactly the same numbers as `"rpr-2007-background"` (checked on all three channels for dσ/dΩ, Σ, P and T) |
 
 Isospin channels of a `Model`: **1** = p(γ,K⁺)Λ, **2** = p(γ,K⁺)Σ⁰, **3** = p(γ,K⁰)Σ⁺, **8** = p(γ,π⁺)n, **10** = n(γ,π⁻)p. The experimental
 data catalogue has a few more channels (4, 5 and 6, for example n(γ,K⁺)Σ⁻ in channel 6) for which there is no `Model`. A background-only
