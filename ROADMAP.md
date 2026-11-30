@@ -199,13 +199,15 @@ A physics sanity check on top of the numerical regression tests: the regression 
         inferred from the data files and the printed curves, and the left panel's "Q² = 2.9" is Q² = 0.29), Fig. 15 (σ_T and σ_L in electroproduction, CLAS)
       - RPR-2007 (PRC 73, 045207 and PRC 75, 045204): forward-angle dσ/dt at 5 to 16 GeV for K⁺Λ and K⁺Σ⁰, Σ at 16 GeV, P at 5 GeV, and the energy
         dependence of dσ/dΩ in cos θ bins (K⁺Λ and K⁺Σ⁰, CLAS)
-      - VR-2014 (PRC 89, 025203): Fig. 4 (Q² dependence at forward angles, CEA), Fig. 5 (DESY, π⁺ and π⁻), Fig. 6 (σ_L, σ_T, σ_TT, σ_LT, JLab)
+      - VR-2014 pions (PRC 89, 025203): Fig. 4 (Q² dependence at forward angles, CEA), Fig. 5 (DESY, π⁺ and π⁻), Fig. 6 (σ_L, σ_T, σ_TT, σ_LT, JLab)
+      - VR-2014 K⁺Λ (PRC 89, 065202): Figs. 1 and 2 (dσ/dΩ and P against W above 2.6 GeV, CLAS), Fig. 4 (Cornell), Fig. 5 (CLAS '13 σ_U, σ_LT, σ_TT, σ_LT'; the
+        data files hold dσ/dΩ, converted to dσ/dt), and the model-only predictions of Figs. 6 and 7 (Fig. 3 is a diagram)
       - not reproduced: RPR-2011 Fig. 16 (frame conventions of the transferred polarization to be mapped),
-        the variant comparisons of the RPR-2007 papers (one parameter set per channel ships), and the K⁺Λ electroproduction paper
-        (PRC 89, 065202), for which no separated high-energy data exist
+        the variant comparisons of the RPR-2007 papers (one parameter set per channel ships), and the dotted "VR without R-P" variant of the
+        VR-2014 K⁺Λ Figs. 4 and 5
       - found on the way: in VR-2014 Fig. 4 the printed σ_LT curve is the one with `elec_norm=0` although the data files declare convention 1;
         `regge-2007` equals `rpr-2007-background` exactly, `regge-2011` is the paper's Regge-2011 and differs from `rpr-2011-background`
-      - still open: pion photoproduction with VR-2014, and K⁺Λ electroproduction against the CLAS σ_LT' data
+      - still open: pion photoproduction with VR-2014
 - [ ] Choose the exact figures **together with the authors**, from the papers' own figures (see open question 3);
       compare qualitatively with the published curves, and quantitatively through the χ²/dof the papers quote where
       they quote it
