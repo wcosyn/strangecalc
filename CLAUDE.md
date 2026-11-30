@@ -42,7 +42,7 @@ Python, wheels (Linux, macOS, Windows), API, web and WebAssembly jobs; if CI can
 `website/strangecalc-site/` the C++ CLI `strangeCalculator` (used by tests and the container) · `notebooks/` validation notebook. The old PHP
 site is not part of this repository: never restore, build or deploy it (CI fails if a workflow or Dockerfile mentions a `legacy` directory).
 
-This is the **public calculator repository**; it was split off the private development repository on 2026-11-29. The fitting machinery (fit driver, ROOT layer, `.root` data, viewer) lives in the separate `strangecalc-full` repository, a downstream copy of this one plus `fitting/` that follows it with `git merge upstream/main`. Shared code is changed only here (ROADMAP, "Working with two repositories").
+This is the **public calculator repository**; it was split off the private development repository on 2026-11-29. The fitting machinery (fit driver, ROOT layer, `.root` data, viewer) lives in the separate `strangecalc-full` repository, a downstream copy of this one plus `fitting/` that follows it by merging `upstream/main` in a sync pull request. Shared code is changed only here (ROADMAP, "Working with two repositories").
 
 ## Gotchas
 
