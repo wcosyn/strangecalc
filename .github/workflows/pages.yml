@@ -1,12 +1,12 @@
 name: pages
 # Publishes web/ to GitHub Pages together with the WebAssembly module, so the calculator runs entirely in the visitor's
-# browser and nothing needs hosting. Enable Pages with "GitHub Actions" as the source.
+# browser and nothing needs hosting. The validation notebook is executed and published next to it as validation/. Enable Pages with "GitHub Actions" as the source.
 # Optional: set the repository variable STRANGECALC_API_URL to also offer the compute API as a fallback.
 on:
   push:
     branches: [main]
     paths: ["web/**", "wasm/**", "core/**", "strangecalc-wrapper/**", "website/strangecalc-site/**", "CMakeLists.txt",
-            ".github/workflows/pages.yml"]
+            "notebooks/**", "python/**", "pyproject.toml", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -38,6 +38,14 @@ jobs:
         run: |
           wasm/emsdk.sh bash /src/wasm/build-web.sh
           mkdir -p web/wasm && cp wasm/work/build-web/wasm/strangecalc.* web/wasm/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Execute the validation notebook (published as validation/)
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends libgsl-dev ninja-build
+          pip install ".[plot]" nbconvert ipykernel
+          jupyter nbconvert --to html --execute notebooks/validation.ipynb --output-dir web/validation --output index
       - name: Configure the page
         env:
           API_URL: ${{ vars.STRANGECALC_API_URL }}
