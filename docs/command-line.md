@@ -102,12 +102,15 @@ A malformed argument list stops the program with an `ERROR:` line and exit statu
 
 ## The container image
 
-`docker build -t strangecalc .` makes a **13 MB** image `FROM scratch`: one statically linked `strangeCalculator` plus the models and data,
+The image is published as **`ghcr.io/wcosyn/strangecalc`** (public, no login needed; amd64). `:latest` and `:main` follow `main`, `:sha-<commit>`
+pins one build, and release tags `vX.Y.Z` will add `:X.Y.Z` and `:X.Y` (`.github/workflows/container.yml`). `docker build -t strangecalc .` builds
+the same image locally. It is a **13 MB** image `FROM scratch`: one statically linked `strangeCalculator` plus the models and data,
 running as an unprivileged user (uid 10001) with `STRANGECALC_DATA` already set and the program as the entry point. The build runs the test
 suite (including the 107 reference cases) before it assembles the image. Everything after the image name is passed to the program:
 
 ```bash
-docker run --rm strangecalc type=photo iso=1 model=rpr-2011 obs=totcs energy-var=wlab,1.5,2.0,steps:3
+docker run --rm ghcr.io/wcosyn/strangecalc type=photo iso=1 model=rpr-2011 obs=totcs energy-var=wlab,1.5,2.0,steps:3
+docker run --rm strangecalc type=photo ...          # the same with a locally built image
 ```
 
 The image contains no shell and no Python. For an HTTP service use the API image described in [`api/README.md`](../api/README.md); the ROOT

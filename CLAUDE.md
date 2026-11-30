@@ -20,7 +20,8 @@ cmake -S . -B build -DSTRANGECALC_WITH_ROOT=OFF && cmake --build build -j && cte
 # WebAssembly: wasm/README.md (Docker image emscripten/emsdk:7.0.1 through wasm/emsdk.sh)
 ```
 
-CI runs on pushes to `main` and on pull requests (`.github/workflows/`; the Pages workflow deploys the web calculator from `main`). Look at the run before merging.
+CI runs on pushes to `main` and on pull requests (`.github/workflows/`). From `main`, `pages.yml` deploys the web calculator and the executed validation notebook
+(`/validation/`), and `container.yml` publishes the CLI image to `ghcr.io/wcosyn/strangecalc`; neither runs on pull requests, so check their runs after a merge. Look at the run before merging.
 
 Every change must keep the ROOT-free build at 123 tests. CI (`.github/workflows/`) runs the ROOT-free builds plus
 Python, wheels (Linux, macOS, Windows), API, web and WebAssembly jobs; if CI cannot run, say what was only verified locally.

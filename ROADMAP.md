@@ -15,8 +15,8 @@ Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-30.
 | Phase | State |
 |---|---|
 | 0. Reference results from the original binaries | **done** |
-| 1. Modern build, tests, CI, container | **done**, except publishing the image |
-| 2. Python interface, matplotlib plotting, validation notebook | **in progress**: module, data readers, plotting, wheels (Linux, macOS, Windows) and the notebook with the papers' figures (parts A to D) are merged; open are pion photoproduction with VR-2014, the choice of figures with the authors and publishing the rendered notebook |
+| 1. Modern build, tests, CI, container | **done**; the image is published on `ghcr.io` |
+| 2. Python interface, matplotlib plotting, validation notebook | **in progress**: module, data readers, plotting, wheels (Linux, macOS, Windows) and the notebook with the papers' figures (parts A to D) are merged; the rendered notebook is published on Pages; open are pion photoproduction with VR-2014 and the choice of figures with the authors |
 | 3. Safe web calculator | **done**: API and static front-end; the page is live on GitHub Pages (the API itself has no host, and the page does not need one) |
 | 4. WebAssembly, no backend (optional) | **done**: the page calculates in the browser |
 | 5. Opening it up (license, DOI, packages) | **in progress**: licence agreed, repository public, Pages live, wheels verified on all platforms; the DOI, PyPI and conda-forge, and the authors' review of the author list and acknowledgements are open |
@@ -130,7 +130,9 @@ See [reference/](reference/README.md).
       exited silently are fixed: stdout is captured while a model loads (`stdout_capture.h`) and replayed to stderr on `exit()`; the web worker
       also reads stdout (`libraryError` in `compute.js`); the fuzzer counts a bare `exit(1)` as a finding (945 model mutants: none)
 - [x] Merge the branches to `main` (pull request #1)
-- [ ] Publish the image to `ghcr.io` from CI
+- [x] Publish the image to `ghcr.io` from CI (2026-11-30): `.github/workflows/container.yml` pushes `ghcr.io/wcosyn/strangecalc` (public, amd64) on every
+      push to `main` that touches the image's inputs (`:latest`, `:main`, `:sha-*`) and on `v*` tags (`:X.Y.Z`, `:X.Y`), then runs the pushed image.
+      The tests run inside the image build. Only in this repository (`strangecalc-full` inherits the file but skips the job)
 - [x] The 339 unchecked `fscanf`/`fgets` results now go through `checked_io.h` (`SC_FSCANF`, `SC_FGETS`): the return value is
       compared with the number of conversions in the format, known at compile time, and a short read is reported when
       `STRANGECALC_IO_REPORT` is set (behaviour unchanged otherwise). **Measuring with it on the shipped data found two data bugs**:
@@ -209,12 +211,15 @@ A physics sanity check on top of the numerical regression tests: the regression 
         Fig. 8), none of which is part of the package
       - found on the way: in VR-2014 Fig. 4 the printed σ_LT curve is the one with `elec_norm=0` although the data files declare convention 1;
         `regge-2007` equals `rpr-2007-background` exactly, `regge-2011` is the paper's Regge-2011 and differs from `rpr-2011-background`
-      - still open: pion photoproduction with VR-2014
+      - still open: pion photoproduction with VR-2014. The model computes it (channels 8 and 10, pinned by reference cases), but the pion paper's
+        figures are all electroproduction and the package has no pion photoproduction data, so a figure needs either data (to add to
+        `share/data`) or a model-only plot chosen with the authors
 - [ ] Choose the exact figures **together with the authors**, from the papers' own figures (see open question 3);
       compare qualitatively with the published curves, and quantitatively through the χ²/dof the papers quote where
       they quote it
 - [x] Execute the notebook in CI (the `python` job runs it with `nbconvert` and uploads the HTML as an artifact), so it cannot rot
-- [ ] Publish the rendered HTML on GitHub Pages
+- [x] Publish the rendered HTML on GitHub Pages (2026-11-30): `pages.yml` executes the notebook and publishes it with the calculator at
+      <https://wcosyn.github.io/strangecalc/validation/> (the page footer links to it); it redeploys when `notebooks/`, `python/` or the library change
 - [x] Cross-check inside the notebook that the Python curves equal the CLI results for a few points (section 5: three cases,
       photo, background-only with polarizations, electroproduction; agreement about 2e-5, the limit of the engine's five printed digits)
 
