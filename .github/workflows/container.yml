@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Publishes the ROOT-free command-line image (Dockerfile: 13 MB, FROM scratch, static strangeCalculator + models and data) to
+# the GitHub Container Registry as ghcr.io/wcosyn/strangecalc. The Dockerfile runs the test suite while it builds, so a
+# published image has passed the 107 reference cases.
+#   main      -> :main, :latest and :sha-<commit>
+#   tag vX.Y.Z -> :X.Y.Z and :X.Y
+# Runs only in wcosyn/strangecalc (strangecalc-full receives this file through its upstream merges and must not publish).
+name: container
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths: ["Dockerfile", "CMakeLists.txt", "strangecalc-wrapper/**", "website/strangecalc-site/**", "reference/**",
+            ".github/workflows/container.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: container-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    name: Publish to ghcr.io
+    if: github.repository == 'wcosyn/strangecalc'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=ref,event=branch
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+          labels: |
+            org.opencontainers.image.title=strangecalc
+            org.opencontainers.image.description=Ghent RPR-2007/2011 and VR-2014 models for kaon and pion photo- and electroproduction (command-line calculator)
+            org.opencontainers.image.licenses=GPL-2.0-or-later
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke-test the published image
+        env:
+          IMAGE: ${{ fromJSON(steps.meta.outputs.json).tags[0] }}
+        run: |
+          docker run --rm "$IMAGE" type=photo iso=1 model=rpr-2011 obs=totcs \
+            ang-diff=Omega elec-norm=0 energy-var=wlab,1.5,2.0,steps:3 | tee out.txt
+          test "$(wc -l < out.txt)" -ge 7
