@@ -18,17 +18,13 @@ equal after a unit conversion; **approximate** = the file was read from a graph 
 
 ## To be confirmed by the authors
 
-| Dataset | File | Proposed source | Why |
-|---|---|---|---|
-| iso 3, 109 | `diff.clas.03` | *unknown*: gamma p -> K0 Sigma+ differential cross sections ('CLAS 03'); the file names no source | the file names no source; McNabb et al. (CLAS '03) covers K+ Lambda and K+ Sigma0 only. Authors to identify |
-| iso 3, 113 | `diff.mami-c.2012` | *unknown*: gamma p -> K0 Sigma+, 'preliminary data' (2012); the file names no source | preliminary data; the file names no source. Authors to identify |
-| iso 3, 114 | `rec.mami-c.2012` | *unknown*: gamma p -> K0 Sigma+, 'preliminary data' (2012); the file names no source | preliminary data; the file names no source. Authors to identify |
+None: every dataset is linked to its paper (or marked unpublished).
 
-3 of 155 datasets. All others are linked with basis *file* or *inferred*; the *inferred* ones (51) are worth a quick look as well.
+All datasets are linked with basis *file* or *inferred* (or are unpublished); the *inferred* ones (53) are worth a quick look as well.
 
 ## Checked against HEPData
 
-79 of 155 datasets come from papers with a HEPData record and were compared with it: 72 equal, 4 equal-partial, 1 approximate, 1 differs, 1 equal-converted. The ones that are not simply equal:
+81 of 155 datasets come from papers with a HEPData record and were compared with it: 72 equal, 6 equal-partial, 1 approximate, 1 differs, 1 equal-converted. The ones that are not simply equal:
 
 | Dataset | File | Result | Details |
 |---|---|---|---|
@@ -37,6 +33,8 @@ equal after a unit conversion; **approximate** = the file was read from a graph 
 | iso 2, 124 | `pho.leps.06` | **equal-partial** | verified 2026-11-30: all 35 points (values and statistical errors) equal HEPData ins709901 (gamma p -> K+ Sigma0, measured on a deuterium target alongside gamma n -> K+ Sigma-); the paper is not only on K+ Sigma-, as an earlier note here assumed; HEPData has one more point (E=2.35 GeV, cos=0.95) that the file does not contain |
 | iso 2, 134 | `rec.clas.10` | **equal-partial** | HEPData: all points equal except the 11 of the most backward bin (cos about -0.88), which HEPData does not contain |
 | iso 2, 207 | `sigma0-3str-4.056.dat` | **equal-partial** | HEPData: all points equal except the Q2=1.55 bin, which HEPData does not contain (no K+ Sigma0 tables for Q2=1.3-1.8 at 4 GeV); the all-zero lines are placeholders |
+| iso 3, 113 | `diff.mami-c.2012` | **equal-partial** | the file says 'Results obtained at MAMI-C, send by S.Prakhov' (preliminary, 2012); published as Aguar-Bartolome et al., PRC 88, 044601 (2013). HEPData: the 50 points of the paper's main set (E_gamma=1125-1425 MeV in 50-MeV bins) equal the file (value and statistical error). The file has 50 more points, at E_gamma=1100, 1150, ..., 1400 MeV: the paper's additional set of 50-MeV bins shifted by 25 MeV, which it shows 'only for illustration' and says 'cannot be used in any further analysis, as its results are strongly correlated with the results of the main set' (they share half their events), so a fit to this file counts those events twice. Column 3 is the photon lab energy (the header calls it W); column 6 is 0.003 mub/sr and 4% added in quadrature, the paper's systematic uncertainty |
+| iso 3, 114 | `rec.mami-c.2012` | **equal-partial** | the file says 'Results obtained at MAMI-C, send by S.Prakhov' (preliminary, 2012); published as Aguar-Bartolome et al., PRC 88, 044601 (2013). HEPData: the 50 points of the paper's main set (E_gamma=1125-1425 MeV in 50-MeV bins) equal the file (value and statistical error). The file has 50 more points, at E_gamma=1100, 1150, ..., 1400 MeV: the paper's additional set of 50-MeV bins shifted by 25 MeV, which it shows 'only for illustration' and says 'cannot be used in any further analysis, as its results are strongly correlated with the results of the main set' (they share half their events), so a fit to this file counts those events twice. Column 3 is the photon lab energy (the header calls it W); no systematic error in the file |
 | iso 6, 103 | `diff.clas.2010` | **equal-converted** | the file cites arXiv:0912.4833; HEPData: all 388 points equal after conversion: the file has dsigma/dOmega (mub/sr) = HEPData's dsigma/dcos / 2pi, with the total error; column 3 is the photon lab energy (read as such by the importer), although the file header calls it W |
 | iso 8, 819 | `SAID_electro-Cornell_1978-diff_phi` | **equal-partial** | HEPData: all points equal except 9: 7 (W about 2.10, hydrogen, 'DATA POINT 1') have no value on HEPData, and 2 have a HEPData typo (statistical error 0.8 and 0.4 where the file has 0.08 and 0.04, which agree with the 6% systematic error added in quadrature) |
 
@@ -66,6 +64,8 @@ equal after a unit conversion; **approximate** = the file was read from a graph 
 | Castelijns, R. et al. (CBELSA/TAPS Collaboration), *Nucleon resonance decay by the K0 Sigma+ channel*, Eur.Phys.J.A 35 39 (2008) | iso 3: 110, 111, 112 | [doi:10.1140/epja/i2007-10529-8](https://doi.org/10.1140/epja/i2007-10529-8), [arXiv:nucl-ex/0702033](https://arxiv.org/abs/nucl-ex/0702033), [INSPIRE](https://inspirehep.net/literature/744724) |
 | Kohri, H. et al., *Differential cross section and photon beam asymmetry for the polarized-gamma n ---> K+ Sigma- reaction at E(gamma) = 1.5GeV-2.4GeV*, Phys.Rev.Lett. 97 082003 (2006) | iso 2: 123, 124; iso 6: 101, 102 | [doi:10.1103/PhysRevLett.97.082003](https://doi.org/10.1103/PhysRevLett.97.082003), [arXiv:hep-ex/0602015](https://arxiv.org/abs/hep-ex/0602015), [INSPIRE](https://inspirehep.net/literature/709901), [HEPData](https://www.hepdata.net/record/ins709901) |
 | Pereira, S.Anefalos et al. (CLAS Collaboration), *Differential cross section of gamma n to K+ Sigma- on bound neutrons with incident photons from 1.1 to 3.6 GeV*, Phys.Lett.B 688 289 (2010) | iso 6: 103 | [doi:10.1016/j.physletb.2010.04.028](https://doi.org/10.1016/j.physletb.2010.04.028), [arXiv:0912.4833](https://arxiv.org/abs/0912.4833), [INSPIRE](https://inspirehep.net/literature/841145), [HEPData](https://www.hepdata.net/record/ins841145) |
+| Carnahan, Bryan, Strangeness photoproduction in the $\gamma p \to K^0 \Sigma^+$ reaction (2003), *thesis* | iso 3: 109 | [doi:10.2172/824935](https://doi.org/10.2172/824935), [INSPIRE](https://inspirehep.net/literature/638165) |
+| Aguar-Bartolome, P. et al. (A2 Collaboration), *Measurement of the $\gamma p \to K^{0} \Sigma^{+}$ reaction with the Crystal Ball/TAPS detectors at the Mainz Microtron*, Phys.Rev.C 88 044601 (2013) | iso 3: 113, 114 | [doi:10.1103/PhysRevC.88.044601](https://doi.org/10.1103/PhysRevC.88.044601), [arXiv:1306.1243](https://arxiv.org/abs/1306.1243), [INSPIRE](https://inspirehep.net/literature/1237227), [HEPData](https://www.hepdata.net/record/ins1237227) |
 | Brown, C.N. et al., *Coincidence measurements of single k+ electroproduction*, Phys.Rev.Lett. 28 1086 (1972) | iso 1: 201; iso 2: 201 | [doi:10.1103/PhysRevLett.28.1086](https://doi.org/10.1103/PhysRevLett.28.1086), [INSPIRE](https://inspirehep.net/literature/75506) |
 | Bebek, C.J. et al., *Electroproduction of $K^+$ mesons in the forward direction. (talk)*, Phys.Rev.Lett. 32 21 (1974) | iso 1: 202, 501; iso 2: 202 | [doi:10.1103/PhysRevLett.32.21](https://doi.org/10.1103/PhysRevLett.32.21), [INSPIRE](https://inspirehep.net/literature/94698) |
 | Bebek, C.J. et al., *Electroproduction of $K^+$ mesons along the virtual photon direction*, Phys.Rev.D 15 594 (1977) | iso 1: 203, 502; iso 2: 203 | [doi:10.1103/PhysRevD.15.594](https://doi.org/10.1103/PhysRevD.15.594), [INSPIRE](https://inspirehep.net/literature/110317), [HEPData](https://www.hepdata.net/record/ins110317) |
@@ -93,6 +93,4 @@ equal after a unit conversion; **approximate** = the file was read from a graph 
 | Bebek, C.J. et al., *Electroproduction of single pions at low epsilon and a measurement of the pion form-factor up to $q^2$ = 10-GeV$^2$*, Phys.Rev.D 17 1693 (1978) | iso 8: 819; iso 10: 1003 | [doi:10.1103/PhysRevD.17.1693](https://doi.org/10.1103/PhysRevD.17.1693), [INSPIRE](https://inspirehep.net/literature/120118), [HEPData](https://www.hepdata.net/record/ins120118) |
 | Cha, J., Ph.D. thesis on JLab experiment E91-016 (K electroproduction), as named in the data file (2000), *thesis* | iso 1: 216; iso 2: 210 |  |
 | Horn, T., Ph.D. thesis, University of Maryland (Fpi-2 data), as named in the data file (2006), *thesis* | iso 8: 803 |  |
-| CLAS Collaboration, gamma p -> K0 Sigma+ differential cross sections ('CLAS 03'); the file names no source (2003), *unknown* | iso 3: 109 |  |
-| MAMI-C (A2/CB-TAPS?), gamma p -> K0 Sigma+, 'preliminary data' (2012); the file names no source (2012), *unknown* | iso 3: 113, 114 |  |
 | CLAS Collaboration, Photon beam asymmetry data marked 'for our eyes only' (2009), unpublished (2009), *unpublished* | iso 4: 101; iso 5: 101 |  |

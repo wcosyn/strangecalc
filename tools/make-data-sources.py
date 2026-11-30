@@ -49,12 +49,16 @@ out = ["# Sources of the experimental data", "",
        "**differs** = at least one point differs. Details are in the note of each dataset.", ""]
 
 todo = [r for r in refs if r["basis"] in ("proposed", "unknown")]
-out += ["## To be confirmed by the authors", "", "| Dataset | File | Proposed source | Why |", "|---|---|---|---|"]
+out += ["## To be confirmed by the authors", ""]
+if todo:
+    out += ["| Dataset | File | Proposed source | Why |", "|---|---|---|---|"]
+else:
+    out += ["None: every dataset is linked to its paper (or marked unpublished)."]
 for r in todo:
     s = sources[r["source"].split(";")[0]]
     prop = f"{s['authors']}, {s['journal']} ({s['year']})" if s["status"] == "published" else f"*{s['status']}*: {s['title']}"
     out.append(f"| iso {r['iso']}, {r['id']} | `{r['file']}` | {prop} | {r['note']} |")
-out += ["", f"{len(todo)} of {len(refs)} datasets. All others are linked with basis *file* or *inferred*; the *inferred* ones "
+out += ["", (f"{len(todo)} of {len(refs)} datasets. All others" if todo else "All datasets") + " are linked with basis *file* or *inferred* (or are unpublished); the *inferred* ones "
         f"({sum(r['basis'] == 'inferred' for r in refs)}) are worth a quick look as well.", ""]
 
 checked = [r for r in refs if r.get("hepdata")]

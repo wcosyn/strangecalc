@@ -76,9 +76,12 @@ def test_every_dataset_has_a_row_in_the_reference_table(iso):
         assert all(k in srcs for k in ref["sources"])
 
 
-def test_unknown_sources_are_marked_not_guessed():
-    ref = sc.data.load(3, 109).reference            # CLAS '03 K0 Sigma+: no source named anywhere
-    assert ref["status"] == "unknown" and ref["journal"] is None and ref["basis"] == "unknown"
+def test_k0_sigma_sources():
+    """The K0 Sigma+ sets once listed as unknown (identified 2026-11-30 against the thesis and HEPData)."""
+    ref = sc.data.load(3, 109).reference            # CLAS '03: the Ph.D. thesis named in the file
+    assert ref["status"] == "thesis" and ref["sources"] == ["clas-carnahan03"] and ref["basis"] == "file"
+    ref = sc.data.load(3, 113).reference            # MAMI-C '12: preliminary, published as Aguar-Bartolome et al. 2013
+    assert ref["journal"] == "Phys.Rev.C 88 044601" and ref["hepdata_check"] == "equal-partial"
 
 
 @pytest.mark.parametrize("iso", sc.data.ISOSPIN_CHANNELS)
