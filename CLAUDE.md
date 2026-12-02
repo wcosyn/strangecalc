@@ -7,8 +7,8 @@ what is done and planned (keep the roadmap current when you finish something).
 
 The Ghent **strangecalc** code (RPR-2007/2011 and VR-2014 models for kaon and pion photo- and electroproduction): a C++
 physics library, a CLI, a Python package, a FastAPI service and a static web calculator that runs the model in the browser
-(WebAssembly). The repository is **public** (since 2026-11-29; GPL-2.0-or-later, agreed with the authors). Do not publish packages (PyPI, conda-forge) or a DOI release without the maintainer's confirmation (ROADMAP phase 5). The author list and the acknowledgements were confirmed by the authors on
-2026-11-30 (J. Ryckebusch for the Ghent authors).
+(WebAssembly). The repository is **public** (since 2026-11-29; GPL-2.0-or-later, agreed with the authors). Do not publish packages (PyPI, conda-forge) or a DOI release without the maintainer's confirmation (ROADMAP phase 5). The author list and the acknowledgements were confirmed by the authors (J. Ryckebusch for the Ghent authors on
+2026-11-30, D. Ireland on 2026-12-02).
 
 ## Build and test (run these before opening a PR)
 
