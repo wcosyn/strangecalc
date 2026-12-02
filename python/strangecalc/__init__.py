@@ -26,4 +26,4 @@ from . import data  # noqa: E402
 from .model import Model, available_models, OBSERVABLES  # noqa: E402
 
 __all__ = ["Model", "available_models", "OBSERVABLES", "data"]
-__version__ = "10.3.0"
+__version__ = "11.0.0"

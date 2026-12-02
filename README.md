@@ -153,7 +153,7 @@ special functions and integration, [ROOT](https://root.cern) the optional fittin
 
 | Path | What it is |
 |---|---|
-| `strangecalc-wrapper/` | The physics library `libStrangecalc` (v10.3), the CLI tool `strangeweb`, the model parameter sets (`share/models`), the experimental database (`share/data`) and the library tests |
+| `strangecalc-wrapper/` | The physics library `libStrangecalc` (v11.0; v10.3 was the 2014 version), the CLI tool `strangeweb`, the model parameter sets (`share/models`), the experimental database (`share/data`) and the library tests |
 | `website/strangecalc-site/` | The C++ command-line calculator `strangeCalculator` (the old PHP front-end was retired for security reasons and is not part of this repository) |
 | `core/` | `CoreModel.h`: the framework-neutral calculator core shared by the Python and WebAssembly modules |
 | `python/` | The Python package `strangecalc` (pybind11 module, data readers, matplotlib helpers, tests) |

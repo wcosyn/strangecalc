@@ -11,7 +11,17 @@ message: >-
   The experimental data in share/data come from many collaborations; please also cite the original measurements (DATA_SOURCES.md).
 type: software
 license: GPL-2.0-or-later
-version: 10.3.0
+version: 11.0.0
+date-released: "2026-12-02"
+repository-code: "https://github.com/wcosyn/strangecalc"
+url: "https://wcosyn.github.io/strangecalc/"
+abstract: >-
+  strangecalc is the Ghent code for kaon and pion photo- and electroproduction off the nucleon with the
+  Regge-plus-resonance models RPR-2007 and RPR-2011 and the Vrancx-Ryckebusch model VR-2014. It provides a
+  C++ library, a command-line calculator, a Python package, a compute API and a static web calculator that runs
+  the model in the browser (WebAssembly), together with the experimental database the models were fitted to.
+  This release revives the 2014 code base (modern build, tests, memory-safety fixes); its results are held to
+  the output of the original 2014 binary.
 # The maintainer (W. Cosyn) comes first and is the contact; the other authors are in alphabetical order, with J. Ryckebusch (group lead) last.
 authors:
   - given-names: Wim

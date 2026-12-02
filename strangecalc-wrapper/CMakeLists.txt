@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 cmake_minimum_required(VERSION 3.20)
-project(strangecalc-wrapper VERSION 10.3 LANGUAGES CXX)
+project(strangecalc-wrapper VERSION 11.0 LANGUAGES CXX)
 
 include(GNUInstallDirs)
 
@@ -105,7 +105,7 @@ if(STRANGECALC_STATIC OR STRANGECALC_STATIC_LIBRARY)
   set_target_properties(Strangecalc PROPERTIES POSITION_INDEPENDENT_CODE ON)
 else()
   add_library(Strangecalc SHARED ${STRANGECALC_SOURCES})
-  set_target_properties(Strangecalc PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION 10)
+  set_target_properties(Strangecalc PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION 11)
 endif()
 add_library(Strangecalc::Strangecalc ALIAS Strangecalc)
 set_target_properties(Strangecalc PROPERTIES OUTPUT_NAME Strangecalc)
