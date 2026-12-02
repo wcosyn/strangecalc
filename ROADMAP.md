@@ -19,7 +19,7 @@ Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-30.
 | 2. Python interface, matplotlib plotting, validation notebook | **done**: module, data readers, plotting, wheels (Linux, macOS, Windows) and the notebook with the figures of the Ghent papers (parts A to D, the agreed set), published on Pages |
 | 3. Safe web calculator | **done**: API and static front-end; the page is live on GitHub Pages (the API itself has no host, and the page does not need one) |
 | 4. WebAssembly, no backend (optional) | **done**: the page calculates in the browser |
-| 5. Opening it up (license, DOI, packages) | **in progress**: licence agreed, repository public, Pages live, wheels verified on all platforms; author list and acknowledgements confirmed by the authors; the DOI is minted (Zenodo, v11.0.0); PyPI and conda-forge are open |
+| 5. Opening it up (license, DOI, packages) | **in progress**: licence agreed, repository public, Pages live, wheels verified on all platforms; author list and acknowledgements confirmed by the authors; the DOI is minted (Zenodo) and the package is on PyPI (11.0.1); conda-forge is open |
 
 Code state: phases 0 and 1 and the first part of phase 2 are on `main` (merged from the stacked branches
 `phase1-modern-build` → `spike-no-root` → `rootless-core` → `python-interface` in pull request #1). All 11 CI jobs
@@ -337,10 +337,11 @@ in the browser, is easy to host but limits which kinematics users can ask for, s
       `CITATION.cff` say 11.0.0; 10.3 was the 2014 version) is archived as [10.5281/zenodo.24761634](https://doi.org/10.5281/zenodo.24761634); the concept DOI for all
       versions is [10.5281/zenodo.24761633](https://doi.org/10.5281/zenodo.24761633), used in `CITATION.cff`. Zenodo builds the record from `CITATION.cff` (authors, ORCID,
       affiliations, licence, abstract). A tag also runs the container workflow (`:11.0.0`, `:11.0`) and the wheels workflow (artifacts only)
-- [ ] Publish the Python package on PyPI: prepared 2026-12-02 (authors, URLs and classifiers in `pyproject.toml`; a `publish` job in `wheels.yml` on
-      `v*` tags with PyPI trusted publishing, no token, behind an approval in the `pypi` environment, and checks of the release set). The first
-      PyPI release is 11.0.1, not 11.0.0: the metadata of an uploaded release cannot be changed and the 11.0.0 wheels lack it. Needs the publisher
-      on pypi.org and the tag `v11.0.1`
+- [x] Publish the Python package on PyPI (2026-12-02): <https://pypi.org/project/strangecalc/>, `pip install strangecalc`. A `publish` job in `wheels.yml`
+      runs on `v*` tags (only in this repository), checks the release set (25 wheels and the sdist of the tag's version) and uploads with PyPI
+      trusted publishing (no token) after the maintainer approves the `pypi` environment (required reviewer, only `v*` tags may deploy). The first
+      PyPI release is 11.0.1, not 11.0.0: the metadata of an uploaded release cannot be changed and the 11.0.0 wheels lack it (authors, URLs,
+      classifiers). Verified from PyPI in a clean environment: the wheel installs, the total cross section at 1.5 GeV equals the 2014-pinned value
 - [ ] Publish on conda-forge
 - [x] Decide whether to keep `strangecalc-viewer` (a ROOT GUI the website doesn't use): it lives only in `strangecalc-full` (`fitting/viewer`),
       unmaintained; matplotlib and the web page replace it here

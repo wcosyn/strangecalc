@@ -17,16 +17,17 @@ helpers. What follows is the whole interface.
 
 ## Install
 
-From a clone of the repository (needs a C++17 compiler, CMake and GSL; no ROOT):
+From [PyPI](https://pypi.org/project/strangecalc/):
 
 ```bash
-pip install .            # numpy is the only Python dependency
-pip install ".[plot]"    # adds matplotlib for strangecalc.plot (pandas is optional, for Dataset.to_frame)
+pip install strangecalc            # a binary wheel; numpy is the only Python dependency
+pip install "strangecalc[plot]"    # adds matplotlib for strangecalc.plot (pandas is optional, for Dataset.to_frame)
 ```
 
-Binary wheels for Linux (x86-64 and arm64), macOS (Intel and Apple silicon) and Windows are built by the `wheels` workflow and are
-available as its CI artifacts (GitHub login required); a release on PyPI is planned. The wheel bundles the models and data
-(`strangecalc/share`); set `STRANGECALC_DATA` to use another copy.
+Wheels exist for CPython 3.10 to 3.14 on Linux (x86-64 and arm64), macOS (Intel from macOS 14, Apple silicon from macOS 15) and Windows
+(x86-64). On other platforms, or an older macOS, pip builds the source distribution, which needs a C++17 compiler, CMake and GSL (no ROOT);
+the same applies to an install from a clone of the repository (`pip install .`, `pip install ".[plot]"`). The wheel bundles the models and
+data (`strangecalc/share`); set `STRANGECALC_DATA` to use another copy.
 
 ## Models and channels
 
