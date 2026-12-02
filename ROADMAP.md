@@ -337,7 +337,11 @@ in the browser, is easy to host but limits which kinematics users can ask for, s
       `CITATION.cff` say 11.0.0; 10.3 was the 2014 version) is archived as [10.5281/zenodo.24761634](https://doi.org/10.5281/zenodo.24761634); the concept DOI for all
       versions is [10.5281/zenodo.24761633](https://doi.org/10.5281/zenodo.24761633), used in `CITATION.cff`. Zenodo builds the record from `CITATION.cff` (authors, ORCID,
       affiliations, licence, abstract). A tag also runs the container workflow (`:11.0.0`, `:11.0`) and the wheels workflow (artifacts only)
-- [ ] Publish the Python package on PyPI and conda-forge
+- [ ] Publish the Python package on PyPI: prepared 2026-12-02 (authors, URLs and classifiers in `pyproject.toml`; a `publish` job in `wheels.yml` on
+      `v*` tags with PyPI trusted publishing, no token, behind an approval in the `pypi` environment, and checks of the release set). The first
+      PyPI release is 11.0.1, not 11.0.0: the metadata of an uploaded release cannot be changed and the 11.0.0 wheels lack it. Needs the publisher
+      on pypi.org and the tag `v11.0.1`
+- [ ] Publish on conda-forge
 - [x] Decide whether to keep `strangecalc-viewer` (a ROOT GUI the website doesn't use): it lives only in `strangecalc-full` (`fitting/viewer`),
       unmaintained; matplotlib and the web page replace it here
 - [ ] If the `ssftrac.ugent.be` svn repository was backed up at UGent, restore the history with `git svn` /

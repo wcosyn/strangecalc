@@ -4,12 +4,42 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "strangecalc"
-version = "11.0.0"
+version = "11.0.1"
 description = "Python interface to the Ghent strangecalc kaon and pion photo/electroproduction models (RPR-2007/2011, VR-2014)"
 readme = "python/README.md"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.22"]
 license = { text = "GPL-2.0-or-later" }
+authors = [
+  { name = "Wim Cosyn" }, { name = "Tamara Corthals" }, { name = "Lesley De Cruz" }, { name = "Dave Ireland" },
+  { name = "Stijn Janssen" }, { name = "Pieter Vancraeyveld" }, { name = "Tom Vrancx" }, { name = "Jan Ryckebusch" },
+]
+maintainers = [{ name = "Wim Cosyn" }]
+keywords = ["kaon photoproduction", "kaon electroproduction", "pion electroproduction", "Regge-plus-resonance", "hadron physics"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: GNU General Public License v2 or later (GPLv2+)",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: C++",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Scientific/Engineering :: Physics",
+]
+
+[project.urls]
+Homepage = "https://wcosyn.github.io/strangecalc/"
+Source = "https://github.com/wcosyn/strangecalc"
+Documentation = "https://github.com/wcosyn/strangecalc/blob/main/python/README.md"
+"Validation report" = "https://wcosyn.github.io/strangecalc/validation/"
+Issues = "https://github.com/wcosyn/strangecalc/issues"
+Citation = "https://doi.org/10.5281/zenodo.24761633"
 
 [project.optional-dependencies]
 plot = ["matplotlib>=3.5"]
