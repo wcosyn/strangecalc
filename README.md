@@ -7,7 +7,7 @@ n(γ,π⁻)p (T. Vrancx). The calculator used to run as a web service at Ghent U
 this repository brings it back as a maintained code base, a Python package and a web calculator that needs no server.
 
 > **Status:** public since 2026-11-29, under GPL-2.0-or-later. The calculator is live at <https://wcosyn.github.io/strangecalc/>. The author
-> list in `CITATION.cff` and the acknowledgements were confirmed by the authors on 2026-11-30 (J. Ryckebusch for the Ghent authors); the sources of
+> list in `CITATION.cff` and the acknowledgements were confirmed by the authors (J. Ryckebusch for the Ghent authors on 2026-11-30, D. Ireland on 2026-12-02); the sources of
 > the experimental data are in [`DATA_SOURCES.md`](DATA_SOURCES.md). See [ROADMAP.md](ROADMAP.md) for what is done and what is next.
 
 ## Use it
@@ -112,7 +112,7 @@ If you use the calculator, please cite the paper(s) of the model you used:
 
 The experimental data in `strangecalc-wrapper/share/data` are published measurements from many collaborations: please cite the
 original papers too. [`DATA_SOURCES.md`](DATA_SOURCES.md) lists them, and `Dataset.reference` gives the paper of each dataset.
-[`CITATION.cff`](CITATION.cff) is the software citation; its author list was confirmed by the authors (2026-11-30).
+[`CITATION.cff`](CITATION.cff) is the software citation; its author list was confirmed by all the authors (2026-11-30 and 2026-12-02).
 
 ## Licence
 
