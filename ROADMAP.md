@@ -19,7 +19,7 @@ Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-30.
 | 2. Python interface, matplotlib plotting, validation notebook | **done**: module, data readers, plotting, wheels (Linux, macOS, Windows) and the notebook with the figures of the Ghent papers (parts A to D, the agreed set), published on Pages |
 | 3. Safe web calculator | **done**: API and static front-end; the page is live on GitHub Pages (the API itself has no host, and the page does not need one) |
 | 4. WebAssembly, no backend (optional) | **done**: the page calculates in the browser |
-| 5. Opening it up (license, DOI, packages) | **in progress**: licence agreed, repository public, Pages live, wheels verified on all platforms; author list and acknowledgements confirmed by the authors; the DOI, PyPI and conda-forge are open |
+| 5. Opening it up (license, DOI, packages) | **in progress**: licence agreed, repository public, Pages live, wheels verified on all platforms; author list and acknowledgements confirmed by the authors; the DOI is minted (Zenodo, v11.0.0); PyPI and conda-forge are open |
 
 Code state: phases 0 and 1 and the first part of phase 2 are on `main` (merged from the stacked branches
 `phase1-modern-build` → `spike-no-root` → `rootless-core` → `python-interface` in pull request #1). All 11 CI jobs
@@ -333,7 +333,10 @@ in the browser, is easy to host but limits which kinematics users can ask for, s
 - [x] Made the repository public (2026-11-29), at the maintainer's decision, before the authors' replies; the author list and the acknowledgements were confirmed on 2026-11-30, the question of redistributing the experimental data in the repository, the packages and the web page was settled on 2026-12-02 (maintainer: fine); the nine datasets that were open then are all identified since 2026-11-30
 - [x] Branch protection on `main` (2026-11-29) in all three repositories: no force-push or deletion, pull request required, the 13 CI jobs required in `strangecalc`
 - [x] Publish the web calculator on GitHub Pages
-- [ ] Archive a release on Zenodo to get a DOI
+- [x] Archive a release on Zenodo to get a DOI (2026-12-02): release `v11.0.0` (the first; `pyproject.toml`, the Python package, CMake and
+      `CITATION.cff` say 11.0.0; 10.3 was the 2014 version) is archived as [10.5281/zenodo.24761634](https://doi.org/10.5281/zenodo.24761634); the concept DOI for all
+      versions is [10.5281/zenodo.24761633](https://doi.org/10.5281/zenodo.24761633), used in `CITATION.cff`. Zenodo builds the record from `CITATION.cff` (authors, ORCID,
+      affiliations, licence, abstract). A tag also runs the container workflow (`:11.0.0`, `:11.0`) and the wheels workflow (artifacts only)
 - [ ] Publish the Python package on PyPI and conda-forge
 - [x] Decide whether to keep `strangecalc-viewer` (a ROOT GUI the website doesn't use): it lives only in `strangecalc-full` (`fitting/viewer`),
       unmaintained; matplotlib and the web page replace it here

@@ -13,6 +13,14 @@ type: software
 license: GPL-2.0-or-later
 version: 11.0.0
 date-released: "2026-12-02"
+doi: 10.5281/zenodo.24761633
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24761633
+    description: "Zenodo concept DOI: all versions, always resolves to the latest release"
+  - type: doi
+    value: 10.5281/zenodo.24761634
+    description: "Zenodo DOI of version 11.0.0"
 repository-code: "https://github.com/wcosyn/strangecalc"
 url: "https://wcosyn.github.io/strangecalc/"
 abstract: >-
