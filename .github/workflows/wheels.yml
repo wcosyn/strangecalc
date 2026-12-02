@@ -1,10 +1,16 @@
 name: wheels
+# On a version tag (v*) in wcosyn/strangecalc the wheels and the source distribution are also published to PyPI, after an approval in the
+# "pypi" environment (Settings > Environments). Publishing uses PyPI trusted publishing (no token): on pypi.org the project strangecalc has a
+# publisher for owner wcosyn, repository strangecalc, workflow wheels.yml, environment pypi.
 on:
   push:
     tags: ["v*"]
   pull_request:
     paths: ["pyproject.toml", "python/**", ".github/workflows/wheels.yml", "strangecalc-wrapper/**", "CMakeLists.txt"]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   wheels:
@@ -34,3 +40,29 @@ jobs:
         with:
           name: sdist
           path: dist/*.tar.gz
+
+  publish:
+    name: Publish to PyPI
+    needs: [wheels, sdist]
+    if: github.repository == 'wcosyn/strangecalc' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/strangecalc/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Check the release set
+        run: |
+          ls -l dist
+          version="${GITHUB_REF_NAME#v}"
+          test -f "dist/strangecalc-${version}.tar.gz" || { echo "no source distribution for ${version}"; exit 1; }
+          # 5 CPython versions x 5 platforms (Linux x86-64 and arm64, macOS Intel and Apple silicon, Windows); the macOS arm64 job is allowed to fail
+          # on a PR, but a release must not go out without it
+          n=$(ls dist/*.whl | wc -l); test "$n" -eq 25 || { echo "expected 25 wheels, found $n"; exit 1; }
+          ls dist/*.whl | grep -v -- "-${version}-" && { echo "a wheel has another version than the tag"; exit 1; } || true
+      - uses: pypa/gh-action-pypi-publish@release/v1
