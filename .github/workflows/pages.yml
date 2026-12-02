@@ -2,6 +2,8 @@ name: pages
 # Publishes web/ to GitHub Pages together with the WebAssembly module, so the calculator runs entirely in the visitor's
 # browser and nothing needs hosting. The validation notebook is executed and published next to it as validation/. Enable Pages with "GitHub Actions" as the source.
 # Optional: set the repository variable STRANGECALC_API_URL to also offer the compute API as a fallback.
+# Two jobs on purpose: deploy-pages looks the uploaded artifact up within a second, and when it shares the job with the upload it can
+# come back with "Found 0 artifact(s)" (every run on 2026-12-02); a separate job that needs the build job is GitHub's documented pattern.
 on:
   push:
     branches: [main]
@@ -19,11 +21,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -57,5 +56,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
