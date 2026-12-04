@@ -37,12 +37,16 @@ authors:
   - given-names: Tamara
     family-names: Corthals
     affiliation: "Ghent University"
+  # L. De Cruz: current affiliation; all her work on this code was performed while at Ghent University
   - given-names: Lesley
     family-names: De Cruz
-    affiliation: "Ghent University"
+    affiliation: "Vrije Universiteit Brussel"
+    email: Lesley.De.Cruz@vub.be
+    orcid: "https://orcid.org/0000-0003-4458-8953"
   - given-names: Dave
     family-names: Ireland
     affiliation: "University of Glasgow"
+    orcid: "https://orcid.org/0000-0001-7713-7011"
   - given-names: Stijn
     family-names: Janssen
     affiliation: "Ghent University"

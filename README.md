@@ -140,7 +140,8 @@ reviewed. If you find a discrepancy, please open an issue.
 ## Acknowledgements
 
 strangecalc was developed in the nuclear theory group at Ghent University (Department of Physics and Astronomy), with D. Ireland
-(University of Glasgow) as a close collaborator on parts of the project. The authors of the code are T. Corthals, L. De Cruz, D. Ireland, S. Janssen, P. Vancraeyveld and T. Vrancx (`strangecalc-wrapper/AUTHORS`); the
+(University of Glasgow) as a close collaborator on parts of the project (L. De Cruz, now at Vrije Universiteit Brussel, did all her work on the code
+while at Ghent University). The authors of the code are T. Corthals, L. De Cruz, D. Ireland, S. Janssen, P. Vancraeyveld and T. Vrancx (`strangecalc-wrapper/AUTHORS`); the
 models are described in the papers listed under *Citing*, with J. Ryckebusch. This port (CMake build, Python package, web
 calculator, tests) builds on the original 2014 sources and is checked against the results of the original binary. The 2026 revival was
 carried out by W. Cosyn at Florida International University and is supported by the U.S. National Science Foundation under grant
