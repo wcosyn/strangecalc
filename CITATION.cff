@@ -11,8 +11,8 @@ message: >-
   The experimental data in share/data come from many collaborations; please also cite the original measurements (DATA_SOURCES.md).
 type: software
 license: GPL-2.0-or-later
-version: 11.0.1
-date-released: "2026-12-02"
+version: 11.1.0
+date-released: "2026-12-04"
 doi: 10.5281/zenodo.24761633
 identifiers:
   - type: doi

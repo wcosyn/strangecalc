@@ -27,4 +27,4 @@ from .enums import Channel, ElectroNorm  # noqa: E402
 from .model import Model, available_models, available_channels, OBSERVABLES  # noqa: E402
 
 __all__ = ["Model", "Channel", "ElectroNorm", "available_models", "available_channels", "OBSERVABLES", "data"]
-__version__ = "11.0.1"
+__version__ = "11.1.0"
