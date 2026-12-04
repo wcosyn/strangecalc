@@ -55,8 +55,11 @@ This is the **public calculator repository**; it was split off the private devel
   arguments with `ERROR:` and exit status 1 (it used to abort).
 - Electroproduction observables are virtual-photon cross sections (μb/sr) normalised with Hand's flux, K = (W² − M²)/2M; the flux Γ_v is
   not applied. **Only `diff_t+l` (dσ_U = dσ_T + ε dσ_L, not the plain sum) and the six recoil polarizations depend on ε**; σ_L, σ_T, σ_LT, σ_TT,
-  σ_LT′ and σ_TT′ contain no ε. `elec_norm=1` prints the interference cross sections √2 smaller than `elec_norm=0` (it moves the √2 of the
-  formula's prefactor). The page's lepton block is shown only for the ε-dependent observables (`NEEDS_LEPTON`); tests pin all of this.
+  σ_LT′ and σ_TT′ contain no ε. `elec_norm=1` (`ElectroNorm.WITH_SQRT2`) prints the LT interference cross sections (`diff_tl_unpol`, `diff_tl_epol`, and only those) √2 smaller than
+  `elec_norm=0` (`NO_SQRT2`; it moves the √2 of the formula's prefactor). The page's lepton block is shown only for the ε-dependent observables (`NEEDS_LEPTON`); tests pin all of this.
+- `iso` is the library's isospin-channel number (1 to 6 kaon production, 7 to 10 pion production, 11 and 12 kaon capture; the table is in
+  `TKinematics::ChangeIsospinChannel`). The Python package names them in `strangecalc.Channel` (an `IntEnum`, so numbers keep working; `ElectroNorm`
+  does the same for `elec_norm`). A new channel or convention goes into `python/strangecalc/enums.py` and `python/tests/test_names.py`.
 - Electroproduction has **no `totcs` or `diffcs`**: the library exits ("Observable of type 'totcs' not implemented!"). The catalogue
   (`strangecalc.model.OBSERVABLES`, `web/models.json`) lists the 13 observables the old site offered; keep them in sync.
 - Legacy code has had **latent undefined behaviour** (buffer overflows, unsigned `char`, floating-point exactness with FMA). When

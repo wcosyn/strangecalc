@@ -9,6 +9,12 @@ exactly what the original ``TDataset`` and the fits used. Kinematic columns are 
 >>> sc.data.catalogue(1)[:2]
 >>> ds = sc.data.load(1, 102)       # SAPHIR 1998 total cross section for p(g,K+)Lambda
 >>> ds.wlab, ds.amplitude, ds.error
+
+The channel (``iso``) can be a number, a :class:`strangecalc.Channel` or its name, and a dataset can be found by words of its
+description instead of its number:
+
+>>> sc.data.catalogue(sc.Channel.GP_TO_KPLUS_LAMBDA, match="saphir 98")
+>>> ds = sc.data.load("K+Lambda", "saphir 98 tot")        # the same dataset as load(1, 102)
 """
 from __future__ import annotations
 
@@ -22,6 +28,7 @@ from typing import Dict, List, Optional
 import numpy as np
 
 from . import _core
+from .enums import Channel, channel_number
 from .model import _share_dir
 
 # first valid dataset number of each isospin channel (the importer menu needs one to print itself)
@@ -119,9 +126,23 @@ class DatasetInfo:
     def __str__(self):
         return f"{self.id}: {self.description}"
 
+    @property
+    def channel(self) -> Channel:
+        """The isospin channel as a :class:`strangecalc.Channel`."""
+        return Channel(self.iso)
 
-def catalogue(iso: int) -> List[DatasetInfo]:
-    """The datasets available for an isospin channel (see ``strangecalc.Model`` for the channels)."""
+    def load(self) -> "Dataset":
+        """Read this dataset (``strangecalc.data.load(info.iso, info.id)``)."""
+        return load(self.iso, self.id)
+
+
+def catalogue(iso, match: Optional[str] = None) -> List[DatasetInfo]:
+    """The datasets available for an isospin channel (see ``strangecalc.Model`` for the channels).
+
+    ``iso`` is the channel number, a :class:`strangecalc.Channel` or its name. With ``match`` only the datasets are listed whose
+    description contains all the words of ``match`` (case does not matter): ``catalogue("K+Lambda", match="clas 09")``.
+    """
+    iso = channel_number(iso)
     if iso not in _FIRST_ID:
         raise ValueError(f"no datasets for iso={iso}; channels with data: {ISOSPIN_CHANNELS}")
     menu = _core.dataset_menu(iso, _FIRST_ID[iso], _folder())
@@ -135,8 +156,12 @@ def catalogue(iso: int) -> List[DatasetInfo]:
             current[1] += " " + line
         else:
             current = None
-    return [DatasetInfo(i, iso, " ".join(d.replace("--", " ").split()))
-            for i, d in entries if (iso, i) not in _UNLOADABLE]
+    out = [DatasetInfo(i, iso, " ".join(d.replace("--", " ").split()))
+           for i, d in entries if (iso, i) not in _UNLOADABLE]
+    if match:
+        words = match.lower().split()
+        out = [d for d in out if all(w in d.description.lower() for w in words)]
+    return out
 
 
 @dataclass
@@ -159,6 +184,11 @@ class Dataset:
     # "equal", "equal-partial", "equal-converted", "approximate", "differs", or None when there is no record;
     # hepdata_tables: the tables of the record that hold this dataset, e.g. "ins701097 Tables 7, 9-14")
     reference: Dict[str, object] = field(default_factory=dict)
+
+    @property
+    def channel(self) -> Channel:
+        """The isospin channel as a :class:`strangecalc.Channel`."""
+        return Channel(self.iso)
 
     def __getattr__(self, name):
         kin = self.__dict__.get("kin", {})
@@ -231,8 +261,25 @@ class Dataset:
         return float(np.sum(((pred[ok] - self.amplitude[ok]) / self.error[ok]) ** 2))
 
 
-def load(iso: int, id: int) -> Dataset:
-    """Read one dataset of an isospin channel by its number (see :func:`catalogue`)."""
+def load(iso, id) -> Dataset:
+    """Read one dataset of an isospin channel by its number (see :func:`catalogue`).
+
+    ``iso`` is the channel number, a :class:`strangecalc.Channel` or its name. ``id`` is the dataset number, or words of its
+    description that select exactly one dataset of the channel (``load("K+Lambda", "saphir 98 tot")``); a number given as text is
+    a number.
+    """
+    iso = channel_number(iso)
+    if isinstance(id, str):
+        if id.strip().isdigit():
+            id = int(id)
+        else:
+            found = catalogue(iso, match=id)
+            if len(found) != 1:
+                raise ValueError(
+                    f"{id!r} matches {len(found)} datasets of iso={iso}"
+                    + (":\n  " + "\n  ".join(map(str, found[:12])) + ("\n  ..." if len(found) > 12 else "") if found
+                       else f"; see strangecalc.data.catalogue({iso})"))
+            id = found[0].id
     info = {d.id: d for d in catalogue(iso)}
     if id not in info:
         raise ValueError(f"unknown dataset {id} for iso={iso}; see strangecalc.data.catalogue({iso})")

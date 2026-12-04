@@ -2,7 +2,7 @@
 """Python interface to the Ghent strangecalc models.
 
 >>> import numpy as np, strangecalc as sc
->>> m = sc.Model("rpr-2011", iso=1)
+>>> m = sc.Model("rpr-2011", iso=1)       # or sc.Model("rpr-2011", sc.Channel.GP_TO_KPLUS_LAMBDA)
 >>> m.observable("totcs", wlab=np.linspace(1.0, 2.5, 5))      # micro-barn
 """
 import os as _os
@@ -23,7 +23,8 @@ if _share is not None and not _os.environ.get("STRANGECALC_DATA"):
     _os.environ["STRANGECALC_DATA"] = str(_share)
 
 from . import data  # noqa: E402
-from .model import Model, available_models, OBSERVABLES  # noqa: E402
+from .enums import Channel, ElectroNorm  # noqa: E402
+from .model import Model, available_models, available_channels, OBSERVABLES  # noqa: E402
 
-__all__ = ["Model", "available_models", "OBSERVABLES", "data"]
+__all__ = ["Model", "Channel", "ElectroNorm", "available_models", "available_channels", "OBSERVABLES", "data"]
 __version__ = "11.0.1"

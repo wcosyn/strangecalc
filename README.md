@@ -24,9 +24,10 @@ import numpy as np, strangecalc as sc
 from strangecalc import plot
 
 model = sc.Model("rpr-2011", iso=1)                        # p(g,K+)Lambda; also "rpr-2007", "VR-2014"
+# the channel can also be named: sc.Model("rpr-2011", sc.Channel.GP_TO_KPLUS_LAMBDA) or channel="K+Lambda"
 model.observable("diffcs", wlab=1.5, costhkcm=np.linspace(-1, 1, 21))   # micro-barn / sr, NaN if unphysical
 
-data = sc.data.load(1, 134)                                # CLAS 2009; sc.data.catalogue(1) lists the datasets
+data = sc.data.load(1, 134)                                # CLAS 2009; sc.data.catalogue(1) lists the datasets; a dataset can also be found by words of its description
 ax = plot.curve(model, "diffcs", "costhkcm", np.linspace(-0.95, 0.95, 50), wlab=1.5)
 print(data.chi2(model) / len(data))
 ```
