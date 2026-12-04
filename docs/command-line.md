@@ -35,7 +35,7 @@ except `totcs`.
 | key | values | meaning |
 |---|---|---|
 | `type` | `photo`, `electro` | photoproduction or electroproduction |
-| `iso` | 1, 2, 3, 8, 10 | isospin channel (1 = K⁺Λ, 2 = K⁺Σ⁰, 3 = K⁰Σ⁺, 8 = π⁺n, 10 = π⁻p) |
+| `iso` | 1, 2, 3, 8, 10 | isospin channel, a number (1 = p(γ,K⁺)Λ, 2 = p(γ,K⁺)Σ⁰, 3 = p(γ,K⁰)Σ⁺, 8 = p(γ,π⁺)n, 10 = n(γ,π⁻)p; the program takes the numbers only, `strangecalc.Channel` names them in Python) |
 | `model` | `rpr-2011`, `rpr-2007`, `VR-2014`, `regge-2011`, `regge-2007` | parameter set, as in `strangecalc.available_models()` |
 | `pure-background` | `true` | background-only version of the model (no resonances) |
 | `obs` | comma-separated names | observables, as in `strangecalc.OBSERVABLES` (e.g. `totcs`, `diffcs`, `P`, `diff_t,diff_l`) |

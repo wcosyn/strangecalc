@@ -7,7 +7,7 @@ the old web service, so the numbers are those of the original 2014 binary (check
 ```python
 import numpy as np, strangecalc as sc
 
-m = sc.Model("rpr-2011", iso=1)                                   # p(γ,K⁺)Λ
+m = sc.Model("rpr-2011", iso=1)                                   # p(γ,K⁺)Λ; also sc.Model("rpr-2011", channel="K+Lambda"), see "Channels by name"
 m.observable("diffcs", wlab=1.5, costhkcm=np.linspace(-1, 1, 5))  # μb/sr
 # array([0.0209, 0.0561, 0.1172, 0.2098, 0.5114])
 ```
@@ -50,6 +50,30 @@ sc.Model("rpr-2007", iso=2)                                  # photoproduction (
 sc.Model("VR-2014", iso=8, reaction="electro")               # electroproduction
 sc.Model("rpr-2011", iso=1, pure_background=True)            # no resonances
 sc.Model("rpr-2011", iso=1, ang_diff="t")                    # dσ/dt (μb/GeV²) instead of dσ/dΩ (μb/sr)
+```
+
+### Channels by name
+
+The channel numbers are the library's own. `sc.Channel` gives them names (an `IntEnum`, so every number still works and `sc.Channel.GP_TO_KPLUS_LAMBDA == 1`);
+`GP` and `GN` mean a photon on a proton or on a neutron:
+
+| `iso` | `sc.Channel.` | reaction | | `iso` | `sc.Channel.` | reaction |
+|---|---|---|---|---|---|---|
+| 1 | `GP_TO_KPLUS_LAMBDA` | p(γ,K⁺)Λ | | 6 | `GN_TO_KPLUS_SIGMAMINUS` | n(γ,K⁺)Σ⁻ |
+| 2 | `GP_TO_KPLUS_SIGMA0` | p(γ,K⁺)Σ⁰ | | 7 | `GP_TO_PI0_P` | p(γ,π⁰)p |
+| 3 | `GP_TO_K0_SIGMAPLUS` | p(γ,K⁰)Σ⁺ | | 8 | `GP_TO_PIPLUS_N` | p(γ,π⁺)n |
+| 4 | `GN_TO_K0_LAMBDA` | n(γ,K⁰)Λ | | 9 | `GN_TO_PI0_N` | n(γ,π⁰)n |
+| 5 | `GN_TO_K0_SIGMA0` | n(γ,K⁰)Σ⁰ | | 10 | `GN_TO_PIMINUS_P` | n(γ,π⁻)p |
+
+(11 and 12 are the kaon-capture reactions K⁻p → γΛ and γΣ⁰ of the library; they are not available in the Python package. Not every channel has a
+model or data: `sc.available_channels()` lists the channels of every model as `Channel` members.) Wherever `iso` is accepted, a number, a `Channel` or a name as text
+works, and `Model` also has a `channel=` keyword; the attributes stay `model.iso` (the number) and `model.channel`:
+
+```python
+sc.Model("rpr-2011", iso=1)                                  # the numbers keep working
+sc.Model("rpr-2011", sc.Channel.GP_TO_KPLUS_LAMBDA)          # a name ...
+sc.Model("rpr-2011", channel="K+Lambda")                     # ... or text: "K+Lambda", "pi+n", "p(g,K+)Lambda", "p(γ,K⁺)Λ", "γ p → K⁺ Λ", ...
+sc.Channel.parse("pi- p").label                              # 'n(γ,π⁻)p'; .reaction 'γ n → π⁻ p', .target 'n', .ascii_label 'n(g,pi-)p'
 ```
 
 A `Model` loads in a fraction of a second and every call is vectorised (200 points take milliseconds to a few tens of milliseconds), so build it once and
@@ -99,7 +123,8 @@ Asymmetries, polarisations and the normalised amplitudes are dimensionless.
 
 - Only **`diff_t+l`** (dσ_U = dσ_T + ε dσ_L) and the **six recoil polarisations** depend on the lepton kinematics: give `epsilon=...` or
   `beam_energy=...` (GeV), not both. The other cross sections need neither.
-- `elec_norm=1` selects the other normalisation of the interference cross sections (it moves a factor √2; see the web page's explanation).
+- `elec_norm=1` selects the other normalisation of the interference cross sections (it moves a factor √2 in `diff_tl_unpol` and `diff_tl_epol`, and nothing else; see the web page's explanation).
+  The two conventions have names, `sc.ElectroNorm.NO_SQRT2` (0, the default) and `sc.ElectroNorm.WITH_SQRT2` (1, the usual form): `sc.Model("VR-2014", iso=8, reaction="electro", elec_norm="with_sqrt2")`.
 - Cross sections are virtual-photon cross sections in μb/sr normalised with Hand's flux; the flux Γ_v is not applied.
 
 ```python
@@ -127,6 +152,19 @@ sc.data.ISOSPIN_CHANNELS                  # (1, 2, 3, 4, 5, 6, 8, 10)
 sc.data.catalogue(1)                      # 68 datasets of channel 1: DatasetInfo(id, iso, description)
 ds = sc.data.load(1, 134)                 # CLAS 2009 dσ/dΩ for p(γ,K⁺)Λ
 ```
+
+The channel can be given by name (`sc.data.catalogue(sc.Channel.GP_TO_KPLUS_LAMBDA)`, `sc.data.load("K+Lambda", 134)`), and a dataset by words of its
+description instead of its number; the words must select exactly one dataset of the channel:
+
+```python
+sc.data.catalogue("K+Lambda", match="saphir 98")        # the datasets whose description contains all the words (case does not matter)
+ds = sc.data.load("K+Lambda", "saphir 98 tot")           # the same as sc.data.load(1, 102)
+sc.data.catalogue(1, match="clas 09")[0].load()          # DatasetInfo.load() reads the dataset; ds.channel is the Channel
+```
+
+`load` with words refuses an ambiguous query and lists the matches: `"clas 09 diff"` is the plain, the forward and the two extra-forward CLAS '09 cross
+sections. A word that only one of them has selects it (`"clas 09 forward diff"` is dataset 136). The plain set (134) cannot be singled out by words, because
+the others contain all its words: use its number from the catalogue.
 
 A `Dataset` holds parallel arrays over its data points:
 

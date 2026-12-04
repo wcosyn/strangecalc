@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from . import _core
+from .enums import Channel, ElectroNorm, channel_number
 
 # --- observables ------------------------------------------------------------------------------
 _AMPLITUDES = [f"{p}{i}_{c}" for p in "ah" for i in range(1, 5) for c in "RI"]
@@ -48,6 +49,19 @@ def available_models() -> dict:
     return out
 
 
+def available_channels(name: str = None):
+    """The isospin channels with a parameter set, as :class:`Channel` members (they compare equal to the plain ``iso`` numbers).
+
+    Without a name: a dict model name -> list of channels (the names of :func:`available_models`); with the name of a model: its list.
+    """
+    models = {m: [Channel(i) for i in isos] for m, isos in available_models().items()}
+    if name is None:
+        return models
+    if name not in models:
+        raise ValueError(f"unknown model {name!r}; available: {sorted(models)}")
+    return models[name]
+
+
 class Model:
     """A strangecalc model for one isospin channel.
 
@@ -56,22 +70,35 @@ class Model:
     name : str
         Parameter set, e.g. ``"rpr-2011"``, ``"rpr-2007"``, ``"regge-2011"``, ``"VR-2014"``
         (see :func:`available_models`).
-    iso : int
+    iso : int, Channel or str
         Isospin channel: 1 = p(g,K+)Lambda, 2 = p(g,K+)Sigma0, 3 = p(g,K0)Sigma+,
-        8 = p(g,pi+)n, 10 = n(g,pi-)p.
+        8 = p(g,pi+)n, 10 = n(g,pi-)p. A number, a :class:`Channel` (``Channel.GP_TO_KPLUS_LAMBDA``) or its name as a string
+        (``"K+Lambda"``, ``"p(g,K+)Lambda"``, see :meth:`Channel.parse`) all mean the same.
+    channel : int, Channel or str
+        The same as ``iso``, as a keyword; give one of the two.
     pure_background : bool
         Use the background-only version (no resonances) where one exists.
     reaction : {"photo", "electro"}
     ang_diff : {"Omega", "t"}
         Angular differential of cross sections: per solid angle (microbarn/sr) or per t (microbarn/GeV^2).
-    elec_norm : int
-        Electroproduction cross-section convention (0 or 1, as in the web calculator).
+    elec_norm : int, ElectroNorm or str
+        Electroproduction cross-section convention: 0 (``ElectroNorm.NO_SQRT2``) or 1 (``ElectroNorm.WITH_SQRT2``), as in the
+        web calculator. It changes only ``diff_tl_unpol`` and ``diff_tl_epol`` (by a factor √2).
+
+    The attributes are ``iso`` (the number), ``channel`` (the :class:`Channel`) and ``elec_norm`` (the number).
     """
 
-    def __init__(self, name: str, iso: int, *, pure_background: bool = False,
-                 reaction: str = "photo", ang_diff: str = "Omega", elec_norm: int = 0):
+    def __init__(self, name: str, iso=None, *, channel=None, pure_background: bool = False,
+                 reaction: str = "photo", ang_diff: str = "Omega", elec_norm=0):
+        if iso is None and channel is None:
+            raise TypeError("Model() needs a channel: give iso=... or channel=... (a number, a Channel or a name)")
+        if iso is not None and channel is not None:
+            raise TypeError("give iso or channel, not both")
+        iso = channel_number(iso if iso is not None else channel)
+        elec_norm = int(ElectroNorm.parse(elec_norm))
         if iso not in _ISO_DIR:
-            raise ValueError(f"iso must be one of {sorted(_ISO_DIR)}")
+            raise ValueError(f"iso must be one of {sorted(_ISO_DIR)} "
+                             f"({', '.join(f'{i} = {Channel(i).label}' for i in sorted(_ISO_DIR))})")
         if reaction not in ("photo", "electro"):
             raise ValueError("reaction must be 'photo' or 'electro'")
         if ang_diff not in ("Omega", "t"):
@@ -84,11 +111,12 @@ class Model:
                              f"{' (pure background)' if pure_background else ''}; "
                              f"available: {available_models()}")
         self.name, self.iso, self.pure_background = name, iso, pure_background
+        self.channel = Channel(iso)
         self.reaction, self.ang_diff, self.elec_norm = reaction, ang_diff, elec_norm
         self._core = _core.Model(str(spec), iso)
 
     def __repr__(self):
-        return (f"Model({self.name!r}, iso={self.iso}, reaction={self.reaction!r}"
+        return (f"Model({self.name!r}, channel=Channel.{self.channel.name}, reaction={self.reaction!r}"
                 f"{', pure_background=True' if self.pure_background else ''})")
 
     def observable(self, observable: str, *, beam_energy=None, epsilon=None, qsquared=0.0,

@@ -201,6 +201,11 @@ layer on the ROOT-free core and do all plotting with matplotlib (Plotly in the b
 - [x] Data file legends: ten files (`diff.clas.03`, both `mami-c.2012`, `pho.clas.09` of channels 4 and 5, `diff.clas.2010`,
       `diff.cbelsa-taps.07`, the `dummy.*` copies) labelled column 3 "W (GeV)"; it is the photon lab energy, as the importers read it
       (2026-11-30, comment lines only)
+- [x] Names for the numeric codes (2026-12-04): `strangecalc.Channel` (an `IntEnum` of the library's 12 isospin channels, with `.label`, `.reaction`, `.target` and
+      `Channel.parse` for names and labels as text) wherever `iso` is accepted (`Model`, `Model(channel=...)`, `data.catalogue`, `data.load`), `ElectroNorm` for
+      `elec_norm`, `sc.available_channels()`, and datasets found by words of their description (`data.catalogue(iso, match=...)`, `data.load(iso, "saphir 98 tot")`).
+      All numbers keep working and all old results are unchanged. Not done: the HTTP API, the web page and the command line still take the numbers only; descriptive
+      names for the observables (`"S"`, `"C_xp"`, ...) would need physics-accurate descriptions from the authors
 - [x] Per-dataset χ² of the model against the data (`Dataset.predict(model)`, `Dataset.chi2(model)`). It is a plain χ² on the published errors; the C++ `ChiSquared` (ROOT layer, with its polarization weighting) is not reproduced yet
 
 ### Plotting
