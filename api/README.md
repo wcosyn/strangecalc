@@ -42,7 +42,7 @@ The body is JSON:
 | field | required | meaning |
 |---|---|---|
 | `model` | yes | parameter set, e.g. `"rpr-2011"`, `"rpr-2007"`, `"VR-2014"` |
-| `iso` | yes | isospin channel (1, 2, 3, 8 or 10) |
+| `iso` | yes | isospin channel, a number: 1 = p(γ,K⁺)Λ, 2 = p(γ,K⁺)Σ⁰, 3 = p(γ,K⁰)Σ⁺, 8 = p(γ,π⁺)n or 10 = n(γ,π⁻)p (the numbers of `strangecalc.Channel`, which names them in Python; the API takes the numbers only) |
 | `reaction` | no | `"photo"` (default) or `"electro"` |
 | `pure_background` | no | `true` for the background-only version |
 | `observables` | yes | 1 to 12 names from the catalogue |

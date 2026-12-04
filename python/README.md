@@ -7,7 +7,7 @@ the old web service, so the numbers are those of the original 2014 binary (check
 ```python
 import numpy as np, strangecalc as sc
 
-m = sc.Model("rpr-2011", iso=1)                                   # p(γ,K⁺)Λ
+m = sc.Model("rpr-2011", iso=1)                                   # p(γ,K⁺)Λ; also sc.Model("rpr-2011", channel="K+Lambda"), see "Channels by name"
 m.observable("diffcs", wlab=1.5, costhkcm=np.linspace(-1, 1, 5))  # μb/sr
 # array([0.0209, 0.0561, 0.1172, 0.2098, 0.5114])
 ```
