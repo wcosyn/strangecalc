@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "strangecalc"
-version = "11.0.1"
+version = "11.1.0"
 description = "Python interface to the Ghent strangecalc kaon and pion photo/electroproduction models (RPR-2007/2011, VR-2014)"
 readme = "python/README.md"
 requires-python = ">=3.10"
