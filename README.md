@@ -115,7 +115,7 @@ The experimental data in `strangecalc-wrapper/share/data` are published measurem
 original papers too. [`DATA_SOURCES.md`](DATA_SOURCES.md) lists them, and `Dataset.reference` gives the paper of each dataset.
 [`CITATION.cff`](CITATION.cff) is the software citation; its author list was confirmed by all the authors (2026-11-30 and 2026-12-02).
 Releases are archived on Zenodo: [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24761633.svg)](https://doi.org/10.5281/zenodo.24761633) is the DOI of
-all versions (it always resolves to the latest release); version 11.0.1 is [10.5281/zenodo.24763356](https://doi.org/10.5281/zenodo.24763356) (11.0.0: [10.5281/zenodo.24761634](https://doi.org/10.5281/zenodo.24761634)).
+all versions (it always resolves to the latest release); version 11.1.0 is [10.5281/zenodo.24849698](https://doi.org/10.5281/zenodo.24849698) (11.0.1: [10.5281/zenodo.24763356](https://doi.org/10.5281/zenodo.24763356), 11.0.0: [10.5281/zenodo.24761634](https://doi.org/10.5281/zenodo.24761634)).
 
 ## Licence
 

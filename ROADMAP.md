@@ -19,7 +19,7 @@ Legend: `[x]` done and verified, `[ ]` to do. Last updated 2026-11-30.
 | 2. Python interface, matplotlib plotting, validation notebook | **done**: module, data readers, plotting, wheels (Linux, macOS, Windows) and the notebook with the figures of the Ghent papers (parts A to D, the agreed set), published on Pages |
 | 3. Safe web calculator | **done**: API and static front-end; the page is live on GitHub Pages (the API itself has no host, and the page does not need one) |
 | 4. WebAssembly, no backend (optional) | **done**: the page calculates in the browser |
-| 5. Opening it up (license, DOI, packages) | **in progress**: licence agreed, repository public, Pages live, wheels verified on all platforms; author list and acknowledgements confirmed by the authors; the DOI is minted (Zenodo) and the package is on PyPI (11.0.1); conda-forge is open |
+| 5. Opening it up (license, DOI, packages) | **in progress**: licence agreed, repository public, Pages live, wheels verified on all platforms; author list and acknowledgements confirmed by the authors; the DOI is minted (Zenodo) and the package is on PyPI (11.1.0); conda-forge is open |
 
 Code state: phases 0 and 1 and the first part of phase 2 are on `main` (merged from the stacked branches
 `phase1-modern-build` → `spike-no-root` → `rootless-core` → `python-interface` in pull request #1). All 11 CI jobs
@@ -347,6 +347,10 @@ in the browser, is easy to host but limits which kinematics users can ask for, s
       trusted publishing (no token) after the maintainer approves the `pypi` environment (required reviewer, only `v*` tags may deploy). The first
       PyPI release is 11.0.1, not 11.0.0: the metadata of an uploaded release cannot be changed and the 11.0.0 wheels lack it (authors, URLs,
       classifiers). Verified from PyPI in a clean environment: the wheel installs, the total cross section at 1.5 GeV equals the 2014-pinned value
+- [x] Release 11.1.0 (2026-12-04): the names for the numeric codes (`Channel`, `ElectroNorm`, datasets by words) and the new author metadata; Python-only changes since 11.0.1,
+      so a minor version. Zenodo [10.5281/zenodo.24849698](https://doi.org/10.5281/zenodo.24849698) (the record carries De Cruz's new affiliation and the ORCIDs), PyPI 11.1.0 (25 wheels and the sdist, approved
+      in the `pypi` environment), container image `:11.1.0`. Verified from PyPI in a fresh environment: the named channels, the dataset lookup by words and
+      `ElectroNorm` work from the published wheel
 - [ ] Publish on conda-forge
 - [x] Decide whether to keep `strangecalc-viewer` (a ROOT GUI the website doesn't use): it lives only in `strangecalc-full` (`fitting/viewer`),
       unmaintained; matplotlib and the web page replace it here
